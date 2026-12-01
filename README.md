@@ -2,6 +2,10 @@
 
 本地优先的人生规划、项目、习惯和复盘应用。默认使用中文、Asia/Tokyo 时区和空白数据。浏览器通过 IndexedDB 保存记录。
 
+## 在线试用
+
+[在浏览器打开 Unfinished Life OS](https://zhangzuyue.github.io/unfinished-life-os/)。GitHub Actions 从 main 构建并发布生产版。试用记录保存在打开页面的浏览器中。同一设备的 localhost 和在线试用各自保存数据，可使用 JSON 备份迁移。
+
 ## 开发
 
 建议使用 Node.js 24 与 pnpm 11。以下命令在项目目录运行。
@@ -40,4 +44,3 @@ pnpm preview
 - [开发决策](docs/DECISIONS.md)
 - [开发与发布规范](AGENTS.md)
 - [更新日志](CHANGELOG.md)
-

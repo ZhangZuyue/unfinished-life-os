@@ -16,6 +16,8 @@
 - Quick inbox capture accepts standalone ideas and links, and keeps the first version when an entry is edited.
 - Inbox conversion history keeps the source at conversion time, destination type and saved timestamp for all four conversions.
 
+- Publish the production app on GitHub Pages when main is updated.
+
 ### Fixed
 
 - Repeating actions accept a start time and show it in Today’s timeline.
