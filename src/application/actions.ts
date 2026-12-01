@@ -1,6 +1,7 @@
 import { day, identity, type Energy, type Focus, type Goal, type GrowthEvidence, type Habit, type PlanItem, type Project, type Segment, type State, type Task } from '../domain/model'
 import { accumulated, habitDay, progress, remaining, session, dueRoutines } from '../domain/selectors'
 import { reviewSnapshot } from '../domain/review'
+import { inboxContent, prepareInboxContent, type InboxContent } from '../domain/inbox'
 import { MAX_LIBRARY_ACTIONS, orderedLibraryActions, type LibraryCategory } from '../domain/library'
 import { addDays, localDate, splitSegment } from '../lib/calendar'
 import { transact } from '../data/repository'
@@ -392,6 +393,22 @@ export const generateRoutines = (expected: string) => transact(s => {
     record(s, 'task', task.id, 'scheduled', today, { to: today, routineId: rule.id })
   }
 })
+export function saveInboxEntry(fields: InboxContent, id?: string) {
+  return transact(state => {
+    const existing = state.entries.find(entry => entry.id === id && entry.kind === 'inbox' && !entry.archivedAt && !entry.convertedEntityId)
+    if (id && !existing) throw new Error('条目已归档或已转换')
+    const content = prepareInboxContent(fields)
+    const inboxOriginal = existing?.inboxOriginal ?? (existing ? inboxContent(existing) : content)
+    return update(state.entries, { kind: 'inbox', category: '', author: '', rating: 0, metric: 0, taskIds: [],
+      ...existing, ...content, inboxOriginal }, id).id
+  })
+}
+export const setInboxArchived = (id: string, archived: boolean) => transact(state => {
+  const item = state.entries.find(entry => entry.id === id && entry.kind === 'inbox')
+  if (!item || item.convertedEntityId) throw new Error('条目已转换或不存在')
+  item.updatedAt = new Date().toISOString()
+  item.archivedAt = archived ? item.updatedAt : undefined
+})
 export const convertInbox = (id: string, kind: 'task' | 'project' | 'dream' | 'library') => transact(s => {
   const entry = s.entries.find(e => e.id === id && e.kind === 'inbox' && !e.archivedAt)
   if (!entry) return
@@ -399,7 +416,7 @@ export const convertInbox = (id: string, kind: 'task' | 'project' | 'dream' | 'l
   if (kind === 'task') s.tasks.push({ ...base, title: entry.title, notes: entry.description, minimumAction: '', extraGoalIds: [], priority: 0, status: 'open' })
   if (kind === 'project') s.projects.push({ ...base, title: entry.title, notes: entry.description, nextAction: '', pauseReason: '', lastProgress: '', resources: '', outcomes: '', color: '#A78BFA', progressMode: 'tasks', progress: 0, target: 0, milestones: [], status: 'draft' })
   if (kind === 'dream') s.vision.push({ ...base, title: entry.title, description: entry.description, kind: 'dream', category: '想做', status: '想法', availability: '', constraints: '', order: Date.now() })
-  if (kind === 'library') s.entries.push({ ...entry, ...base, kind: 'library', category: '链接' })
+  if (kind === 'library') s.entries.push({ ...base, ...inboxContent(entry), kind: 'library', category: '链接', author: '', rating: 0, metric: 0, taskIds: [] })
   entry.archivedAt = entry.updatedAt = new Date().toISOString()
   entry.convertedEntityId = base.id
 })

@@ -101,9 +101,11 @@ const review = z.object({
   ...base, period: periodType, startDate: day, endDate: day, savedAt: stamp,
   answers: z.record(z.string(), z.string()), snapshot,
 })
+const webUrl = z.union([z.literal(''), z.url({ protocol: /^https?$/ })])
+const inboxSource = z.object({ title, description: z.string(), url: webUrl })
 const entry = z.object({
   ...base, title, kind: z.enum(['inbox', 'library', 'growth']), category: z.string(), description: z.string(),
-  url: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]), author: z.string(), rating: z.number().min(0).max(5),
+  url: webUrl, inboxOriginal: inboxSource.optional(), author: z.string(), rating: z.number().min(0).max(5),
   archivedAt: stamp.optional(), convertedEntityId: id.optional(), taskIds: z.array(id), roleId: id.optional(), metric: minutes,
   resourceDate: day.optional(),
 })
