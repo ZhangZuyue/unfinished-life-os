@@ -4,3 +4,8 @@ test-results/
 playwright-report/
 *.local
 *.backup.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key

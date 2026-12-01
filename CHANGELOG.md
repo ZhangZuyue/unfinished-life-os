@@ -1,0 +1,15 @@
+# Changelog
+
+## Unreleased
+
+### Added
+
+- Documented the test, commit, and GitHub publishing workflow in `AGENTS.md`.
+
+## 1.1.0
+
+### Added
+
+- Local-first Today dashboard, task actions, focus sessions, projects, habits, plans, and life goals.
+- Weekly, monthly, quarterly, and annual review charts with immutable snapshot versions.
+- Offline app shell, JSON backup and restore, Markdown export, and Playwright verification.

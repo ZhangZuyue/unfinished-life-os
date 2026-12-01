@@ -38,4 +38,6 @@ pnpm preview
 - [原型](docs/prototypes/today.html)
 - [实施状态](docs/IMPLEMENTATION_STATUS.md)
 - [开发决策](docs/DECISIONS.md)
+- [开发与发布规范](AGENTS.md)
+- [更新日志](CHANGELOG.md)
 
