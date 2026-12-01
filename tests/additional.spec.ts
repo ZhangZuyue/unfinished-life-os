@@ -47,8 +47,9 @@ test('A05 A25 · repeated action generation is unique and skips dormant projects
 test('A14 · v1 IndexedDB upgrade preserves task history', async ({ page }) => {
   await page.route('**/prepare-db', route => route.fulfill({ body: '<!doctype html><title>Prepare database</title>', contentType: 'text/html' }))
   await page.goto('/prepare-db')
-  const { routines: _routines, ...older } = emptyState()
+  const { routines: _routines, dailyReflections: _reflections, ...older } = emptyState()
   expect(_routines).toEqual([])
+  expect(_reflections).toEqual([])
   const task = { ...identity(), title: '迁移前的记录', status: 'open', priority: 0, extraGoalIds: [], minimumAction: '', notes: '' } as const
   older.tasks.push({ ...task, extraGoalIds: [] })
   older.items.push({ ...identity(), localDate: '2026-12-01', taskId: task.id, status: 'planned',

@@ -10,6 +10,10 @@ db.version(2).stores({ documents: 'key' }).upgrade(tx => tx.table('documents').t
   row.state.routines ??= []
 }))
 
+db.version(3).stores({ documents: 'key' }).upgrade(tx => tx.table('documents').toCollection().modify(row => {
+  row.state.dailyReflections ??= []
+}))
+
 export async function readState() {
   return (await db.documents.get(KEY))?.state ?? emptyState()
 }

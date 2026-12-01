@@ -15,11 +15,11 @@ export async function validateBackup(file: File) {
   catch { throw new Error('备份格式、字段或版本无效') }
   const fail = () => { throw new Error('备份包含重复记录、无效关联或不一致的状态') }
   const collections = [state.tasks, state.items, state.projects, state.habits, state.habitLogs, state.events, state.focus,
-    state.timeLogs, state.roles, state.vision, state.goals, state.plans, state.reviews, state.entries, state.routines]
+    state.timeLogs, state.roles, state.vision, state.goals, state.plans, state.reviews, state.entries, state.routines, state.dailyReflections]
   const ids = collections.flat().map(row => row.id)
   const unique = (keys: string[]) => new Set(keys).size === keys.length
   if (!unique(ids) || !unique(state.items.map(i => i.taskId + '/' + i.localDate)) ||
-      !unique(state.energy.map(e => e.localDate)) || !unique(state.celebrations.map(c => c.localDate)) ||
+      !unique(state.dailyReflections.map(entry => entry.localDate)) || !unique(state.energy.map(e => e.localDate)) || !unique(state.celebrations.map(c => c.localDate)) ||
       !unique(state.plans.map(p => p.period + '/' + p.startDate)) ||
       !unique(state.timeLogs.filter(l => l.focusSessionId).map(l => l.focusSessionId + '/' + l.startAt + '/' + l.endAt)) ||
       !unique(state.habitLogs.filter(l => state.habits.some(h => h.id === l.habitId && h.unit === 'check')).map(l => l.habitId + '/' + l.localDate))) fail()

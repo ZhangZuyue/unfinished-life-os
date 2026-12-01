@@ -279,6 +279,12 @@ export function saveRecord<K extends Exclude<Collection, 'tasks' | 'projects' | 
     return next.id
   })
 }
+export const saveDailyReflection = (date: string, text: string) => transact(s => {
+  if (day.parse(date) > localDate(Date.now(), s.settings.timezone)) throw new Error('不能记录未来日期的回顾')
+  const entry = s.dailyReflections.find(record => record.localDate === date)
+  if (text.trim()) update(s.dailyReflections, { localDate: date, text: text.trim() }, entry?.id)
+  else s.dailyReflections = s.dailyReflections.filter(record => record.id !== entry?.id)
+})
 export const saveReview = (fields: Pick<State['reviews'][number], 'period' | 'startDate' | 'endDate' | 'answers'>) => transact(s => {
   const now = Date.now()
   const date = localDate(now, s.settings.timezone)

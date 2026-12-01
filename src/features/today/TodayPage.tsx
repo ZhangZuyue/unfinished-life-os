@@ -10,6 +10,7 @@ import { HabitMatrix } from '../habits/HabitMatrix'
 import { projectLabel } from '../projects/ProjectsPage'
 import type { TaskEdit } from '../tasks/TaskEditor'
 import { FocusTimer } from './FocusTimer'
+import { DailyReflection } from './DailyReflection'
 
 type Props = {
   state: State; today: string; light: boolean; reduced: boolean; edit: (value: TaskEdit) => void;
@@ -164,6 +165,7 @@ export function TodayPage({ state, today, light, reduced, edit, notify, report }
             </div>}
           </li>
         })}</ul>
+        <DailyReflection records={state.dailyReflections} today={today} notify={notify} />
       </Card>
       <FocusTimer state={state} today={today} suggested={recommended[0]?.task}
         tasks={state.tasks.filter(t => !t.archivedAt && t.status !== 'done')} success={announceFocus} error={report} announce={notify} />

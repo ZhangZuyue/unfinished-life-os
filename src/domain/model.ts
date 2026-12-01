@@ -94,6 +94,7 @@ const snapshot = z.object({
   restarted: z.number(), projectChanges: z.number(), milestones: z.number(),
   trends: z.object({ asOf: day, completedTasks: count, timeLogCount: count, buckets: z.array(reviewBucket).min(1).max(12) }).optional(),
 })
+const dailyReflection = z.object({ ...base, localDate: day, text: z.string().trim().min(1).max(280) })
 const review = z.object({
   ...base, period: periodType, startDate: day, endDate: day, savedAt: stamp,
   answers: z.record(z.string(), z.string()), snapshot,
@@ -107,6 +108,7 @@ export const stateSchema = z.object({
   settings, tasks: z.array(task), items: z.array(item), projects: z.array(project), habits: z.array(habit),
   habitLogs: z.array(habitLog), events: z.array(event), focus: z.array(focus), timeLogs: z.array(timeLog),
   energy: z.array(z.object({ localDate: day, level: energyLevel, updatedAt: stamp })),
+  dailyReflections: z.array(dailyReflection).default([]),
   celebrations: z.array(z.object({ localDate: day, milestone: z.literal('all-planned'), celebratedAt: stamp })),
   routines: z.array(routine).default([]), roles: z.array(role), vision: z.array(visionEntry), goals: z.array(goal), plans: z.array(plan), reviews: z.array(review), entries: z.array(entry),
 })
@@ -129,7 +131,7 @@ export const defaults: State['settings'] = {
 }
 export function emptyState(): State {
   return { settings: { ...defaults }, tasks: [], items: [], projects: [], habits: [], habitLogs: [], events: [], focus: [],
-    timeLogs: [], energy: [], celebrations: [], routines: [], roles: [], vision: [], goals: [], plans: [], reviews: [], entries: [] }
+    timeLogs: [], energy: [], dailyReflections: [], celebrations: [], routines: [], roles: [], vision: [], goals: [], plans: [], reviews: [], entries: [] }
 }
 export function identity(ms = Date.now()) {
   const timestamp = new Date(ms).toISOString()
