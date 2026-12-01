@@ -25,3 +25,7 @@ Windows Chromium，固定 Asia/Tokyo 的 2026-12-01。桌面 1440×900，手机�
 ## 资料库
 
 [资料库 375px 触屏截图](library-mobile-375.png)包含资料元数据、实践顺序、任务实际投入与完成进度。Playwright 另测 320px 单列布局、对话框和触屏排序。
+
+## 收件箱
+
+[收件箱 375px 触屏截图](inbox-mobile-375.png)记录了转换来源、时间、链接及目标入口。Playwright 同时检查了 320px 和 375px 的快速记录对话框、长链接可用性及触屏转换。

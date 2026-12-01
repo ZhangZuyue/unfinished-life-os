@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import AxeBuilder from '@axe-core/playwright'
 import type { State } from '../src/domain/model'
-import { loadFixture, start } from './helpers'
+import { captureEvidence, loadFixture, start } from './helpers'
 
 async function captureFromToday(page: Page, fields: { title?: string; description?: string; url?: string }) {
   await page.goto('/#today')
@@ -154,4 +155,43 @@ test('Concurrent classification saves one destination and keeps manual archive s
   expect(backup.tasks.length + backup.projects.length).toBe(1)
   expect(backup.entries[0].inboxConversion?.source.description).toBe('仍需保留文字')
   await peer.close()
+})
+
+
+test('Inbox capture and conversion history fit 320px and 375px touch viewports', async ({ browser }, testInfo) => {
+  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:4173', timezoneId: 'Asia/Tokyo', isMobile: true,
+    hasTouch: true, viewport: { width: 375, height: 812 }, colorScheme: 'dark', reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await start(page)
+  await page.getByRole('link', { name: '快速记录' }).tap()
+  const dialog = page.getByRole('dialog', { name: '添加记录' })
+  const title = '收集这篇关于如何安排日常练习的长文章并挑选可在本周试做的一个步骤'
+  const url = 'https://example.org/reading/' + 'very-long-path'.repeat(12) + '?ref=local'
+  await dialog.getByLabel('名称', { exact: true }).fill(title)
+  await dialog.getByLabel('链接', { exact: true }).fill(url)
+  await dialog.getByLabel('内容', { exact: true }).fill('先提炼一个动作，再决定是否需要安排任务。')
+  for (const width of [375, 320]) {
+    await page.setViewportSize({ width, height: 812 })
+    expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
+  }
+  await dialog.getByRole('button', { name: '保存', exact: true }).tap()
+  await expect(dialog).toBeHidden()
+  await expect(page).toHaveURL(/#inbox$/)
+  await expect(page.getByText(title, { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '转为资料', exact: true }).tap()
+  await expect(page.getByText('暂无待分类的记录。')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: '转换记录', exact: true }).tap()
+  const history = page.getByRole('region', { name: '转换记录', exact: true })
+  await expect(history.getByText(title, { exact: true })).toBeVisible()
+  await expect(history.getByRole('link', { name: '打开链接', exact: true })).toHaveAttribute('href', url)
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 812 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    expect(await history.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
+  }
+  const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(audit.violations.map(violation => violation.id)).toEqual([])
+  await captureEvidence(page, testInfo, 'inbox-mobile-375')
+  await context.close()
 })
