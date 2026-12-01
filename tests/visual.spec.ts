@@ -1,12 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
-import { mkdir, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { emptyState, identity, type Project } from '../src/domain/model'
-import { loadFixture, start, testDate } from './helpers'
+import { captureEvidence, loadFixture, start, testDate } from './helpers'
 
 const require = createRequire(import.meta.url)
-const photos = resolve('docs/verification')
 function fixture() {
   const state = emptyState()
   const stamp = Date.parse('2026-12-01T10:00:00+09:00')
@@ -40,18 +39,14 @@ function fixture() {
   state.energy.push({ localDate: testDate, level: 'normal', updatedAt: new Date(stamp).toISOString() })
   return state
 }
-async function capture(page: Page, name: string) {
-  await page.evaluate(() => document.fonts.ready.then(() => true))
-  await page.screenshot({ path: resolve(photos, name + '.png'), fullPage: true, animations: 'allow' })
-}
 async function bounds(page: Page, selector: string) {
   return page.locator(selector).evaluateAll(nodes => nodes.map(node => {
     const rect = node.getBoundingClientRect()
     return { x: rect.x, y: rect.y, width: rect.width }
   }))
 }
-test('A12 A16 · compare production and original at 1440px and 375px, and capture Today state evidence', async ({ page, browser }) => {
-  await mkdir(photos, { recursive: true })
+test('A12 A16 · compare production and original at 1440px and 375px, and capture Today state evidence', async ({ page, browser }, testInfo) => {
+  const capture = (target: Page, name: string) => captureEvidence(target, testInfo, name, 'allow')
   await page.setViewportSize({ width: 1440, height: 900 })
   await start(page)
   await capture(page, '01-app-desktop-empty')

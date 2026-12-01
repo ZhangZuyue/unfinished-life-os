@@ -24,7 +24,7 @@ pnpm build
 pnpm preview
 ```
 
-`pnpm test` 会构建生产包并使用 Playwright Chromium 验证功能、离线和视觉。HTML 测试报告位于 `playwright-report/index.html`，对照截图位于 `docs/verification/`。
+`pnpm test` 会构建生产包并使用 Playwright Chromium 验证功能、离线和视觉。HTML 测试报告位于 `playwright-report/index.html`，本次运行的截图也可在报告中查看。`docs/verification/` 保存已审核的截图。若要重新生成供审核的版本，请为对应测试设置环境变量 `UPDATE_VERIFICATION_IMAGES=1`。
 
 ## 离线与安装
 

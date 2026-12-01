@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { emptyState, identity, type Project, type State } from '../src/domain/model'
-import { addTask, loadFixture, start } from './helpers'
+import { addTask, captureEvidence, loadFixture, start } from './helpers'
 
 const week = '/#review/week/2026-12-01'
 const dateTime = (date: string, time = '09:00') => Date.parse(date + 'T' + time + ':00+09:00')
@@ -81,7 +81,7 @@ const section = (page: Page, name: string) => page.getByRole('region', { name, e
 const row = (page: Page, chart: string, date: string) => section(page, chart).locator('[data-label-key="' + date + '"]')
 const stat = (page: Page, label: string) => page.locator('.review-summary > div').filter({ has: page.getByText(label, { exact: true }) }).locator('dd')
 
-test('Review statistics use local records and correctly bucket weeks, months, quarters and years', async ({ page }) => {
+test('Review statistics use local records and correctly bucket weeks, months, quarters and years', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await start(page)
   await loadFixture(page, fixture())
@@ -125,7 +125,7 @@ test('Review statistics use local records and correctly bucket weeks, months, qu
   await expect(stat(page, '实际投入')).toHaveText('21 分钟')
   await expect(row(page, '完成行动趋势', '2026-06-01')).toContainText('1 项')
   await expect(row(page, '完成行动趋势', '2026-12-01')).toContainText('2 项')
-  await page.screenshot({ path: 'docs/verification/review-desktop-year.png', fullPage: true, animations: 'disabled' })
+  await captureEvidence(page, testInfo, 'review-desktop-year')
 })
 
 test('Review snapshot freezes trends, notes and coverage after edits, reload and backup restore', async ({ page }) => {
@@ -197,7 +197,7 @@ test('Old summary-only snapshots remain readable and never borrow current chart 
   await expect(stat(page, '实际投入')).toHaveText('21 分钟')
 })
 
-test('Review charts fit touch viewports with readable values and reduced motion', async ({ browser }) => {
+test('Review charts fit touch viewports with readable values and reduced motion', async ({ browser }, testInfo) => {
   const context = await browser.newContext({
     baseURL: 'http://127.0.0.1:4173', isMobile: true, hasTouch: true,
     timezoneId: 'Asia/Tokyo', viewport: { width: 375, height: 812 }, reducedMotion: 'reduce',
@@ -226,7 +226,7 @@ test('Review charts fit touch viewports with readable values and reduced motion'
   await page.setViewportSize({ width: 375, height: 812 })
   const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(audit.violations.map(v => v.id)).toEqual([])
-  await page.screenshot({ path: 'docs/verification/review-mobile-year.png', fullPage: true, animations: 'disabled' })
+  await captureEvidence(page, testInfo, 'review-mobile-year')
   await page.getByRole('button', { name: '写复盘', exact: true }).tap()
   await expect(page.getByRole('group', { name: '复盘填写区' })).toBeFocused()
   await context.close()
