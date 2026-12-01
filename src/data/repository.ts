@@ -14,6 +14,10 @@ db.version(3).stores({ documents: 'key' }).upgrade(tx => tx.table('documents').t
   row.state.dailyReflections ??= []
 }))
 
+db.version(4).stores({ documents: 'key' }).upgrade(tx => tx.table('documents').toCollection().modify(row => {
+  row.state.growthEvidence ??= []
+}))
+
 export async function readState() {
   return (await db.documents.get(KEY))?.state ?? emptyState()
 }
@@ -32,4 +36,3 @@ export function replaceState(state: State, beforeReplace: (old: State) => void) 
     await db.documents.put({ key: KEY, state: validated })
   })
 }
-

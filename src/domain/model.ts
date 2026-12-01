@@ -106,15 +106,22 @@ const entry = z.object({
   url: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]), author: z.string(), rating: z.number().min(0).max(5),
   archivedAt: stamp.optional(), convertedEntityId: id.optional(), taskIds: z.array(id), roleId: id.optional(), metric: minutes,
 })
+const growthEvidenceBase = { ...base, skillId: id, title, description: z.string(), taskId: id.optional(), archivedAt: stamp.optional() }
+const growthEvidence = z.discriminatedUnion('kind', [
+  z.object({ ...growthEvidenceBase, kind: z.literal('result'), achievedOn: day }),
+  z.object({ ...growthEvidenceBase, kind: z.literal('milestone'), targetDate: day.optional(), achievedOn: day.optional() }),
+])
 export const stateSchema = z.object({
   settings, tasks: z.array(task), items: z.array(item), projects: z.array(project), habits: z.array(habit),
   habitLogs: z.array(habitLog), events: z.array(event), focus: z.array(focus), timeLogs: z.array(timeLog),
   energy: z.array(z.object({ localDate: day, level: energyLevel, updatedAt: stamp })),
   dailyReflections: z.array(dailyReflection).default([]),
+  growthEvidence: z.array(growthEvidence).default([]),
   celebrations: z.array(z.object({ localDate: day, milestone: z.literal('all-planned'), celebratedAt: stamp })),
   routines: z.array(routine).default([]), roles: z.array(role), vision: z.array(visionEntry), goals: z.array(goal), plans: z.array(plan), reviews: z.array(review), entries: z.array(entry),
 })
 export type State = z.infer<typeof stateSchema>
+export type GrowthEvidence = z.infer<typeof growthEvidence>
 export type ReviewSnapshot = z.infer<typeof snapshot>
 export type ReviewBucket = z.infer<typeof reviewBucket>
 export type Task = z.infer<typeof task>
@@ -133,10 +140,9 @@ export const defaults: State['settings'] = {
 }
 export function emptyState(): State {
   return { settings: { ...defaults }, tasks: [], items: [], projects: [], habits: [], habitLogs: [], events: [], focus: [],
-    timeLogs: [], energy: [], dailyReflections: [], celebrations: [], routines: [], roles: [], vision: [], goals: [], plans: [], reviews: [], entries: [] }
+    timeLogs: [], energy: [], dailyReflections: [], growthEvidence: [], celebrations: [], routines: [], roles: [], vision: [], goals: [], plans: [], reviews: [], entries: [] }
 }
 export function identity(ms = Date.now()) {
   const timestamp = new Date(ms).toISOString()
   return { id: crypto.randomUUID(), createdAt: timestamp, updatedAt: timestamp }
 }
-

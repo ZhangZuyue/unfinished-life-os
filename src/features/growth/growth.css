@@ -87,3 +87,49 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+.growth-evidence {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.growth-evidence section {
+  border-top: 1px solid var(--b);
+  padding-top: 6px;
+}
+.growth-section-heading,
+.growth-evidence-list > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.growth-section-heading h3 {
+  margin: 0;
+}
+.growth-section-heading small,
+.growth-evidence-dates {
+  color: var(--mut);
+  font-size: 0.82em;
+}
+.growth-evidence-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.growth-evidence-list > li {
+  padding: 8px 0;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--b);
+  overflow-wrap: anywhere;
+}
+.growth-evidence-list p {
+  margin: 5px 0;
+}
+@media (max-width: 480px) {
+  .growth-evidence-list > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

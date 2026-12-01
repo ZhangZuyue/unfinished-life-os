@@ -18,3 +18,6 @@ Windows Chromium，固定 Asia/Tokyo 的 2026-12-01。桌面 1440×900，手机�
 
 用 Playwright 将合成记录通过本地 JSON 导入路径写入隔离的 IndexedDB。截图分别呈现 [1440×900 深色年度复盘](review-desktop-year.png) 和 [375×812 浅色年度复盘](review-mobile-year.png)。另断言 320px 无横向溢出，并验证时长分段、快照版本与旧备份兼容。
 
+## 成长技能
+
+[成长页面 375px 触屏截图](growth-mobile-375.png)包含近 7 天实际练习、成果证据和已达成里程碑。Playwright 另外验证了 320px 下的换行、单列和无横向溢出。

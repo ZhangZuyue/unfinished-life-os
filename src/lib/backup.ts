@@ -15,7 +15,7 @@ export async function validateBackup(file: File) {
   catch { throw new Error('备份格式、字段或版本无效') }
   const fail = () => { throw new Error('备份包含重复记录、无效关联或不一致的状态') }
   const collections = [state.tasks, state.items, state.projects, state.habits, state.habitLogs, state.events, state.focus,
-    state.timeLogs, state.roles, state.vision, state.goals, state.plans, state.reviews, state.entries, state.routines, state.dailyReflections]
+    state.timeLogs, state.roles, state.vision, state.goals, state.plans, state.reviews, state.entries, state.routines, state.dailyReflections, state.growthEvidence]
   const ids = collections.flat().map(row => row.id)
   const unique = (keys: string[]) => new Set(keys).size === keys.length
   if (!unique(ids) || !unique(state.items.map(i => i.taskId + '/' + i.localDate)) ||
@@ -74,6 +74,11 @@ export async function validateBackup(file: File) {
     for (const t of e.taskIds) link(t, state.tasks)
     if (e.kind === 'library' && e.taskIds.length > 3) fail()
   }
+  const skillIds = new Set(state.entries.filter(entry => entry.kind === 'growth').map(skill => skill.id))
+  for (const item of state.growthEvidence) {
+    if (!skillIds.has(item.skillId)) fail()
+    link(item.taskId, state.tasks)
+  }
   for (const i of state.items) {
     link(i.taskId, state.tasks); link(i.eventId, state.events)
     if (i.status === 'completed' && (!i.completedAt || !i.variant || !state.events.some(e => e.id === i.eventId && e.entityId === i.taskId && e.type === 'task-completed' && e.payload.itemId === i.id))) fail()
@@ -120,4 +125,3 @@ export function markdown(state: State) {
     block('阅读记录', state.entries.filter(e => e.kind === 'library').map(e => ({ title: e.title, body: [e.author, e.url, e.description].filter(Boolean).join('\n\n') }))),
   ].join('\n\n') + '\n'
 }
-

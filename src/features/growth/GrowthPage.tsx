@@ -3,12 +3,14 @@ import { saveGrowthSkill, setGrowthArchived } from '../../application/actions'
 import { Card, Dialog, Field, Fields, displayMinutes, option, string } from '../../components/ui'
 import { practiceBySkill, practiceSummary } from '../../domain/growth'
 import type { State } from '../../domain/model'
+import { GrowthEvidencePanel } from './GrowthEvidence'
 import './growth.css'
 
 type Skill = State['entries'][number]
 
-export function GrowthPage({ state, today, report, add = false }: {
-  state: State; today: string; report: (error: unknown) => void; add?: boolean;
+export function GrowthPage({ state, today, report, notify, light, reduced, add = false }: {
+  state: State; today: string; report: (error: unknown) => void; notify: (message: string) => void;
+  light: boolean; reduced: boolean; add?: boolean;
 }) {
   const [editor, setEditor] = useState<{ skill?: Skill } | undefined>(add ? {} : undefined)
   const skills = state.entries.filter(e => e.kind === 'growth')
@@ -23,6 +25,7 @@ export function GrowthPage({ state, today, report, add = false }: {
       const summary = practiceSummary(practice.get(skill.id) ?? [], today)
       const peak = Math.max(1, ...summary.days.map(day => day.minutes))
       const role = state.roles.find(r => r.id === skill.roleId)
+      const linked = [...new Set(skill.taskIds)]
       return <Card key={skill.id} title={skill.title} className="c5 growth-skill"
         action={<button className="text-button" onClick={() => setEditor({ skill })}>编辑技能</button>}>
         {role && <p className="muted growth-role">{role.title}</p>}
@@ -37,12 +40,14 @@ export function GrowthPage({ state, today, report, add = false }: {
           <span className="growth-track" aria-hidden="true"><span style={{ width: day.minutes / peak * 100 + '%' }} /></span>
           <span>{day.minutes > 0 ? displayMinutes(day.minutes) + ' 分钟' : '无记录'}</span>
         </li>)}</ul>
-        <details className="growth-details"><summary>关联任务（{skill.taskIds.length}）</summary>
-          {skill.taskIds.length ? <ul>{skill.taskIds.map(id => <li key={id}>{tasks.get(id)?.title}{tasks.get(id)?.archivedAt && '（已归档）'}</li>)}</ul>
+        <details className="growth-details"><summary>关联任务（{linked.length}）</summary>
+          {linked.length ? <ul>{linked.map(id => <li key={id}>{tasks.get(id)?.title}{tasks.get(id)?.archivedAt && '（已归档）'}</li>)}</ul>
             : <p className="muted">暂无关联任务。</p>}
           <p className="muted">任务实际投入与专注记录按日期计入。关联同一任务的技能各自统计。</p>
         </details>
         {skill.description && <p className="preserve growth-notes">{skill.description}</p>}
+        <GrowthEvidencePanel skillId={skill.id} records={state.growthEvidence.filter(item => item.skillId === skill.id)}
+          tasks={state.tasks} today={today} reduced={reduced} light={light} notify={notify} report={report} />
       </Card>
     })}</div>
     {archived.length > 0 && <Card title="归档技能" className="c5"><ul className="clean-list">{archived.map(skill => <li className="list-row" key={skill.id}>

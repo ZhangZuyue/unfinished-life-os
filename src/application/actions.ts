@@ -1,4 +1,4 @@
-import { day, identity, type Energy, type Focus, type Goal, type Habit, type PlanItem, type Project, type Segment, type State, type Task } from '../domain/model'
+import { day, identity, type Energy, type Focus, type Goal, type GrowthEvidence, type Habit, type PlanItem, type Project, type Segment, type State, type Task } from '../domain/model'
 import { accumulated, habitDay, progress, remaining, session, dueRoutines } from '../domain/selectors'
 import { reviewSnapshot } from '../domain/review'
 import { addDays, localDate, splitSegment } from '../lib/calendar'
@@ -294,6 +294,40 @@ export const setGrowthArchived = (id: string, archived: boolean) => transact(s =
   if (!skill) throw new Error('技能已不存在')
   skill.updatedAt = new Date().toISOString()
   skill.archivedAt = archived ? skill.updatedAt : undefined
+})
+type GrowthEvidenceFields = Fields<Extract<GrowthEvidence, { kind: 'result' }>> | Fields<Extract<GrowthEvidence, { kind: 'milestone' }>>
+export function saveGrowthEvidence(fields: Omit<GrowthEvidenceFields, 'archivedAt'> & { targetDate?: string }, id?: string) {
+  return transact(s => {
+    if (!s.entries.some(skill => skill.id === fields.skillId && skill.kind === 'growth' && !skill.archivedAt)) throw new Error('技能已不存在或已归档')
+    const previous = s.growthEvidence.find(item => item.id === id)
+    if (id && (!previous || previous.archivedAt || previous.skillId !== fields.skillId || previous.kind !== fields.kind)) {
+      throw new Error('记录已变更，请重新打开')
+    }
+    if (fields.taskId && !s.tasks.some(task => task.id === fields.taskId)) throw new Error('关联任务已不存在')
+    const today = localDate(Date.now(), s.settings.timezone)
+    if (fields.achievedOn && fields.achievedOn > today) throw new Error('达成日期不能晚于今天')
+    if (fields.kind === 'result') {
+      if (!fields.achievedOn) throw new Error('请填写成果日期')
+      update(s.growthEvidence, { ...fields, kind: 'result', achievedOn: fields.achievedOn }, id)
+    } else {
+      update(s.growthEvidence, { ...fields, kind: 'milestone' }, id)
+    }
+  })
+}
+export const setGrowthEvidenceArchived = (id: string, archived: boolean) => transact(s => {
+  const evidence = s.growthEvidence.find(item => item.id === id)
+  if (!evidence) throw new Error('记录已不存在')
+  evidence.updatedAt = new Date().toISOString()
+  evidence.archivedAt = archived ? evidence.updatedAt : undefined
+})
+export const setGrowthMilestoneReached = (id: string, reached: boolean) => transact(s => {
+  const milestone = s.growthEvidence.find(item => item.id === id)
+  if (!milestone || milestone.kind !== 'milestone' || milestone.archivedAt ||
+    !s.entries.some(skill => skill.id === milestone.skillId && !skill.archivedAt)) throw new Error('里程碑已不存在或已归档')
+  if (Boolean(milestone.achievedOn) === reached) return false
+  milestone.updatedAt = new Date().toISOString()
+  milestone.achievedOn = reached ? localDate(Date.now(), s.settings.timezone) : undefined
+  return true
 })
 export const saveDailyReflection = (date: string, text: string) => transact(s => {
   if (day.parse(date) > localDate(Date.now(), s.settings.timezone)) throw new Error('不能记录未来日期的回顾')
