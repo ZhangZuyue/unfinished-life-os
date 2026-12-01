@@ -15,7 +15,9 @@ export function practiceBySkill(state: State, today: string) {
   }
   for (const log of state.timeLogs) {
     if (log.localDate > today || log.actualMinutes <= 0) continue
-    for (const skillId of log.taskId ? skillsByTask.get(log.taskId) ?? [] : []) practice.get(skillId)?.push(log)
+    const taskSkills = log.taskId ? skillsByTask.get(log.taskId) : undefined
+    if (log.skillId && !taskSkills?.has(log.skillId)) practice.get(log.skillId)?.push(log)
+    if (taskSkills) for (const skillId of taskSkills) practice.get(skillId)?.push(log)
   }
   return practice
 }

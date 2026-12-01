@@ -96,19 +96,29 @@ export const orderTask = (id: string, others: string[]) => transact(s => {
     if (row) { row.manualOrder = index; row.updatedAt = new Date().toISOString() }
   })
 })
-function addTime(state: State, segments: Segment[], zone: string, links: { taskId?: string; projectId?: string; focusSessionId?: string }) {
+type TimeLinks = Pick<State['timeLogs'][number], 'taskId' | 'projectId' | 'focusSessionId' | 'skillId'>
+function addTime(state: State, segments: Segment[], zone: string, links: TimeLinks) {
   for (const part of segments.flatMap(s => splitSegment(s, zone))) {
     const startAt = new Date(part.start).toISOString(), endAt = new Date(part.end).toISOString()
     if (links.focusSessionId && state.timeLogs.some(l => l.focusSessionId === links.focusSessionId && l.startAt === startAt && l.endAt === endAt)) continue
     state.timeLogs.push({ ...identity(), ...links, startAt, endAt, localDate: part.localDate, actualMinutes: (part.end - part.start) / 60000 })
   }
 }
-export const logTaskTime = (taskId: string, start: number, duration: number) => transact(s => {
-  const task = s.tasks.find(t => t.id === taskId)
-  if (!task || !Number.isFinite(start) || !Number.isFinite(duration) || duration <= 0 || duration > 1440 || start + duration * 60000 > Date.now()) {
+function logManualTime(state: State, start: number, duration: number, links: TimeLinks) {
+  const end = start + Math.round(duration * 60000)
+  if (!Number.isSafeInteger(start) || !Number.isFinite(duration) || start < 0 || end <= start || duration > 1440 || end > Date.now()) {
     throw new Error('请输入有效的已发生时段')
   }
-  addTime(s, [{ start, end: start + Math.round(duration * 60000) }], s.settings.timezone, { taskId, projectId: task.projectId })
+  addTime(state, [{ start, end }], state.settings.timezone, links)
+}
+export const logTaskTime = (taskId: string, start: number, duration: number) => transact(s => {
+  const task = s.tasks.find(t => t.id === taskId)
+  if (!task) throw new Error('任务已不存在')
+  logManualTime(s, start, duration, { taskId, projectId: task.projectId })
+})
+export const logGrowthTime = (skillId: string, start: number, duration: number) => transact(s => {
+  if (!s.entries.some(skill => skill.id === skillId && skill.kind === 'growth' && !skill.archivedAt)) throw new Error('技能已不存在或已归档')
+  logManualTime(s, start, duration, { skillId })
 })
 export const completeTask = (taskId: string, itemId: string | undefined, version: 'full' | 'minimum') => transact(s => {
   const task = s.tasks.find(t => t.id === taskId && !t.archivedAt)

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { saveGrowthSkill, setGrowthArchived } from '../../application/actions'
+import { logGrowthTime, saveGrowthSkill, setGrowthArchived } from '../../application/actions'
+import { ActualTimeForm } from '../../components/ActualTimeForm'
 import { Card, Dialog, Field, Fields, displayMinutes, option, string } from '../../components/ui'
 import { practiceBySkill, practiceSummary } from '../../domain/growth'
 import type { State } from '../../domain/model'
@@ -13,6 +14,7 @@ export function GrowthPage({ state, today, report, notify, light, reduced, add =
   light: boolean; reduced: boolean; add?: boolean;
 }) {
   const [editor, setEditor] = useState<{ skill?: Skill } | undefined>(add ? {} : undefined)
+  const [recordingSkill, setRecordingSkill] = useState<Skill>()
   const skills = state.entries.filter(e => e.kind === 'growth')
   const active = skills.filter(e => !e.archivedAt)
   const archived = skills.filter(e => e.archivedAt)
@@ -33,6 +35,7 @@ export function GrowthPage({ state, today, report, notify, light, reduced, add =
           <div><dt>累计实际练习</dt><dd>{summary.count ? displayMinutes(summary.minutes) + ' 分钟' : '暂无记录'}</dd></div>
           <div><dt>时长记录</dt><dd>{summary.count} 条</dd></div>
         </dl>
+        <button className="pill" onClick={() => setRecordingSkill(skill)}>记录练习</button>
         {skill.metric > 0 && <p className="muted">早期手填累计 {displayMinutes(skill.metric)} 分钟，单独保留。</p>}
         <h3>近 7 天实际练习</h3>
         <ul className="clean-list growth-bars" aria-label="近 7 天实际练习">{summary.days.map(day => <li key={day.date} data-date={day.date}>
@@ -43,7 +46,7 @@ export function GrowthPage({ state, today, report, notify, light, reduced, add =
         <details className="growth-details"><summary>关联任务（{linked.length}）</summary>
           {linked.length ? <ul>{linked.map(id => <li key={id}>{tasks.get(id)?.title}{tasks.get(id)?.archivedAt && '（已归档）'}</li>)}</ul>
             : <p className="muted">暂无关联任务。</p>}
-          <p className="muted">任务实际投入与专注记录按日期计入。关联同一任务的技能各自统计。</p>
+          <p className="muted">直接记录、关联任务的实际投入和专注按日期计入。关联同一任务的技能各自统计。</p>
         </details>
         {skill.description && <p className="preserve growth-notes">{skill.description}</p>}
         <GrowthEvidencePanel skillId={skill.id} records={state.growthEvidence.filter(item => item.skillId === skill.id)}
@@ -54,6 +57,13 @@ export function GrowthPage({ state, today, report, notify, light, reduced, add =
       <div><b>{skill.title}</b><p className="muted">累计实际练习 {displayMinutes(practiceSummary(practice.get(skill.id) ?? [], today).minutes)} 分钟</p></div>
       <button className="text-button" onClick={() => { void setGrowthArchived(skill.id, false).catch(report) }}>恢复技能</button>
     </li>)}</ul></Card>}
+    {recordingSkill && <Dialog title={'记录练习 · ' + recordingSkill.title} close={() => setRecordingSkill(undefined)}>
+      <ActualTimeForm label="保存练习" record={async (start, duration) => {
+        await logGrowthTime(recordingSkill.id, start, duration)
+        setRecordingSkill(undefined)
+        notify('已保存练习')
+      }} />
+    </Dialog>}
     {editor && <SkillEditor state={state} skill={editor.skill} close={() => setEditor(undefined)} report={report} />}
   </main>
 }

@@ -26,6 +26,7 @@ test('Skill practice counts actual linked logs once and keeps legacy minutes sep
   log('2026-11-30', started, midnight, practice.id, session.id)
   log('2026-12-01', midnight, deadline, practice.id, session.id)
   log('2026-12-01', end, end + 720000, practice.id)
+  fixture.timeLogs.at(-1)!.skillId = fixture.entries[0].id
   log('2026-12-01', end, end + 3600000)
   log('2026-12-08', end + 604800000, end + 608400000, practice.id)
   await loadFixture(page, fixture)
@@ -171,4 +172,38 @@ test('Skill growth fits 320px and 375px touch layouts with accessible milestone 
   await expect(card.getByText('达成于 2026-12-01')).toBeVisible()
   await captureEvidence(page, testInfo, 'growth-mobile-375')
   await context.close()
+})
+
+
+test('Standalone skill practice validates past time and splits across Tokyo midnight', async ({ page }) => {
+  await start(page)
+  await page.goto('/#growth')
+  await page.getByRole('button', { name: '添加技能' }).click()
+  await page.getByLabel('技能名称').fill('独立速写')
+  await page.getByRole('button', { name: '保存', exact: true }).click()
+  const skill = page.getByRole('region', { name: '独立速写' })
+  await skill.getByRole('button', { name: '记录练习' }).click()
+  await page.getByLabel('实际分钟').fill('10')
+  await page.getByLabel(/结束时间/).fill('2026-12-02T00:05')
+  await page.getByRole('button', { name: '保存练习' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: '请输入有效的已发生时段' })).toBeVisible()
+  await page.getByLabel(/结束时间/).fill('2026-12-01T00:05')
+  await page.getByRole('button', { name: '保存练习' }).click()
+  await expect(skill.locator('dd').first()).toHaveText('10 分钟')
+  await expect(skill.getByText('2 条', { exact: true })).toBeVisible()
+  await expect(skill.locator('[data-date="2026-11-30"]')).toContainText('5 分钟')
+  await expect(skill.locator('[data-date="2026-12-01"]')).toContainText('5 分钟')
+  await page.goto('/#review/week/2026-12-01')
+  await expect(page.getByRole('region', { name: '实时统计' }).getByText('10 分钟', { exact: true })).toBeVisible()
+
+  await page.goto('/#settings')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: '导出 JSON' }).click()
+  const backup = JSON.parse(await readFile((await (await download).path())!, 'utf8')).data
+  const skillId = backup.entries[0].id
+  expect(backup.timeLogs.map(({ skillId, taskId }: { skillId?: string; taskId?: string }) => [skillId, taskId]))
+    .toEqual([[skillId, undefined], [skillId, undefined]])
+  await loadFixture(page, backup)
+  await page.goto('/#growth')
+  await expect(skill.locator('dd').first()).toHaveText('10 分钟')
 })

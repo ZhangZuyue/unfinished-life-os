@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ActualTimeForm } from '../../components/ActualTimeForm'
 import { archiveTask, logTaskTime, saveTask } from '../../application/actions'
 import { Dialog, Field, Fields, number, numeric, option, string } from '../../components/ui'
 import type { PlanItem, State, Task } from '../../domain/model'
@@ -41,16 +42,10 @@ export function TaskEditor({ edit, state, close, saved }: { edit: TaskEdit; stat
       </div></details>
     </Fields>}
     {mode === 'edit' && task && <div className="inline-actions"><button className="pill" onClick={() => setMode('time')}>记录实际投入</button><button className="pill" onClick={() => setMode('archive')}>归档任务</button></div>}
-    {mode === 'time' && task && <Fields label="保存投入" submit={async form => {
-      const duration = number(form, 'duration')
-      const ending = option(form, 'ending')
-      await logTaskTime(task.id, (ending ? new Date(ending).getTime() : Date.now()) - Math.round(duration * 60000), duration)
+    {mode === 'time' && task && <ActualTimeForm label="保存投入" record={async (start, duration) => {
+      await logTaskTime(task.id, start, duration)
       close()
-    }}>
-      <Field label="实际分钟"><input name="duration" type="number" min=".01" max="1440" step=".01" required autoFocus /></Field>
-      <Field label="结束时间（设备时区，留空表示现在）"><input name="ending" type="datetime-local" /></Field>
-    </Fields>}
+    }} />}
     {mode === 'archive' && task && <Fields label="确认归档" submit={async () => { await archiveTask(task.id); close() }}><p>归档「{task.title}」并移除未完成的安排。历史活动会保留。</p></Fields>}
   </Dialog>
 }
-

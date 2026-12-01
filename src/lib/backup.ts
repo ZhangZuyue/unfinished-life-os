@@ -98,6 +98,7 @@ export async function validateBackup(file: File) {
   }
   for (const l of state.timeLogs) {
     link(l.taskId, state.tasks); link(l.projectId, state.projects); link(l.focusSessionId, state.focus)
+    if (l.skillId && !skillIds.has(l.skillId)) fail()
     if (Date.parse(l.startAt) >= Date.parse(l.endAt) || Math.abs(l.actualMinutes - (Date.parse(l.endAt) - Date.parse(l.startAt)) / 60000) > .0001) fail()
   }
   for (const e of state.events) {

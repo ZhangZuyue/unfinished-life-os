@@ -68,7 +68,7 @@ const focus = z.object({
   segments: z.array(segment), localDate: day, timezone, endedAt: stamp.optional(),
 })
 const timeLog = z.object({
-  ...base, taskId: id.optional(), projectId: id.optional(), focusSessionId: id.optional(),
+  ...base, taskId: id.optional(), projectId: id.optional(), focusSessionId: id.optional(), skillId: id.optional(),
   startAt: stamp, endAt: stamp, actualMinutes: minutes, localDate: day,
 })
 const role = z.object({ ...base, title, description: z.string(), color: z.string().regex(/^#[\da-f]{6}$/i), archivedAt: stamp.optional(), order: z.number() })
