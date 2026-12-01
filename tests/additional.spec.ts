@@ -127,16 +127,17 @@ test('Phase 2/3 · vision and goal links, cycle validation, and quick inbox conv
 
 
 test('A02 A25 · overlapping completions in two tabs commit only one completion event', async ({ page, context }) => {
-  await start(page)
+  await page.goto('/')
   await addTask(page, '只完成一次')
   const second = await context.newPage()
-  await start(second)
-  await Promise.all([page, second].map(tab => tab.getByRole('button', { name: '完成：只完成一次', exact: true }).evaluate(node => {
-    ;(node as HTMLButtonElement).click()
+  await second.goto('/')
+  await expect(second.getByText('0 / 1 完成')).toBeVisible()
+  const buttons = await Promise.all([page, second].map(tab => tab.getByRole('button', { name: '完成：只完成一次', exact: true }).elementHandle()))
+  await Promise.all(buttons.map(button => button.evaluate(node => {
+    // A peer commit can change this same button into Undo before the click executes.
+    if (node.getAttribute('aria-pressed') === 'false') (node as HTMLButtonElement).click()
   })))
-  await expect(page.getByText('1 / 1 完成')).toBeVisible()
-  await expect(second.getByText('1 / 1 完成')).toBeVisible()
-  const count = await page.evaluate(() => new Promise<number>((resolve, reject) => {
+  const completionCount = () => page.evaluate(() => new Promise<{ completed: number; undone: number }>((resolve, reject) => {
     const open = indexedDB.open('UnfinishedLifeOS')
     open.onerror = () => reject(open.error)
     open.onsuccess = () => {
@@ -145,12 +146,15 @@ test('A02 A25 · overlapping completions in two tabs commit only one completion 
       request.onsuccess = () => {
         const events = request.result.state.events as { type: string }[]
         db.close()
-        resolve(events.filter(event => event.type === 'task-completed').length)
+        resolve({ completed: events.filter(event => event.type === 'task-completed').length,
+          undone: events.filter(event => event.type === 'completion-undone').length })
       }
       request.onerror = () => { db.close(); reject(request.error) }
     }
   }))
-  expect(count).toBe(1)
+  await expect.poll(completionCount).toEqual({ completed: 1, undone: 0 })
+  await expect(page.getByText('1 / 1 完成')).toBeVisible()
+  await expect(second.getByText('1 / 1 完成')).toBeVisible()
   await second.close()
 })
 
