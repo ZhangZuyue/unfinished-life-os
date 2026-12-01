@@ -279,6 +279,22 @@ export function saveRecord<K extends Exclude<Collection, 'tasks' | 'projects' | 
     return next.id
   })
 }
+export function saveGrowthSkill(fields: Pick<State['entries'][number], 'title' | 'description' | 'roleId' | 'taskIds'>, id?: string) {
+  return transact(s => {
+    const previous = s.entries.find(entry => entry.id === id && entry.kind === 'growth')
+    if (id && (!previous || previous.archivedAt)) throw new Error('技能已不存在或已归档')
+    if (fields.roleId && !s.roles.some(role => role.id === fields.roleId)) throw new Error('关联角色已不存在')
+    const taskIds = [...new Set(fields.taskIds)]
+    if (taskIds.some(taskId => !s.tasks.some(task => task.id === taskId))) throw new Error('关联任务已不存在')
+    update(s.entries, { kind: 'growth', category: '', url: '', author: '', rating: 0, metric: 0, ...previous, ...fields, taskIds }, id)
+  })
+}
+export const setGrowthArchived = (id: string, archived: boolean) => transact(s => {
+  const skill = s.entries.find(entry => entry.id === id && entry.kind === 'growth')
+  if (!skill) throw new Error('技能已不存在')
+  skill.updatedAt = new Date().toISOString()
+  skill.archivedAt = archived ? skill.updatedAt : undefined
+})
 export const saveDailyReflection = (date: string, text: string) => transact(s => {
   if (day.parse(date) > localDate(Date.now(), s.settings.timezone)) throw new Error('不能记录未来日期的回顾')
   const entry = s.dailyReflections.find(record => record.localDate === date)
@@ -367,4 +383,3 @@ export const resetFocus = (id: string, keep: boolean, now = Date.now()) => trans
   if (keep) addTime(s, f.segments, f.timezone, { taskId: f.taskId, projectId: f.projectId, focusSessionId: f.id })
   record(s, 'focus', id, 'focus-cancelled', localDate(now, f.timezone), { keep }, now)
 })
-

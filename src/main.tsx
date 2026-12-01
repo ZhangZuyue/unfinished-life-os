@@ -8,6 +8,7 @@ import { readState } from './data/repository'
 import { day, periodType } from './domain/model'
 import { dueRoutines, session } from './domain/selectors'
 import { EntriesPage, entryLabels } from './features/entries/EntriesPage'
+import { GrowthPage } from './features/growth/GrowthPage'
 import { HabitsPage } from './features/habits/HabitsPage'
 import { PlanPage } from './features/plan/PlanPage'
 import { ProjectsPage } from './features/projects/ProjectsPage'
@@ -21,7 +22,7 @@ import { useMedia } from './motion/effects'
 import './styles.css'
 
 const mainLinks = { today: '今天', plan: '计划', projects: '项目', review: '复盘' }
-const otherLinks = { habits: '习惯', vision: '人生规划', ...entryLabels, settings: '设置' }
+const otherLinks = { habits: '习惯', vision: '人生规划', ...entryLabels, growth: '成长', settings: '设置' }
 const getHash = () => location.hash.slice(1) || 'today'
 function App() {
   const [hash, setHash] = useState(getHash)
@@ -91,7 +92,8 @@ function App() {
       case 'habits': content = <HabitsPage state={state} today={today} report={report} />; break
       case 'vision': content = <VisionPage state={state} today={today} />; break
       case 'settings': content = <SettingsPage state={state} today={today} notify={notify} report={report} />; break
-      case 'inbox': case 'library': case 'growth': content = <EntriesPage key={hash} kind={page} add={arg === 'new'} state={state} report={report} />; break
+      case 'inbox': case 'library': content = <EntriesPage key={hash} kind={page} add={arg === 'new'} state={state} report={report} />; break
+      case 'growth': content = <GrowthPage key={hash} state={state} today={today} report={report} add={arg === 'new'} />; break
       default: content = <TodayPage state={state} today={today} light={light} reduced={reduced} edit={setEdit} notify={notify} report={report} />
     }
   }
@@ -114,4 +116,3 @@ createRoot(document.getElementById('root')!).render(<App />)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(error => console.error('PWA registration failed', error))
 }
-
