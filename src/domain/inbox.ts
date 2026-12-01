@@ -1,3 +1,9 @@
+import type { State } from './model'
+
+export const inboxTargetKinds = ['task', 'project', 'dream', 'library'] as const
+export type InboxTargetKind = typeof inboxTargetKinds[number]
+export const inboxTargetLabels: Record<InboxTargetKind, string> = { task: '任务', project: '项目', dream: '梦想', library: '资料' }
+
 export type InboxContent = { title: string; description: string; url: string }
 
 export function inboxContent({ title, description, url }: InboxContent): InboxContent {
@@ -26,4 +32,17 @@ export function prepareInboxContent(fields: InboxContent): InboxContent {
 
 export function sameInboxContent(a: InboxContent, b: InboxContent) {
   return a.title === b.title && a.description === b.description && a.url === b.url
+}
+
+
+export function inboxDestination(state: State, id?: string): { kind: InboxTargetKind; title: string; href: string; action: string } | undefined {
+  if (!id) return undefined
+  const task = state.tasks.find(item => item.id === id)
+  if (task) return { kind: 'task', title: task.title, href: '#plan', action: '打开计划' }
+  const project = state.projects.find(item => item.id === id)
+  if (project) return { kind: 'project', title: project.title, href: '#projects/' + project.id, action: '打开项目' }
+  const dream = state.vision.find(item => item.id === id && item.kind === 'dream')
+  if (dream) return { kind: 'dream', title: dream.title, href: '#vision', action: '打开人生规划' }
+  const resource = state.entries.find(item => item.id === id && item.kind === 'library')
+  if (resource) return { kind: 'library', title: resource.title, href: '#library', action: '打开资料库' }
 }

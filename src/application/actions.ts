@@ -1,7 +1,7 @@
 import { day, identity, type Energy, type Focus, type Goal, type GrowthEvidence, type Habit, type PlanItem, type Project, type Segment, type State, type Task } from '../domain/model'
 import { accumulated, habitDay, progress, remaining, session, dueRoutines } from '../domain/selectors'
 import { reviewSnapshot } from '../domain/review'
-import { inboxContent, prepareInboxContent, type InboxContent } from '../domain/inbox'
+import { inboxContent, prepareInboxContent, type InboxContent, type InboxTargetKind } from '../domain/inbox'
 import { MAX_LIBRARY_ACTIONS, orderedLibraryActions, type LibraryCategory } from '../domain/library'
 import { addDays, localDate, splitSegment } from '../lib/calendar'
 import { transact } from '../data/repository'
@@ -409,16 +409,22 @@ export const setInboxArchived = (id: string, archived: boolean) => transact(stat
   item.updatedAt = new Date().toISOString()
   item.archivedAt = archived ? item.updatedAt : undefined
 })
-export const convertInbox = (id: string, kind: 'task' | 'project' | 'dream' | 'library') => transact(s => {
-  const entry = s.entries.find(e => e.id === id && e.kind === 'inbox' && !e.archivedAt)
+export const convertInbox = (id: string, kind: InboxTargetKind) => transact(state => {
+  const entry = state.entries.find(item => item.id === id && item.kind === 'inbox' && !item.archivedAt && !item.convertedEntityId)
   if (!entry) return
-  const base = identity()
-  if (kind === 'task') s.tasks.push({ ...base, title: entry.title, notes: entry.description, minimumAction: '', extraGoalIds: [], priority: 0, status: 'open' })
-  if (kind === 'project') s.projects.push({ ...base, title: entry.title, notes: entry.description, nextAction: '', pauseReason: '', lastProgress: '', resources: '', outcomes: '', color: '#A78BFA', progressMode: 'tasks', progress: 0, target: 0, milestones: [], status: 'draft' })
-  if (kind === 'dream') s.vision.push({ ...base, title: entry.title, description: entry.description, kind: 'dream', category: '想做', status: '想法', availability: '', constraints: '', order: Date.now() })
-  if (kind === 'library') s.entries.push({ ...base, ...inboxContent(entry), kind: 'library', category: '链接', author: '', rating: 0, metric: 0, taskIds: [] })
-  entry.archivedAt = entry.updatedAt = new Date().toISOString()
-  entry.convertedEntityId = base.id
+  const now = Date.now()
+  const target = identity(now)
+  const source = inboxContent(entry)
+  const notes = [source.description, source.url].filter(Boolean).join('\n\n')
+  if (kind === 'task') state.tasks.push({ ...target, title: source.title, notes, minimumAction: '', extraGoalIds: [], priority: 0, status: 'open' })
+  if (kind === 'project') state.projects.push({ ...target, title: source.title, notes, nextAction: '', pauseReason: '', lastProgress: '', resources: '', outcomes: '', color: '#A78BFA', progressMode: 'tasks', progress: 0, target: 0, milestones: [], status: 'draft' })
+  if (kind === 'dream') state.vision.push({ ...target, title: source.title, description: notes, kind: 'dream', category: '想做', status: '想法', availability: '', constraints: '', order: now })
+  if (kind === 'library') state.entries.push({ ...target, ...source, kind: 'library', category: '链接', author: '', rating: 0, metric: 0, taskIds: [] })
+  entry.inboxOriginal ??= source
+  entry.inboxConversion = { kind, convertedAt: target.createdAt, source }
+  entry.archivedAt = entry.updatedAt = target.createdAt
+  entry.convertedEntityId = target.id
+  return target.id
 })
 
 function closeSegment(f: Focus, now: number) {

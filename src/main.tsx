@@ -93,7 +93,7 @@ function App() {
       case 'habits': content = <HabitsPage state={state} today={today} report={report} />; break
       case 'vision': content = <VisionPage state={state} today={today} />; break
       case 'settings': content = <SettingsPage state={state} today={today} notify={notify} report={report} />; break
-      case 'inbox': content = <EntriesPage key={hash} add={arg === 'new'} state={state} report={report} />; break
+      case 'inbox': content = <EntriesPage key={hash} add={arg === 'new'} state={state} report={report} notify={notify} />; break
       case 'library': content = <LibraryPage key={hash} add={arg === 'new'} state={state} today={today} report={report} editTask={setEdit} />; break
       case 'growth': content = <GrowthPage key={hash} state={state} today={today} report={report} notify={notify} light={light} reduced={reduced} add={arg === 'new'} />; break
       default: content = <TodayPage state={state} today={today} light={light} reduced={reduced} edit={setEdit} notify={notify} report={report} />

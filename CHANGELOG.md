@@ -14,6 +14,7 @@
 - Library cards show task completion and actual time from the linked task records.
 - New practice tasks can be created and linked from a resource in a single local transaction.
 - Quick inbox capture accepts standalone ideas and links, and keeps the first version when an entry is edited.
+- Inbox conversion history keeps the source at conversion time, destination type and saved timestamp for all four conversions.
 
 ### Fixed
 

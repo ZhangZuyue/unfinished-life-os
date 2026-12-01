@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { inboxTargetKinds } from './inbox'
 
 export const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const parsed = new Date(value)
@@ -103,9 +104,10 @@ const review = z.object({
 })
 const webUrl = z.union([z.literal(''), z.url({ protocol: /^https?$/ })])
 const inboxSource = z.object({ title, description: z.string(), url: webUrl })
+const inboxConversion = z.object({ kind: z.enum(inboxTargetKinds), convertedAt: stamp, source: inboxSource })
 const entry = z.object({
   ...base, title, kind: z.enum(['inbox', 'library', 'growth']), category: z.string(), description: z.string(),
-  url: webUrl, inboxOriginal: inboxSource.optional(), author: z.string(), rating: z.number().min(0).max(5),
+  url: webUrl, inboxOriginal: inboxSource.optional(), inboxConversion: inboxConversion.optional(), author: z.string(), rating: z.number().min(0).max(5),
   archivedAt: stamp.optional(), convertedEntityId: id.optional(), taskIds: z.array(id), roleId: id.optional(), metric: minutes,
   resourceDate: day.optional(),
 })

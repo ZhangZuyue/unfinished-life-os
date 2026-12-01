@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { assertGoal } from '../application/actions'
 import { MAX_LIBRARY_ACTIONS } from '../domain/library'
+import { inboxDestination } from '../domain/inbox'
 import { stateSchema, type State } from '../domain/model'
 import { addDays } from './calendar'
 
@@ -72,6 +73,8 @@ export async function validateBackup(file: File) {
   for (const e of state.entries) {
     link(e.roleId, state.roles)
     link(e.convertedEntityId, [...state.tasks, ...state.projects, ...state.vision, ...state.entries])
+    if (e.inboxConversion && (e.kind !== 'inbox' || !e.archivedAt ||
+      inboxDestination(state, e.convertedEntityId)?.kind !== e.inboxConversion.kind)) fail()
     for (const t of e.taskIds) link(t, state.tasks)
     if (e.kind === 'library' && e.taskIds.length > MAX_LIBRARY_ACTIONS) fail()
   }
