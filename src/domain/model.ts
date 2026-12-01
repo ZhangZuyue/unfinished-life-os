@@ -88,13 +88,15 @@ const reviewBucket = z.object({
   start: day, end: day, completed: count, minimum: count, extra: count,
   minutes: z.number().nonnegative().nullable(), projectChanges: count, restarted: count, milestones: count,
 })
+const reflectionContent = { localDate: day, text: z.string().trim().min(1).max(280) }
 const snapshot = z.object({
   completed: z.number(), minimum: z.number(), minutes: z.number(), timed: z.number(),
   habits: z.array(z.object({ title, achieved: z.number(), target: z.number(), unit: z.string(), rate: z.number() })),
   restarted: z.number(), projectChanges: z.number(), milestones: z.number(),
+  dailyNotes: z.array(z.object(reflectionContent)).optional(),
   trends: z.object({ asOf: day, completedTasks: count, timeLogCount: count, buckets: z.array(reviewBucket).min(1).max(12) }).optional(),
 })
-const dailyReflection = z.object({ ...base, localDate: day, text: z.string().trim().min(1).max(280) })
+const dailyReflection = z.object({ ...base, ...reflectionContent })
 const review = z.object({
   ...base, period: periodType, startDate: day, endDate: day, savedAt: stamp,
   answers: z.record(z.string(), z.string()), snapshot,

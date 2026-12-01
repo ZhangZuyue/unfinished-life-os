@@ -95,6 +95,8 @@ export function reviewSnapshot(state: State, period: Period, start: string, end:
     restarted: buckets.reduce((sum, b) => sum + b.restarted, 0),
     projectChanges: buckets.reduce((sum, b) => sum + b.projectChanges, 0),
     milestones: buckets.reduce((sum, b) => sum + b.milestones, 0),
+    dailyNotes: state.dailyReflections.filter(note => note.localDate >= start && note.localDate <= asOf)
+      .map(({ localDate, text }) => ({ localDate, text })).sort((a, b) => a.localDate.localeCompare(b.localDate)),
     timed: timed.size, habits, trends: { asOf, completedTasks: completedTasks.size, timeLogCount, buckets },
   }
 }

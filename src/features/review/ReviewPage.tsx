@@ -68,6 +68,14 @@ export function ReviewPage({ state, today, initialPeriod = 'week', initialDate =
     </Card>
     </div>
     <ReviewCharts key={chartId} snapshot={summary} period={period} />
+    {!!summary.dailyNotes?.length && <Card title="每日回顾" className="c5">
+      <details key={chartId} open={summary.dailyNotes.length <= 7}>
+        <summary>{summary.dailyNotes.length} 条一句话回顾</summary>
+        <ul className="clean-list">{summary.dailyNotes.map(note => <li key={note.localDate} className="list-row">
+          <time className="muted" dateTime={note.localDate}>{note.localDate}</time><p className="preserve">{note.text}</p>
+        </li>)}</ul>
+      </details>
+    </Card>}
     <div className={history.length ? 'secondary-grid' : undefined}>
       <div ref={editorRef} role="group" tabIndex={-1} aria-label="复盘填写区">
       <Card title={periodLabels[period] + '复盘记录'} className="c2">

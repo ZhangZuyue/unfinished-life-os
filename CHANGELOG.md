@@ -6,6 +6,7 @@
 
 - Documented the test, commit, and GitHub publishing workflow in `AGENTS.md`.
 - Added an optional local one-line reflection to Today.
+- Included daily reflections in review periods and frozen review snapshots.
 
 ### Fixed
 

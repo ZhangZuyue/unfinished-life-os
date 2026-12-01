@@ -50,7 +50,9 @@ export async function validateBackup(file: File) {
   }
   for (const r of state.reviews) {
     if (r.startDate > r.endDate) fail()
-    const { trends, ...totals } = r.snapshot
+    const { trends, dailyNotes, ...totals } = r.snapshot
+    if (dailyNotes && (!unique(dailyNotes.map(note => note.localDate)) || dailyNotes.some(note =>
+      note.localDate < r.startDate || note.localDate > (trends?.asOf ?? r.endDate)))) fail()
     if (!trends) continue
     const { asOf, buckets, completedTasks, timeLogCount } = trends
     if (asOf > r.endDate || buckets[0].start !== r.startDate || buckets.at(-1)?.end !== r.endDate ||
