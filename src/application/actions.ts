@@ -106,7 +106,7 @@ function addTime(state: State, segments: Segment[], zone: string, links: TimeLin
 }
 function logManualTime(state: State, start: number, duration: number, links: TimeLinks) {
   const end = start + Math.round(duration * 60000)
-  if (!Number.isSafeInteger(start) || !Number.isFinite(duration) || start < 0 || end <= start || duration > 1440 || end > Date.now()) {
+  if (!Number.isSafeInteger(start) || !Number.isFinite(duration) || end <= start || duration > 1440 || end > Date.now()) {
     throw new Error('请输入有效的已发生时段')
   }
   addTime(state, [{ start, end }], state.settings.timezone, links)
