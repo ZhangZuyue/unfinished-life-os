@@ -10,6 +10,7 @@
 - Added skill practice totals and a seven-day chart based on actual linked task time logs.
 - Added dated skill outcomes and milestones with optional task evidence, an achieved date, and archive recovery.
 - Skill practice can be logged directly without creating a task.
+- The library supports dated resources and up to three ordered practice actions per item.
 
 ### Fixed
 

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { assertGoal } from '../application/actions'
+import { MAX_LIBRARY_ACTIONS } from '../domain/library'
 import { stateSchema, type State } from '../domain/model'
 import { addDays } from './calendar'
 
@@ -72,7 +73,7 @@ export async function validateBackup(file: File) {
     link(e.roleId, state.roles)
     link(e.convertedEntityId, [...state.tasks, ...state.projects, ...state.vision, ...state.entries])
     for (const t of e.taskIds) link(t, state.tasks)
-    if (e.kind === 'library' && e.taskIds.length > 3) fail()
+    if (e.kind === 'library' && e.taskIds.length > MAX_LIBRARY_ACTIONS) fail()
   }
   const skillIds = new Set(state.entries.filter(entry => entry.kind === 'growth').map(skill => skill.id))
   for (const item of state.growthEvidence) {

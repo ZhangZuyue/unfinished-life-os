@@ -105,6 +105,7 @@ const entry = z.object({
   ...base, title, kind: z.enum(['inbox', 'library', 'growth']), category: z.string(), description: z.string(),
   url: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]), author: z.string(), rating: z.number().min(0).max(5),
   archivedAt: stamp.optional(), convertedEntityId: id.optional(), taskIds: z.array(id), roleId: id.optional(), metric: minutes,
+  resourceDate: day.optional(),
 })
 const growthEvidenceBase = { ...base, skillId: id, title, description: z.string(), taskId: id.optional(), archivedAt: stamp.optional() }
 const growthEvidence = z.discriminatedUnion('kind', [

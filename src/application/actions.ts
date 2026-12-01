@@ -1,6 +1,7 @@
 import { day, identity, type Energy, type Focus, type Goal, type GrowthEvidence, type Habit, type PlanItem, type Project, type Segment, type State, type Task } from '../domain/model'
 import { accumulated, habitDay, progress, remaining, session, dueRoutines } from '../domain/selectors'
 import { reviewSnapshot } from '../domain/review'
+import { MAX_LIBRARY_ACTIONS, orderedLibraryActions, type LibraryCategory } from '../domain/library'
 import { addDays, localDate, splitSegment } from '../lib/calendar'
 import { transact } from '../data/repository'
 
@@ -289,6 +290,26 @@ export function saveRecord<K extends Exclude<Collection, 'tasks' | 'projects' | 
     return next.id
   })
 }
+type LibraryFields = Pick<State['entries'][number], 'title' | 'author' | 'description' | 'url' | 'rating' | 'resourceDate' | 'taskIds'> & { category: LibraryCategory }
+export function saveLibraryItem(fields: LibraryFields, id?: string) {
+  return transact(state => {
+    const previous = state.entries.find(entry => entry.id === id && entry.kind === 'library')
+    if (id && (!previous || previous.archivedAt)) throw new Error('资料已不存在或已归档')
+    const taskIds = orderedLibraryActions(fields.taskIds)
+    if (taskIds.length > MAX_LIBRARY_ACTIONS) throw new Error('一份资料最多关联三项优先实践行动')
+    for (const taskId of taskIds) {
+      const task = state.tasks.find(task => task.id === taskId)
+      if (!task || (task.archivedAt && !previous?.taskIds.includes(taskId))) throw new Error('关联任务已不存在或已归档')
+    }
+    update(state.entries, { kind: 'library', metric: 0, ...previous, ...fields, taskIds }, id)
+  })
+}
+export const setLibraryArchived = (id: string, archived: boolean) => transact(state => {
+  const item = state.entries.find(entry => entry.id === id && entry.kind === 'library')
+  if (!item) throw new Error('资料已不存在')
+  item.updatedAt = new Date().toISOString()
+  item.archivedAt = archived ? item.updatedAt : undefined
+})
 export function saveGrowthSkill(fields: Pick<State['entries'][number], 'title' | 'description' | 'roleId' | 'taskIds'>, id?: string) {
   return transact(s => {
     const previous = s.entries.find(entry => entry.id === id && entry.kind === 'growth')
