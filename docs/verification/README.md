@@ -21,3 +21,7 @@ Windows Chromium，固定 Asia/Tokyo 的 2026-12-01。桌面 1440×900，手机�
 ## 成长技能
 
 [成长页面 375px 触屏截图](growth-mobile-375.png)包含近 7 天实际练习、成果证据和已达成里程碑。Playwright 另外验证了 320px 下的换行、单列和无横向溢出。
+
+## 资料库
+
+[资料库 375px 触屏截图](library-mobile-375.png)包含资料元数据、实践顺序、任务实际投入与完成进度。Playwright 另测 320px 单列布局、对话框和触屏排序。

@@ -11,6 +11,7 @@
 - Added dated skill outcomes and milestones with optional task evidence, an achieved date, and archive recovery.
 - Skill practice can be logged directly without creating a task.
 - The library supports dated resources and up to three ordered practice actions per item.
+- Library cards show task completion and actual time from the linked task records.
 
 ### Fixed
 

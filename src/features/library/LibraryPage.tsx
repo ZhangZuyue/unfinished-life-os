@@ -1,19 +1,29 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { saveLibraryItem, setLibraryArchived } from '../../application/actions'
-import { Card, Dialog, Field, Fields, number, option, string } from '../../components/ui'
-import { libraryCategories, libraryCategory, MAX_LIBRARY_ACTIONS, orderedLibraryActions } from '../../domain/library'
-import type { State } from '../../domain/model'
+import { Card, Dialog, Field, Fields, displayMinutes, number, option, string } from '../../components/ui'
+import { libraryCategories, libraryCategory, libraryPractice, MAX_LIBRARY_ACTIONS, orderedLibraryActions } from '../../domain/library'
+import type { State, Task } from '../../domain/model'
+import type { TaskEdit } from '../tasks/TaskEditor'
 import './library.css'
 
 type Entry = State['entries'][number]
 
-export function LibraryPage({ state, report, add = false }: { state: State; report: (error: unknown) => void; add?: boolean }) {
+export function LibraryPage({ state, today, report, editTask, add = false }: {
+  state: State; today: string; report: (error: unknown) => void; editTask: (edit: TaskEdit) => void; add?: boolean;
+}) {
   const [editor, setEditor] = useState<{ item?: Entry } | undefined>(add ? {} : undefined)
   const [category, setCategory] = useState('全部')
   const library = state.entries.filter(entry => entry.kind === 'library')
   const active = library.filter(entry => !entry.archivedAt && (category === '全部' || category === libraryCategory(entry.category)))
   const archived = library.filter(entry => entry.archivedAt)
-  const tasks = new Map(state.tasks.map(task => [task.id, task]))
+  const tasks = useMemo(() => new Map(state.tasks.map(task => [task.id, task])), [state.tasks])
+  const practice = useMemo(() => libraryPractice(state, today), [state, today])
+  function openTask(task: Task) {
+    const items = state.items.filter(item => item.taskId === task.id && item.status !== 'removed')
+    const item = items.find(row => row.localDate === today) ?? items.filter(row => row.status === 'planned')
+      .sort((a, b) => a.localDate.localeCompare(b.localDate))[0]
+    editTask({ task, item })
+  }
   return <main className="wrap secondary library-page">
     <header className="page-heading"><h1>资料库</h1><button className="pill primary" onClick={() => setEditor({})}>添加资料</button></header>
     <div className="segmented" role="group" aria-label="资料类型">
@@ -23,6 +33,8 @@ export function LibraryPage({ state, report, add = false }: { state: State; repo
     {!active.length && <Card title="资料" className="c5"><p className="muted">此分类暂无资料。</p></Card>}
     <div className="library-grid">{active.map(item => {
       const ids = orderedLibraryActions(item.taskIds)
+      const completed = ids.filter(id => tasks.get(id)?.status === 'done').length
+      const minutes = ids.reduce((sum, id) => sum + (practice.minutes.get(id) ?? 0), 0)
       return <Card key={item.id} title={item.title} className="c5 library-item"
         action={<button className="text-button" onClick={() => setEditor({ item })}>编辑资料</button>}>
         <p className="muted library-meta">{[libraryCategory(item.category), item.author,
@@ -30,9 +42,27 @@ export function LibraryPage({ state, report, add = false }: { state: State; repo
         {item.description && <p className="preserve">{item.description}</p>}
         {item.url && <a className="text-button" href={item.url} target="_blank" rel="noreferrer">打开原资料</a>}
         <h3>优先实践行动</h3>
-        {ids.length ? <ol className="library-priorities" aria-label="优先实践行动">
-          {ids.map(id => <li key={id}>{tasks.get(id)?.title ?? '任务已不存在'}{tasks.get(id)?.archivedAt && '（已归档）'}</li>)}
-        </ol> : <p className="muted">暂无实践行动。</p>}
+        {ids.length ? <>
+          <dl className="library-summary">
+            <div><dt>任务完成</dt><dd>{completed} / {ids.length} 项</dd></div>
+            <div><dt>实际投入</dt><dd>{minutes > 0 ? displayMinutes(minutes) + ' 分钟' : '无时长记录'}</dd></div>
+          </dl>
+          <ol className="library-priorities" aria-label="优先实践行动">{ids.map(id => {
+            const task = tasks.get(id)
+            const actual = practice.minutes.get(id)
+            const minimum = practice.minimum.get(id)
+            return <li key={id}><div className="library-action-row">
+              <div>
+                <b>{task?.title ?? '任务已不存在'}</b>
+                <p className="muted">{task?.status === 'done' ? '已完成' : minimum ? '最小行动已完成' : '待完成'}
+                  {task?.archivedAt && ' · 已归档'}</p>
+                <p>{actual === undefined ? '无时长记录' : '实际投入 ' + displayMinutes(actual) + ' 分钟'}</p>
+              </div>
+              {task && !task.archivedAt && <button className="text-button" aria-label={'打开任务：' + task.title}
+                onClick={() => openTask(task)}>打开任务</button>}
+            </div></li>
+          })}</ol>
+        </> : <p className="muted">暂无实践行动。</p>}
       </Card>
     })}</div>
     {archived.length > 0 && <Card title="归档资料" className="c5"><ul className="clean-list">

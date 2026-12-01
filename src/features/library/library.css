@@ -43,3 +43,35 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+.library-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.library-summary > div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--in);
+}
+.library-summary dt {
+  color: var(--mut);
+}
+.library-summary dd {
+  margin: 0;
+  font-weight: 800;
+}
+.library-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.library-action-row p {
+  margin: 3px 0 0;
+}
+.library-action-row > div {
+  min-width: 0;
+}
