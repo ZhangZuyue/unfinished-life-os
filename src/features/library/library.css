@@ -75,3 +75,23 @@
 .library-action-row > div {
   min-width: 0;
 }
+
+
+.library-practice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.library-practice-heading h3 {
+  margin-block: 0;
+}
+@media (max-width: 480px) {
+  .library-page > .segmented {
+    gap: 6px;
+  }
+  .library-page > .segmented .pill {
+    padding-inline: 10px;
+  }
+}

@@ -109,7 +109,7 @@ function App() {
     </nav>
     {content ?? <main className="wrap"><p role={result?.error ? 'alert' : 'status'}>{result?.error || '正在读取本地记录…'}</p></main>}
     {state && edit && <TaskEditor state={state} edit={edit} close={() => setEdit(undefined)} saved={() => {
-      setEdit(undefined); notify(edit.task ? '已保存任务' : '已添加任务')
+      setEdit(undefined); notify(edit.task ? '已保存任务' : edit.libraryId ? '已添加实践行动' : '已添加任务')
     }} />}
     <Toast notice={notice} close={() => setNotice(undefined)} />
   </>

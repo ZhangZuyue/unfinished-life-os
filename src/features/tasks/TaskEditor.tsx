@@ -4,9 +4,9 @@ import { archiveTask, logTaskTime, saveTask } from '../../application/actions'
 import { Dialog, Field, Fields, number, numeric, option, string } from '../../components/ui'
 import type { PlanItem, State, Task } from '../../domain/model'
 
-export type TaskEdit = { task?: Task; item?: PlanItem; date?: string; projectId?: string }
+export type TaskEdit = { task?: Task; item?: PlanItem; date?: string; projectId?: string; libraryId?: string }
 export function TaskEditor({ edit, state, close, saved }: { edit: TaskEdit; state: State; close: () => void; saved: (id: string) => void }) {
-  const { task, item, date, projectId } = edit
+  const { task, item, date, projectId, libraryId } = edit
   const [mode, setMode] = useState<'edit' | 'time' | 'archive'>('edit')
   return <Dialog title={mode === 'time' ? '记录实际投入' : mode === 'archive' ? '归档任务' : task ? '编辑任务' : '添加任务'} close={close}>
     {mode === 'edit' && <Fields submit={async form => {
@@ -17,7 +17,7 @@ export function TaskEditor({ edit, state, close, saved }: { edit: TaskEdit; stat
         scheduledEnd: option(form, 'end'), projectId: option(form, 'project'),
         goalId: option(form, 'goal'), extraGoalIds: form.getAll('extraGoals').map(String).filter(id => id !== option(form, 'goal')),
         habitId: option(form, 'habit'),
-      }, task?.id, option(form, 'date'), item?.id)
+      }, task?.id, option(form, 'date'), item?.id, libraryId)
       saved(id)
     }}>
       <Field label="任务名称"><input name="title" autoFocus required maxLength={400} defaultValue={task?.title} /></Field>

@@ -37,8 +37,13 @@ export const setEnergy = (level: Energy) => transact(s => {
   s.energy = s.energy.filter(entry => entry.localDate !== date)
   s.energy.push({ localDate: date, level, updatedAt: new Date().toISOString() })
 })
-export function saveTask(fields: Omit<Fields<Task>, 'status' | 'archivedAt' | 'completedAt'>, id?: string, date?: string, itemId?: string) {
+export function saveTask(fields: Omit<Fields<Task>, 'status' | 'archivedAt' | 'completedAt'>, id?: string, date?: string, itemId?: string, libraryId?: string) {
   return transact(s => {
+    const resource = libraryId ? s.entries.find(entry => entry.id === libraryId && entry.kind === 'library' && !entry.archivedAt) : undefined
+    if (libraryId && (!resource || id)) throw new Error('资料已不存在、已归档或任务不是新建')
+    if (resource && orderedLibraryActions(resource.taskIds).length >= MAX_LIBRARY_ACTIONS) {
+      throw new Error('一份资料最多关联三项优先实践行动')
+    }
     if (fields.projectId && !s.projects.some(p => p.id === fields.projectId)) throw new Error('项目已不存在')
     if ([fields.goalId, ...fields.extraGoalIds].some(goalId => goalId && !s.goals.some(goal => goal.id === goalId))) throw new Error('目标已不存在')
     if (fields.habitId && !s.habits.some(h => h.id === fields.habitId)) throw new Error('习惯已不存在')
@@ -52,6 +57,10 @@ export function saveTask(fields: Omit<Fields<Task>, 'status' | 'archivedAt' | 'c
     if (!oldItem && date) {
       place(s, task.id, date)
       record(s, 'task', task.id, 'scheduled', today, { to: date })
+    }
+    if (resource) {
+      resource.taskIds = [...orderedLibraryActions(resource.taskIds), task.id]
+      resource.updatedAt = task.updatedAt
     }
     return task.id
   })

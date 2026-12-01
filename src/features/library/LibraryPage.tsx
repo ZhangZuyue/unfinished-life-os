@@ -41,7 +41,9 @@ export function LibraryPage({ state, today, report, editTask, add = false }: {
           item.resourceDate, item.rating ? item.rating + ' / 5' : ''].filter(Boolean).join(' · ')}</p>
         {item.description && <p className="preserve">{item.description}</p>}
         {item.url && <a className="text-button" href={item.url} target="_blank" rel="noreferrer">打开原资料</a>}
-        <h3>优先实践行动</h3>
+        <div className="library-practice-heading"><h3>优先实践行动</h3>
+          {ids.length < MAX_LIBRARY_ACTIONS && <button className="text-button" onClick={() => editTask({ libraryId: item.id })}>新建实践行动</button>}
+        </div>
         {ids.length ? <>
           <dl className="library-summary">
             <div><dt>任务完成</dt><dd>{completed} / {ids.length} 项</dd></div>
