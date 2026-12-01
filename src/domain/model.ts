@@ -17,6 +17,7 @@ export const energyLevel = z.enum(['low', 'normal', 'high'])
 export const projectStatus = z.enum(['draft', 'active', 'dormant', 'blocked', 'completed', 'archived'])
 export const periodType = z.enum(['week', 'month', 'quarter', 'year'])
 const variant = z.enum(['full', 'minimum'])
+const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 const segment = z.object({ start: z.number().int().nonnegative(), end: z.number().int().nonnegative() }).refine(s => s.end > s.start)
 const settings = z.object({
   timezone, locale: z.literal('zh-CN'), weekStart: z.union([z.literal(0), z.literal(1)]),
@@ -27,12 +28,12 @@ const task = z.object({
   ...base, title, status: z.enum(['open', 'done']), completedAt: stamp.optional(), priority: z.number().int().min(0).max(2),
   estimateMinutes: minutes.optional(), minimumAction: z.string(), minimumEstimateMinutes: minutes.optional(),
   projectId: id.optional(), goalId: id.optional(), extraGoalIds: z.array(id), habitId: id.optional(), dueDate: day.optional(),
-  scheduledStart: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(), scheduledEnd: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  scheduledStart: clockTime.optional(), scheduledEnd: clockTime.optional(),
   notes: z.string(), archivedAt: stamp.optional(), routineId: id.optional(), routineDate: day.optional(),
 })
 const routine = z.object({
   ...base, title, startDate: day, endDate: day.optional(), weekdays: z.array(z.number().int().min(0).max(6)),
-  projectId: id.optional(), goalId: id.optional(), estimateMinutes: minutes.optional(), scheduledStart: z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/).optional(),
+  projectId: id.optional(), goalId: id.optional(), estimateMinutes: minutes.optional(), scheduledStart: clockTime.optional(),
   minimumAction: z.string(), minimumEstimateMinutes: minutes.optional(), paused: z.boolean(),
 })
 const item = z.object({

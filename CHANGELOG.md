@@ -6,6 +6,10 @@
 
 - Documented the test, commit, and GitHub publishing workflow in `AGENTS.md`.
 
+### Fixed
+
+- Repeating actions accept a start time and show it in Today’s timeline.
+
 ## 1.1.0
 
 ### Added
