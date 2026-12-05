@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-const labels = { today: '今日', projects: '项目', habits: '习惯' }
+const labels = { today: '今日', projects: '项目', habits: '习惯', plan: '计划' }
 type Page = keyof typeof labels
 
 function subscribe(listener: () => void) {
@@ -12,6 +12,7 @@ function currentPage(): Page {
   const hash = location.hash
   if (hash === '#habits') return 'habits'
   if (hash === '#projects') return 'projects'
+  if (hash === '#plan') return 'plan'
   return 'today'
 }
 

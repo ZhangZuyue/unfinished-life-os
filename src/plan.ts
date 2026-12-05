@@ -27,10 +27,11 @@ function assertWeek(key: string) {
   if (asDate(key).getUTCDay() !== 1) throw Error('请选择周一作为周起始日')
 }
 
-export function saveWeekTheme(database: LifeDatabase, week: string, value: string) {
+export async function saveWeekTheme(database: LifeDatabase, week: string, value: string) {
   assertWeek(week)
   const themes = database.table<WeekTheme, string>('weekThemes')
-  return value.trim() ? themes.put({ id: week, value }) : themes.delete(week)
+  if (value.trim()) await themes.put({ id: week, value })
+  else await themes.delete(week)
 }
 
 export function addUnscheduledTask(database: LifeDatabase, title: string) {
