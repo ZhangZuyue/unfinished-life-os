@@ -25,3 +25,8 @@ function App() {
 }
 
 createRoot(document.getElementById('root')!).render(<App />)
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register(new URL('./sw.js', document.baseURI), { updateViaCache: 'none' })
+    .catch(error => console.warn('离线缓存启动失败', error))
+}
