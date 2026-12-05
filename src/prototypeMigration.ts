@@ -74,10 +74,10 @@ export function migratePrototype(input: unknown) {
     ...project, roleId: reference(roles, typeof project.r === 'string' ? project.r : undefined),
   }))
   const occurrences = new Map<string, number>()
-  const habits = data.habits.map(({ proj, w, hist, ...habit }) => {
+  const habits = data.habits.map(({ proj, w, hist, ...habit }, order) => {
     const occurrence = occurrences.get(habit.n) ?? 0
     occurrences.set(habit.n, occurrence + 1)
-    return { ...habit, id: JSON.stringify(['habit', habit.n, occurrence]), projectId: reference(projects, proj), roleId: reference(roles, typeof habit.role === 'string' ? habit.role : undefined), w, hist }
+    return { ...habit, order, id: JSON.stringify(['habit', habit.n, occurrence]), projectId: reference(projects, proj), roleId: reference(roles, typeof habit.role === 'string' ? habit.role : undefined), w, hist }
   })
   const habitLogs = habits.flatMap(h => h.w.flatMap((value, i) => {
     if (h.type !== 'qty' && ![0,1,2,3].includes(value)) throw Error('无效打卡状态')

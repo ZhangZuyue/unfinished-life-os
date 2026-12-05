@@ -10,13 +10,14 @@ import { db, dayKey, isCompleted } from './tasks'
 import { readPreferences } from './todayData'
 import { useReducedMotion } from './todayMotion'
 
-const columns: ProjectStatus[] = ['active', 'blocked', 'dormant', 'draft', 'completed']
+const columns: ProjectStatus[] = ['active', 'blocked', 'dormant', 'draft']
 type Action = Parameters<typeof changeProjectWithUndo>[3]
 type BoardData = Awaited<ReturnType<typeof readProjects>>
 
 export function ProjectsPage() {
   const saved = useLiveQuery(() => readPreferences())
   const data = useLiveQuery(readProjects)
+  const completed = data?.projects.filter(project => project.st === 'completed') ?? []
   const [editor, setEditor] = useState<Project | 'new'>()
   const [removed, setRemoved] = useState<PlanUndo>()
   const [transitionUndo, setTransitionUndo] = useState<PlanUndo>()
@@ -78,6 +79,10 @@ export function ProjectsPage() {
           </section>
         })}
       </div>
+      {completed.length > 0 && <details className="project-completed"><summary>已完成：{completed.map(project => project.n).join('、')}</summary>
+        <div className="projects-board">{completed.map(project => <ProjectCard key={project.id} project={project}
+          data={data!} edit={() => setEditor(project)} update={action => update(project, action)} />)}</div>
+      </details>}
       {feedback && <p className="project-feedback muted" role="status">{feedback}</p>}
       {removed && <PlanUndoNotice notice={removed} dismiss={() => setRemoved(undefined)} />}
       {transitionUndo && <PlanUndoNotice notice={transitionUndo} message="项目状态已保存" dismiss={() => { setTransitionUndo(undefined); setFeedback('') }} />}

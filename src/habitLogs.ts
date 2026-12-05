@@ -3,6 +3,7 @@ import type { LifeDatabase } from './tasks'
 export interface Habit {
   id: string
   n: string
+  order?: number
   type: 'week' | 'daily' | 'qty'
   g?: string
   target?: number

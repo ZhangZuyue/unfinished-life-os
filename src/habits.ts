@@ -82,6 +82,7 @@ export function readHabits(day: string) {
       database.table<HabitWeek>('habitWeeks').where('week').between(first, last, true, true).toArray(),
       database.table<Project>('projects').toArray(),
     ])
+    habits.sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
     return { habits, logs, summaries, projects }
   })
 }

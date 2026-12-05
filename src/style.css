@@ -163,6 +163,7 @@ button { cursor: pointer; }
 .focus-controls select option { background: var(--surface); }
 .focus-controls select:disabled { opacity: .72; }
 .focus-task select { width: min(58%, 240px); }
+.habit-card-header .habit-progress { margin: 0; }
 .focus-buttons { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .focus-start, .focus-start:hover { border-color: var(--focus-accent); background: var(--focus-accent); color: #190b02; font-weight: 800; }
 
@@ -223,6 +224,8 @@ button { cursor: pointer; }
 
 .projects-board { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: clamp(12px,1.2vw,20px); align-items: start; }
 .project-column { min-width: 0; }
+.project-completed { color: var(--muted); margin-block: 12px; }
+.project-completed > div { margin-top: 10px; }
 .project-column > h2 { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-weight: 700; padding-inline: 4px; margin-bottom: 10px; }
 .project-card, .project-empty { border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
 .project-card h3 { font-size: 1.15em; font-weight: 800; margin: 4px 0 6px; }
@@ -254,7 +257,7 @@ button { cursor: pointer; }
 .plan-theme { flex: 1; min-width: min(100%,200px); }
 .plan-theme input, .plan-pool input, .plan-task select { display: block; min-width: 0; width: 100%; border-radius: 8px; padding: 7px 9px; border: 1px solid var(--line); background: var(--inset); }
 .plan-scroll { overflow-x: auto; padding-bottom: 6px; }
-.plan-board { display: grid; grid-template-columns: minmax(180px,.9fr) repeat(7,minmax(140px,1fr)); gap: 10px; min-width: 1180px; }
+.plan-board { display: grid; grid-template-columns: minmax(180px,.9fr) repeat(7,minmax(140px,1fr)); gap: 10px; min-width: 1120px; }
 .plan-column { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px; min-width: 0; min-height: 232px; }
 .plan-column[data-today=true], .plan-column[data-drop=true] { border-color: var(--orange); }
 .plan-column[data-drop=true] { background: var(--hover); }
@@ -271,7 +274,7 @@ button { cursor: pointer; }
 .plan-pool { display: flex; flex-direction: column; align-items: start; gap: 6px; }
 .plan-add { width: 100%; border: 1px dashed var(--line); border-radius: 8px; min-height: 36px; font-size: .88em; color: var(--muted); }
 .plan-add:hover { border-color: var(--orange); }
-.plan-context { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+.plan-context { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; margin-top: 16px; }
 .plan-goals li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 8px; overflow-wrap: anywhere; }
 .plan-goals li label { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
 .plan-goals input { accent-color: var(--teal); }

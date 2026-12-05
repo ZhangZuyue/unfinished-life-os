@@ -61,6 +61,7 @@ export async function readToday(day: string) {
       database.table<HabitLog>('habitLogs').toArray(),
       database.table<FocusSession>('sessions').toArray(),
     ])
+    habits.sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
     return { tasks: tasks.filter(task => task.date === day), projects: projectActivity(projects, tasks, habits, logs), habits,
       logs: logs.filter(log => log.date >= dates[0] && log.date <= dates[6]), dates, sessions: sessions.filter(session => session.d === day) }
   })

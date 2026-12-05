@@ -92,8 +92,8 @@ function HabitCard({ habit, stats, project, paused, day, showStreak, spark, edit
     <header className="habit-card-header"><div><h2>{habit.n}</h2>
       <p className="muted">{[habit.role, habitRule(habit.type, habit.target ?? 0), project?.n,
         paused ? '休眠中' : '', habit.min ? '最小版本：' + habit.min : ''].filter(Boolean).join(' · ')}</p>
-    </div><button className="pill" onClick={edit}>编辑</button></header>
-    <p className="habit-progress">{stats.current} / {stats.goal} {stats.unit}{!paused && stats.achieved && ' · 本周达标'}</p>
+    </div><p className="habit-progress">{stats.current} / {stats.goal} {stats.unit}{!paused && stats.achieved && ' · 本周达标'}</p>
+      <button className="pill" onClick={edit}>编辑</button></header>
     <div className="focus-track habit-progress-track" aria-hidden="true"><i style={{
       width: (stats.goal ? Math.min(1, stats.current / stats.goal) * 100 : 0) + '%',
     }} /></div>
