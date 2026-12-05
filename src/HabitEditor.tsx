@@ -37,10 +37,10 @@ export function HabitEditor({ habit, projects, close, tabs, onRemove }: { habit?
   }
 
   return <dialog ref={dialog} className="quick-dialog habit-editor" aria-labelledby="habit-editor-title" onClose={close}>
-    <h2 id="habit-editor-title">{habit ? '编辑习惯' : '新建习惯'}</h2>
-    {tabs}
+    <div className="quick-heading"><h2 id="habit-editor-title" aria-label={habit ? '编辑习惯' : '新建习惯'}>{habit ? '编辑' : tabs ? '快速添加' : '新建习惯'}</h2>
+    {tabs}</div>
     <form onSubmit={submit}>
-      <label>习惯名称<input name="name" required defaultValue={habit?.n} /></label>
+      <label>名称<input name="name" aria-label="习惯名称" required defaultValue={habit?.n} /></label>
       <label>记录方式<select value={type} disabled={Boolean(habit)} onChange={e => setType(e.target.value as Habit['type'])}>
         <option value="daily">每日打卡</option><option value="week">每周次数</option><option value="qty">累计分钟</option>
       </select></label>

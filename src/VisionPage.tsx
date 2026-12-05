@@ -187,7 +187,7 @@ function VisionEditor({ edit, roles, projects, close, onDelete }: {
 
   const title = (edit.row ? '编辑' : '添加') + views[edit.table]
   return <dialog ref={dialog} className="quick-dialog vision-editor" aria-label={title} onCancel={close}>
-    <h2>{title}</h2>
+    <h2>{edit.row ? '编辑' : title}</h2>
     <form onSubmit={submit}>
       {edit.table === 'roles' && <>
         <label>名称<input name="n" required defaultValue={edit.row?.n} /></label>
@@ -220,10 +220,10 @@ function VisionEditor({ edit, roles, projects, close, onDelete }: {
       </>}
       {error && <p role="alert">{error}</p>}
       <div className="vision-actions">
+        <button className="prototype-button primary" disabled={busy}>保存</button>
         <button type="button" className="prototype-button" onClick={close}>取消</button>
         {edit.row && !deleting && <button type="button" className="prototype-button" onClick={() => setDeleting(true)}>删除</button>}
         {deleting && <button type="button" className="prototype-button" disabled={busy} onClick={() => { setBusy(true); void onDelete() }}>确认删除</button>}
-        <button className="prototype-button primary" disabled={busy}>保存</button>
       </div>
     </form>
   </dialog>

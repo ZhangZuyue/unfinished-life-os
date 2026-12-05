@@ -43,20 +43,21 @@ export function MonthView({ day, month, change }: { day: string; month: string; 
             const stats = countDone(tasks.filter(task => task.date === date), isCompleted)
             return <button key={date} type="button" aria-label={date + ' · ' + stats.total + ' 项任务'}
               aria-current={date === day ? 'date' : undefined} aria-pressed={date === selected} onClick={() => setSelection(date)}>
-              <strong>{Number(date.slice(8))}</strong>{stats.total > 0 && <small>{stats.done}/{stats.total}</small>}
+              <strong>{Number(date.slice(8))}</strong>{stats.total > 0 && <small>{stats.done}/{stats.total} 完成</small>}
             </button>
           })}
         </div>
       </Card>
       <div className="period-stack">
         <Card label="当天任务">
-          <h2>{selected} 的任务</h2>
-          {tasks.filter(task => task.date === selected).map(task => <div className="period-item" key={task.id}>
+          <h2>{monthNumber(selected)}月{Number(selected.slice(8))}日 周{dayLabels[(new Date(selected).getUTCDay() + 6) % 7]}</h2>
+          {tasks.filter(task => task.date === selected).map(task => <div className="period-item month-task" key={task.id}>
+            <i className="task-dot" style={{ backgroundColor: task.c }} />
             <span className={isCompleted(task) ? 'period-done' : ''}>{task.title}</span>
-            <button className="pill" onClick={() => setEditor({ kind: 'task', date: selected, task })}>编辑</button>
+            <button className="prototype-button" onClick={() => setEditor({ kind: 'task', date: selected, task })}>编辑</button>
           </div>)}
           {data && !tasks.some(task => task.date === selected) && <p className="muted">这天还没有安排任务。</p>}
-          <button className="pill" onClick={() => setEditor({ kind: 'task', date: selected })}>加任务到这天</button>
+          <button className="prototype-button primary month-add" aria-label="加任务到这天" onClick={() => setEditor({ kind: 'task', date: selected })}>+ 加任务到这天</button>
         </Card>
         <MonthMilestones key={month} month={month} items={data?.milestones ?? []} />
       </div>
@@ -87,7 +88,8 @@ function MonthMilestones({ month, items }: { month: string; items: MonthMileston
 
   return <Card label="本月里程碑" className="teal">
     <h2>本月里程碑</h2>
-    {items.map(item => <div key={item.id} className="period-item">
+    {items.length === 0 && <p className="muted period-note">还没有里程碑。写下这个月最想达成的几件事。</p>}
+    {items.map(item => <div key={item.id} className="period-item month-milestone">
       <label className={item.done ? 'period-done' : ''}><input type="checkbox" checked={item.done}
         onChange={e => void act(() => setMilestoneDone(db, item.id, e.target.checked))} />{item.t}</label>
       <button className="pill" disabled={busy} type="button" onClick={() => {
@@ -106,7 +108,7 @@ function MonthMilestones({ month, items }: { month: string; items: MonthMileston
       setRemoved(undefined)
     })}>撤销删除</button>}
     <form className="period-milestone-form" onSubmit={add}>
-      <input name="title" required aria-label="添加里程碑" placeholder="添加里程碑" />
+      <input name="title" required aria-label="添加里程碑" placeholder="添加里程碑，按回车" />
       <button className="pill" disabled={busy}>添加</button>
     </form>
     {error && <p role="alert">{error}</p>}
@@ -131,8 +133,9 @@ export function QuarterView({ day, quarter, change }: { day: string; quarter: st
           {timeline.today !== null && <i aria-hidden="true" className="timeline-today" style={{ insetInlineStart: timeline.today * 100 + '%' }} />}
         </div>
       </div>)}
-      {!timeline.dated.length && <p className="muted">这一季度没有带起止日期的项目。</p>}
-      {timeline.undated.length > 0 && <p className="muted">没有起止日期 {timeline.undated.map(project => project.n).join('、')}</p>}
+      {!timeline.dated.length && <p className="muted">这个季度没有带起止日期的项目。</p>}
+      {timeline.undated.length > 0 && <p className="muted">没有起止日期：{timeline.undated.map(project => project.n).join('、')}</p>}
+      <p className="muted period-note">给项目设置起止日期（在项目页点“编辑”）后，才会出现在时间线上。</p>
     </Card>
   </>
 }
@@ -147,8 +150,8 @@ export function YearView({ day, year, change, openMonth }: { day: string; year: 
   return <>
     <div className="plan-toolbar"><PeriodNav unit="年" label={year + ' 年'} current={year === currentYear}
       move={step => change(year + step)} reset={() => change(currentYear)} /></div>
-    <Card label="年度目标" className="teal">
-      <h2>年度目标</h2>
+    <Card label="年度目标">
+      <h2>{year} 年度目标</h2>
       {goals.filter(goal => goal.lv === 'year' && goal.pk === String(year)).map(goal => <div key={goal.id} className="period-item">
         <span>{goal.t}{goal.role && <small>{goal.role}</small>}</span>
         <strong>{Math.round((tree.fractions.get(goal.id) ?? 0) * 100)}%</strong>
@@ -160,7 +163,7 @@ export function YearView({ day, year, change, openMonth }: { day: string; year: 
         const month = shiftMonth(first, index)
         const totals = monthlyTotals(month, data?.tasks ?? [], data?.milestones ?? [], goals)
         return <button key={month} className="card year-month" onClick={() => openMonth(month)}>
-          <strong>{index + 1} 月{day.startsWith(month + '-') && '（本月）'}</strong>
+          <strong className="year-month-title">{index + 1} 月{day.startsWith(month + '-') && '（本月）'}</strong>
           <small>{data?.themes.find(theme => theme.id === month)?.value ?? '未设主题'}</small>
           <small>任务 {totals.tasks.done} / {totals.tasks.total} · 里程碑 {totals.milestones.done} / {totals.milestones.total}
             {totals.goals > 0 && ' · 月度目标 ' + totals.goals}</small>

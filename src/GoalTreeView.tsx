@@ -59,7 +59,7 @@ export function GoalTreeView({ day, year, change }: { day: string; year: number;
     </div>
     <Card label="目标树" className="teal goal-tree">
       <h2>目标树</h2>
-      {roots.length ? <ul>{roots.map(renderGoal)}</ul> : <p className="muted">这一年还没有目标。</p>}
+      {roots.length ? <ul>{roots.map(renderGoal)}</ul> : <p className="muted">这一年还没有目标。点右上角“添加目标”，先从一个年度目标开始；没有愿景也可以直接用。</p>}
       {error && <p role="alert">{error}</p>}
     </Card>
     {removed && <PlanUndoNotice notice={removed} dismiss={() => setRemoved(undefined)} />}

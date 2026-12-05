@@ -33,7 +33,7 @@ export function PeriodThemeField({ label, value, table, id, save }: { label: str
     }
   }
   return <div className="plan-theme">
-    <label>{label}<input ref={input} defaultValue={value} onFocus={() => { edits.current = { chain: Promise.resolve(undefined) } }} onChange={e => void persist(e.currentTarget.value)} /></label>
+    <label><span className="sr-only">{label}</span><input placeholder={table === 'weekThemes' ? '本周主题（可选）' : '本月主题（可选）'} ref={input} defaultValue={value} onFocus={() => { edits.current = { chain: Promise.resolve(undefined) } }} onChange={e => void persist(e.currentTarget.value)} /></label>
     <small className="muted" role="status">{status}</small>
   </div>
 }
@@ -42,9 +42,9 @@ export function PeriodNav({ unit, label, current, move, reset }: {
   unit: string; label: string; current: boolean; move: (step: number) => void; reset: () => void
 }) {
   return <div className="plan-week-nav">
-    <button className="pill" onClick={() => move(-1)}>上一{unit}</button>
+    <button className="pill period-arrow" aria-label={'上一' + unit} onClick={() => move(-1)}>‹</button>
     <strong>{label}</strong>
-    <button className="pill" onClick={() => move(1)}>下一{unit}</button>
+    <button className="pill period-arrow" aria-label={'下一' + unit} onClick={() => move(1)}>›</button>
     {!current && <button className="pill" onClick={reset}>回到本{unit}</button>}
   </div>
 }

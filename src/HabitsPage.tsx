@@ -45,7 +45,7 @@ export function HabitsPage() {
       <header className="section-header"><div><h1>习惯</h1>
         <p>{cards ? '本周 ' + active.filter(card => card.stats.achieved).length + ' / ' + active.length + ' 个习惯已达标。没记录的日子不算失败。' : '读取中'}</p>
       </div><button className="pill" onClick={() => setEditor('new')}>新建习惯</button></header>
-      {cards?.length === 0 && <p className="muted">还没有习惯。添加一个你想慢慢积累的习惯。</p>}
+      {cards?.length === 0 && <p className="muted">还没有习惯。点右下角“+”添加，或点右上角“看示例”。</p>}
       {cards && <button className="pill habit-streak" aria-pressed={showStreak} onClick={() => setShowStreak(!showStreak)}>{showStreak ? '隐藏连续天数' : '显示连续天数'}</button>}
       {!systemReduced && !saved?.calm && <div className="completion-sparks" ref={particles} aria-hidden="true" />}
       {Boolean(cards?.length) && <p className="habit-legend muted">{'实心 = 完成\u3000斜纹 = 计划休息\u3000点线 = 不适用\u3000空 = 还没记录（不算失败）。点格子依次切换；分钟型点一下 +10，Shift+点 − 10。'}</p>}
@@ -94,7 +94,7 @@ function HabitCard({ habit, stats, project, paused, day, showStreak, spark, edit
       <p className="muted">{[habit.role, habitRule(habit.type, habit.target ?? 0), project?.n,
         paused ? '休眠中' : '', habit.min ? '最小版本：' + habit.min : ''].filter(Boolean).join(' · ')}</p>
     </div><p className="habit-progress">{stats.current} / {stats.goal} {stats.unit}{!paused && stats.achieved && ' · 本周达标'}</p>
-      <button className="pill" onClick={edit}>编辑</button></header>
+      <button className="prototype-button" onClick={edit}>编辑</button></header>
     <div className="focus-track habit-progress-track" aria-hidden="true"><i style={{
       width: (stats.goal ? Math.min(1, stats.current / stats.goal) * 100 : 0) + '%',
     }} /></div>

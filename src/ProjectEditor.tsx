@@ -37,14 +37,14 @@ export function ProjectEditor({ project, close, tabs, onRemove }: { project?: Pr
   }
 
   return <dialog ref={dialog} className="quick-dialog project-editor" aria-labelledby="project-editor-title" onClose={close}>
-    <h2 id="project-editor-title">{project ? '编辑项目' : '新建项目'}</h2>
-    {tabs}
+    <div className="quick-heading"><h2 id="project-editor-title" aria-label={project ? '编辑项目' : '新建项目'}>{project ? '编辑' : tabs ? '快速添加' : '新建项目'}</h2>
+    {tabs}</div>
     <form onSubmit={submit}>
-      <label>项目名称<input name="name" required defaultValue={project?.n} /></label>
+      <label>名称<input name="name" aria-label="项目名称" required defaultValue={project?.n} /></label>
       <label>角色<RoleInput value={project?.r} /></label>
       <label className="project-field-wide">下一步<input name="next" defaultValue={project?.nx} /></label>
-      <label>开始日期<input name="start" type="date" defaultValue={project?.ps} /></label>
-      <label>结束日期<input name="end" type="date" defaultValue={project?.pe} /></label>
+      <label>起始日期（可选）<input name="start" aria-label="开始日期" type="date" defaultValue={project?.ps} /></label>
+      <label>结束日期（可选）<input name="end" aria-label="结束日期" type="date" defaultValue={project?.pe} /></label>
       {!project && <label>初始状态<select name="status" defaultValue="active">
         {(['active', 'blocked', 'draft'] as const).map(status => <option key={status} value={status}>{projectStatus[status]}</option>)}
       </select></label>}

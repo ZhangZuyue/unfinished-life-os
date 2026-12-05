@@ -126,7 +126,7 @@ function ProjectCard({ project, data, edit, update }: {
     <div className="focus-track project-progress-track" aria-hidden="true">
       <i style={{ width: ((progress.fraction ?? 0) * 100) + '%' }} /></div>
     <p className="project-meta muted"><span>{progress.text}</span>
-      {(project.lastActivityAt || (project.last && project.last !== '—')) && <span> · 最近活动 {project.lastActivityAt
+      {(project.lastActivityAt || (project.last && project.last !== '—')) && <span> · 最后活动 {project.lastActivityAt
         ? dayKey(new Date(project.lastActivityAt)) : project.last}</span>}</p>
     {Boolean(habits || data.tasks.some(task => task.projectId === project.id)) &&
       <p className="project-meta muted">关联 {pending} 项待做任务 · {habits} 个习惯</p>}

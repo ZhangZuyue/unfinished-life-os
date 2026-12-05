@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEditUndo } from './EditUndoContext'
 import { saveWithUndo, type EditReceipt } from './editUndo'
+import { useReducedMotion } from './todayMotion'
 import { PageNav } from './PageNav'
 import { ReviewCharts } from './ReviewCharts'
 import { Card } from './TodayCards'
@@ -35,6 +36,7 @@ export function ReviewPage() {
   const selected = result && reviewKey(result.period) === key ? result : undefined
   const history = useLiveQuery(reviewHistory)
   const saved = useLiveQuery(() => readPreferences())
+  const reduced = useReducedMotion() || Boolean(saved?.calm)
 
   useEffect(() => {
     const refresh = () => setDay(dayKey(new Date()))
@@ -56,15 +58,15 @@ export function ReviewPage() {
       )}</div>
       <div className="plan-toolbar">
         <div className="plan-week-nav" aria-label="复盘周期">
-          <button className="pill" onClick={() => setOffset(value => value - 1)}>上一{name}</button>
+          <button className="pill period-arrow" aria-label={'上一' + name} onClick={() => setOffset(value => value - 1)}>‹</button>
           <strong>{reviewRange(period.start, period.end)}</strong>
-          <button className="pill" disabled={offset === 0} onClick={() => setOffset(value => Math.min(0, value + 1))}>下一{name}</button>
+          <button className="pill period-arrow" aria-label={'下一' + name} disabled={offset === 0} onClick={() => setOffset(value => Math.min(0, value + 1))}>›</button>
           {offset !== 0 && <button className="pill" onClick={() => setOffset(0)}>回到本{name}</button>}
         </div>
       </div>
 
       {selected ? <>
-        <section aria-label={kind === 'week' ? '实时周统计' : '实时' + name + '统计'} className="review-live" key={'stats:' + key}><ReviewMetrics stats={selected.stats} kind={kind} /></section>
+        <section aria-label={kind === 'week' ? '实时周统计' : '实时' + name + '统计'} className="review-live" key={'stats:' + key}><ReviewMetrics stats={selected.stats} kind={kind} animate={kind === 'week' && !reduced} /></section>
         <ReviewEditor key={'draft:' + key} period={period} draft={selected.draft} />
       </> : <p className="muted">读取复盘记录…</p>}
 
@@ -77,34 +79,48 @@ export function ReviewPage() {
   </div>
 }
 
-function ReviewMetrics({ stats, kind }: { stats: ReviewStats; kind: ReviewKind }) {
+function ReviewNumber({ value, suffix, animate }: { value: number; suffix: string; animate: boolean }) {
+  const [shown, setShown] = useState(animate ? 0 : value)
+  useEffect(() => {
+    if (!animate) return
+    const start = performance.now()
+    let frame = requestAnimationFrame(function update(now) {
+      const fraction = Math.min(1, (now - start) / 550)
+      setShown(Math.round(value * fraction))
+      if (fraction < 1) frame = requestAnimationFrame(update)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [value, animate])
+  return <p className="review-number" aria-label={value + suffix}>{(animate ? shown : value) + suffix}</p>
+}
+
+function ReviewMetrics({ stats, kind, animate = false }: { stats: ReviewStats; kind: ReviewKind; animate?: boolean }) {
   const totalEvents = stats.ev.pause + stats.ev.restart + stats.ev.complete + stats.ev.start
   return <>
-    {stats.theme && <p className="muted review-theme">{kind === 'week' ? '本周' : '本月'}主题 {stats.theme}</p>}
+    {stats.theme && <p className="muted review-theme">{kind === 'week' ? '本周' : '本月'}主题：{stats.theme}</p>}
     <div className="review-grid">
       <Card label="任务完成" className="review-metric">
-        <h2>任务完成</h2><p className="review-number">{stats.done} / {stats.planned}</p>
+        <h2>任务完成</h2><ReviewNumber value={stats.done} suffix={' / ' + stats.planned} animate={animate} />
         <div className="focus-track" aria-hidden="true"><i style={{ width: (stats.planned ? stats.done / stats.planned * 100 : 0) + '%' }} /></div>
-        <p className="muted">{stats.planned ? '按本周期安排的任务统计' : '本周期没有安排任务'}</p>
+        <p className="muted review-caption">{kind === 'week' ? (stats.planned ? '这一周安排了 ' + stats.planned + ' 项' : '这一周没有安排任务') : (stats.planned ? '按本周期安排的任务统计' : '本周期没有安排任务')}</p>
       </Card>
       <Card label="习惯达成" className="teal review-metric">
-        <h2>习惯达成</h2><p className="review-number">{stats.achieved} / {stats.tracked}</p>
+        <h2>习惯达成</h2><ReviewNumber value={stats.achieved} suffix={' / ' + stats.tracked} animate={animate} />
         {kind !== 'week' && <p className="muted">按有记录的习惯周统计</p>}
-        <ul className="review-habits">{stats.habits.map((habit, index) => <li key={index}>
+        <ul className="review-habits">{stats.habits.map((habit, index) => <li key={index} data-achieved={habit.ok} data-unrecorded={habit.src === 'none'}>
           <span>{habit.n}</span><strong>{habit.k === null ? '无记录' : habit.k + ' / ' + habit.t + ' ' + habit.u}
             {habit.src === 'hist' && <small> 周汇总</small>}</strong>
         </li>)}</ul>
       </Card>
       <Card label="实际记录时长" className="review-metric">
-        <h2>实际记录时长</h2><p className="review-number">{stats.focus + stats.habMin} 分钟</p>
-        <p className="muted">专注计时 {stats.focus} 分钟 · {stats.sessions} 个番茄</p>
-        <p className="muted">分钟型习惯 {stats.habMin} 分钟</p>
-        <p className="muted review-estimate">已完成任务的计划估算 {stats.est} 分钟</p>
+        <h2>实际记录时长</h2><ReviewNumber value={stats.focus + stats.habMin} suffix=" 分钟" animate={animate} />
+        <p className="muted review-caption">专注计时 {stats.focus} 分钟（{stats.sessions} 个番茄）· 分钟型习惯 {stats.habMin} 分钟</p>
+        <p className="muted review-caption review-estimate">估算 {stats.est} 分钟，仅供参考，未计入实际</p>
         {stats.sessions === 0 && stats.habMin === 0 && <p className="muted">本周期没有计入实际投入的记录。</p>}
       </Card>
       <Card label="项目变化" className="teal review-metric">
-        <h2>项目变化</h2><p className="review-number">{totalEvents} 次</p>
-        <p className="muted">开始 {stats.ev.start} · 暂停 {stats.ev.pause} · 重新启动 {stats.ev.restart} · 完成 {stats.ev.complete}</p>
+        <h2>项目变化</h2><ReviewNumber value={totalEvents} suffix=" 次" animate={animate} />
+        <p className="muted review-caption">开始 {stats.ev.start} · 暂停 {stats.ev.pause} · 重新启动 {stats.ev.restart} · 完成 {stats.ev.complete}</p>
       </Card>
     </div>
     {stats.milestones && <p className="muted review-coverage">月度里程碑 {stats.milestones.done} / {stats.milestones.total} 已完成</p>}
@@ -183,7 +199,7 @@ function ReviewHistory({ snapshot }: { snapshot: WeeklyReview }) {
   const kind = snapshot.period?.kind ?? 'week'
   return <details className="card teal review-snapshot">
     <summary>{snapshot.period && reviewNames[kind] + '复盘 · '}{snapshot.range ?? snapshot.wk} · 保存于 <time dateTime={snapshot.savedAt}>{savedTime.format(new Date(snapshot.savedAt))}</time></summary>
-    <p className="muted review-coverage">以下数据来自保存时的快照。</p>
+    <p className="muted review-coverage">这是保存时的快照，之后修改任务或打卡不会改变它。</p>
     <ReviewMetrics stats={snapshot.stats} kind={kind} />
     <dl className="review-answers">{questions(kind).map(([key, label]) => <div key={key}>
       <dt>{label}</dt><dd>{snapshot.answers[key] || '—'}</dd>

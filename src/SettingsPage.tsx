@@ -51,7 +51,7 @@ export function SettingsPage() {
   return <div className="app" data-theme={light ? 'light' : 'dark'} data-calm={calm}>
     <main className="wrap">
       <PageNav page="settings" />
-      <header className="section-header"><div><h1>设置</h1><p>偏好与记录保存在当前设备的浏览器中。</p></div></header>
+      <header className="section-header"><div><h1>设置</h1><p>{saved === undefined ? '读取本地设置…' : '已自动保存到这个浏览器'}</p></div></header>
       <div className="settings-grid">
         <Card label="偏好">
           <h2>偏好</h2>
@@ -68,7 +68,7 @@ export function SettingsPage() {
           <p className="muted" role="status">{preferenceStatus}</p>
         </Card>
         {db.isDemo ? <Card label="示例数据"><h2>示例数据</h2><p className="muted">请回到我的数据后使用备份与恢复。</p></Card> : <>
-        <div className="backup settings-backup"><BackupPanel /></div>
+        <BackupPanel />
         <Card label="清空数据">
           <h2>清空数据</h2>
           <p className="muted">清空任务、计划、复盘、打卡、专注记录和偏好，并停止正在进行的计时。清空前会保存一份本机恢复副本。</p>
