@@ -150,3 +150,10 @@ Settings 的导入预览增加五类愿景数据计数。Playwright 从最新 sn
 2026-12-05 视觉验收共 120 对截图，覆盖四视口、双主题和 15 个主页面／子视图。参见 docs/VISUAL_PARITY.md。Chromium 33 项 Playwright（含 3 项采样）通过；Vitest 40 项、类型、lint 和干净归档构建通过。真机及尚未达到像素／交互一致的事项见同份报告。接手从 FEATURE_PARITY 的 PARTIAL 项和对应可复现测试开始。
 
 375 px PWA 的 Chromium 和 Firefox 回归通过。WebKit 并行运行时有一次首次 Service Worker 控制等待超过 5 秒，放宽该断言的启动等待到 20 秒后，在独立 WebKit 进程复测通过，覆盖离线重启、IndexedDB、缓存升级和 JSON 备份恢复。未改变运行时实现。
+
+### Claude v2 独立预览发布
+
+- 预览 https://zhangzuyue.github.io/unfinished-life-os-preview/ 。设置页的构建信息和公开 release.json 均显示源码 62bf8694d6657375a7fb04234fa90dc170834aba，原型 SHA-256 为 da132e898ef5e37cc51a46abfff5148b443b0cf87658e5d7aecc3db6b776642b。
+- 预览产物仓库 main 由 aa750e7 正常快进至 4e6a260e69a624c509d16f05c9112554363cd077。实际下载验证 12 个公开产物的 SHA-256 均匹配。预览源码提交之后只有测试和文档变更。
+- 公网 HTTPS Chromium 390 px 验证安装条件、作用域、离线重启和首次离线进入示例、IndexedDB、原生 JSON 下载及清空后恢复。生产 main 仍为 2024d2dfa523c1aaaf914a1b789ae708f0e0a11b，公开生产首页 SHA-256 与发布前一样。
+- 真机安装、飞行模式重启及系统文件选择器仍待 iPhone Safari 和 Android Chrome 验收。视觉和交互待补事项以 FEATURE_PARITY 和 VISUAL_PARITY 为准。

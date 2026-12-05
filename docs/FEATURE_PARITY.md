@@ -26,5 +26,5 @@
 | V04 | 按角色的 1/3/5/10 年愿景矩阵 | 793, 809–810, 821 | VisionPage, visionData | PARTIAL | 同尺寸对照待完成 | 角色与年限事务校验 | Playwright 空白格编辑、角色改名、刷新和 390 px |
 | V05 | 资源与项目关联、具备条件时解除阻塞、撤销 | 794, 811, 822 | VisionPage, visionData | PARTIAL | 同尺寸对照待完成 | 项目 ID 与状态事件事务 | Playwright 新建，单测启动、撤销和防重 |
 | S01 | JSON 备份、恢复、清空保护 | snap/apply 534+, pg-settings | BackupPanel, nativeBackup, prototypeMigration | PARTIAL | 工程已有预览和确认 | 新版五类实体纳入迁移、预览和原生备份 | Playwright 验证最新原型导入和跨浏览器上下文原生恢复；旧版及失败回滚另有回归 |
-| S02 | 构建版本、提交 SHA 和原型基准 | 工程验收要求 | Settings 构建信息 | PARTIAL | 页面显示源码与原型标识 | Vite 嵌入 SHA，独立预览仍待核对 | 验证线上构建及缓存 |
+| S02 | 构建版本、提交 SHA 和原型基准 | 工程验收要求 | Settings 构建信息 | PASS | 页面显示名、源码提交与原型 SHA-256 | Vite 嵌入构建元数据 | 已核对公网 UI、release.json 与 12 个产物哈希 |
 | X01 | 双主题与响应式同视口、同数据对照 | CSS 及全部页面 | style.css | PARTIAL | 120 组双主题同条件截图，React 无页面级横溢 | 同一原型样本，工程禁止未来打卡 | 见视觉对照报告，仍需部分动画和视觉差异验收 |
