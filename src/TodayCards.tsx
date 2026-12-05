@@ -47,17 +47,18 @@ export function ProgressRing({ percent, done, total, loading, reduced }: { perce
   </div>
 }
 
-export function TodayContext({ data, day }: { data?: Awaited<ReturnType<typeof readToday>>; day: string }) {
+export function TodayContext({ data, day, onCheck }: { data?: Awaited<ReturnType<typeof readToday>>; day: string; onCheck: (button: HTMLElement) => void }) {
   const projects = data?.projects ?? []
   const habits = data?.habits.filter(habit => canCheckHabit(habit, projects)) ?? []
   const [error, setError] = useState('')
   const pending = useRef(new Set<string>())
-  async function check(habit: Habit, date: string, log?: HabitLog) {
+  async function check(habit: Habit, date: string, button: HTMLElement, log?: HabitLog) {
     const key = habit.id + '/' + date
     if (pending.current.has(key)) return
     pending.current.add(key)
     try {
       await setManualCheck(db, habit.id, date, log?.value !== 1)
+      if (log?.value !== 1) onCheck(button)
       setError('')
     } catch { setError('习惯打卡保存失败，请重试。') }
     finally { pending.current.delete(key) }
@@ -68,7 +69,7 @@ export function TodayContext({ data, day }: { data?: Awaited<ReturnType<typeof r
       {!habits.length ? <p className="muted">本周还没有习惯。</p> : <table className="habit-grid">
         <thead><tr><th scope="col" aria-label="习惯" />{data?.dates.map((date, i) =>
           <th scope="col" className={date === day ? 'today-date' : ''} key={date}>{'一二三四五六日'[i]}</th>)}</tr></thead>
-        <tbody>{habits.map(habit => <tr key={habit.id}><th scope="row">{habit.n}<small>{habit.g}</small></th>
+        <tbody>{habits.map(habit => <tr key={habit.id}><th scope="row">{habit.n}<small>{habit.g} · 已 {data?.dates.filter(date => habitValue(data.logs.find(log => log.habitId === habit.id && log.date === date)) === 1).length}</small></th>
           {data?.dates.map(date => {
             const log = data.logs.find(log => log.habitId === habit.id && log.date === date)
             const value = habitValue(log)
@@ -78,7 +79,7 @@ export function TodayContext({ data, day }: { data?: Awaited<ReturnType<typeof r
             return <td key={date}><button type="button" className={'habit-cell state-' + value}
               data-manual={log?.value === 1} disabled={date > day} aria-label={habit.n + ' ' + date}
               aria-pressed={value === 1} aria-description={description} title={description}
-              onClick={() => void check(habit, date, log)}>{['', '✓', '休', '—'][value]}</button></td>
+              onClick={event => void check(habit, date, event.currentTarget, log)}>{['', '✓', '休', '—'][value]}</button></td>
           })}
         </tr>)}</tbody>
       </table>}

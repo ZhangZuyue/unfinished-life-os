@@ -1,7 +1,7 @@
 import { useEditUndo } from './EditUndoContext'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { addTask, db, dayKey, isCompleted, setCompleted, type Task } from './tasks'
+import { db, dayKey, isCompleted, setCompleted, type Task } from './tasks'
 import { readPreferences, readToday, savePreferenceWithUndo, todayActions, type Energy } from './todayData'
 import { QuickButton, QuickEditor, QuickTabs, type QuickKind } from './QuickEntry'
 import { PageNav } from './PageNav'
@@ -9,7 +9,9 @@ import { FocusCard } from './FocusCard'
 import { setFocusTaskCompleted, timerTable } from './focusTimer'
 import { addHabitSuggestion, habitSuggestions } from './habitSuggestions'
 import { removePlannedTask } from './planUndo'
-import { canCheckHabit } from './habitLogs'
+import { PlanEditor, type PlanEdit } from './PlanEditor'
+import { PlanUndoNotice } from './PlanUndoNotice'
+import type { PlanUndo } from './planUndo'
 import { TodayFireworks } from './TodayFireworks'
 import { playTaskCompletion, useReducedMotion } from './todayMotion'
 import { Card, ProgressRing, TodayContext } from './TodayCards'
@@ -19,16 +21,14 @@ export function Today() {
   const editUndo = useEditUndo()
   const [date, setDate] = useState(() => dayKey(new Date()))
   const [quickKind, setQuickKind] = useState<Exclude<QuickKind, 'task'>>()
-  const [title, setTitle] = useState('')
-  const [habitId, setHabitId] = useState('')
-  const [projectId, setProjectId] = useState('')
+  const [editor, setEditor] = useState<PlanEdit>()
+  const [removed, setRemoved] = useState<PlanUndo>()
   const [error, setError] = useState('')
   const [undo, setUndo] = useState<{ task: Task; sessionId?: string }>()
   const [suggestion, setSuggestion] = useState<{ task: Task; message: string }>()
   const [celebration, setCelebration] = useState(false)
   const particles = useRef<HTMLDivElement>(null)
   const systemReduced = useReducedMotion()
-  const dialog = useRef<HTMLDialogElement>(null)
   const pending = useRef(new Set<string>())
   useEffect(() => {
     const refresh = () => setDate(dayKey(new Date()))
@@ -51,23 +51,9 @@ export function Today() {
   const light = saved?.theme === 'light'
   const calm = saved?.calm ?? false
   const reduced = calm || systemReduced
-  const availableProjects = data?.projects.filter(project => project.st !== 'dormant' && project.st !== 'completed') ?? []
-  const availableHabits = data?.habits.filter(habit => canCheckHabit(habit, data.projects)) ?? []
   const { tasks, percent, done } = todayActions(data?.tasks ?? [], data?.projects ?? [], energy)
 
   const suggestions = data ? habitSuggestions(date, tasks, data.habits, data.logs, data.projects) : []
-
-  async function submit(event: FormEvent) {
-    event.preventDefault()
-    try {
-      await addTask(db, title, new Date(), habitId || null, projectId || null)
-      setTitle('')
-      setHabitId('')
-      setProjectId('')
-      setError('')
-      dialog.current?.close()
-    } catch { setError('行动保存失败，请检查输入和浏览器存储。') }
-  }
 
   async function toggle(task: Task, completed: boolean, button?: HTMLInputElement, sessionId?: string) {
     if (pending.current.has(task.id)) return
@@ -114,8 +100,10 @@ export function Today() {
                 <span className="task-dot" style={{ backgroundColor: task.c }} />
                 <div className="task-copy"><div className="task-name">{energy === 'low' ? task.mini || task.title : task.title}</div>
                   <div className="task-meta">{energy === 'low' && <span className="minimum">最小行动</span>}
-                    {project?.n ?? '未分类'} · 计划 {task.min ?? 20} 分钟{habit && ' · 关联习惯「' + habit.n + '」'}</div>
+                    {project?.n ?? '未分类'} · 计划 {task.min ?? 20} 分钟{habit && ' · 同时记为习惯「' + habit.n + '」'}</div>
                 </div>
+                <button className="task-edit" aria-label={'编辑「' + task.title + '」'}
+                  onClick={() => setEditor({ kind: 'task', date: task.date, task })}>编辑</button>
                 <label className="check"><input type="checkbox" aria-label={task.title} checked={checked}
                   onChange={e => void toggle(task, e.target.checked, e.currentTarget)} />
                   <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 15 L12 22 L23 6" /></svg>
@@ -136,32 +124,21 @@ export function Today() {
           <FocusCard timer={timer} tasks={tasks} sessions={data?.sessions ?? []} saved={saved}
             onTaskCompletion={(task, complete, sessionId) => void toggle(task, complete, undefined, sessionId)} />
         </div>
-        <TodayContext data={data} day={date} />
+        <TodayContext data={data} day={date} onCheck={button => {
+          if (!reduced && particles.current) playTaskCompletion(button, particles.current, '#14D9C0')
+        }} />
       </div>
-      <QuickButton open={() => dialog.current?.showModal()} />
+      <QuickButton open={() => setEditor({ kind: 'task', date })} />
       {quickKind && <QuickEditor kind={quickKind} close={() => setQuickKind(undefined)} select={kind => {
-        if (kind === 'task') { setQuickKind(undefined); dialog.current?.showModal() }
+        if (kind === 'task') { setQuickKind(undefined); setEditor({ kind: 'task', date }) }
         else setQuickKind(kind)
       }} />}
-      <dialog ref={dialog} className="quick-dialog" aria-label="快速添加行动">
-        <div className="quick-heading"><h2>快速添加</h2>
-        <QuickTabs selected="task" onSelect={kind => {
-          if (kind !== 'task') { dialog.current?.close(); setQuickKind(kind) }
-        }} /></div>
-        <form onSubmit={submit}><label>行动名称<input required value={title} onChange={e => setTitle(e.target.value)} /></label>
-          {availableProjects.length > 0 && <label>所属项目<select value={projectId} onChange={e => setProjectId(e.target.value)}>
-            <option value="">未分类</option>
-            {availableProjects.map(project => <option key={project.id} value={project.id}>{project.n}</option>)}
-          </select></label>}
-          {availableHabits.length > 0 && <label>关联习惯<select value={habitId} onChange={e => setHabitId(e.target.value)}>
-            <option value="">不关联</option>
-            {availableHabits.map(habit => <option key={habit.id} value={habit.id}>{habit.n}</option>)}
-          </select></label>}
-          <div className="tools"><button className="prototype-button primary" type="submit" aria-label="添加行动">保存</button>
-          <button className="prototype-button" type="button" onClick={() => dialog.current?.close()}>取消</button></div>
-        </form>
-        {error && <p role="alert">{error}</p>}
-      </dialog>
+      {editor && <PlanEditor edit={editor} parents={[]} today={date} close={() => setEditor(undefined)}
+        onRemove={notice => { setUndo(undefined); setSuggestion(undefined); setRemoved(notice) }}
+        tabs={editor.kind === 'task' && !editor.task ? <QuickTabs selected="task" onSelect={kind => {
+          if (kind !== 'task') { setEditor(undefined); setQuickKind(kind) }
+        }} /> : undefined} />}
+      {removed && !undo && !suggestion && <PlanUndoNotice notice={removed} dismiss={() => setRemoved(undefined)} />}
       {error && <p role="alert">{error}</p>}
       {suggestion && !undo && <div className="undo-toast"><span role="status">{suggestion.message}</span>
         <button className="pill" onClick={async () => {

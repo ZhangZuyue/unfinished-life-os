@@ -181,3 +181,7 @@ Settings 的导入预览增加五类愿景数据计数。Playwright 从最新 sn
 逐页迁移原型的外壳、弹窗、单元格、提示、复盘和操作状态，审计见 docs/HIGH_FIDELITY_AUDIT.md。固定同一 Chromium、东京时间和 DPR 1，120 对静态页面及 28 对空态／交互截图。41 项 Chromium Playwright、41 项 Vitest、lint 和类型检查通过。
 
 高保真构建源码 cc619aae4a789730d1af24aad2cf42b57d071a74 正常快进发布到独立预览，产物提交 25b0738b2fd235d2d2a9eea1dbe561c3533e2cf4。GitHub Pages 构建状态为 built，公网设置与 release.json 版本一致，12 个构建文件 SHA-256 均匹配。390 px HTTPS Chromium 实测十年愿景标题、角色数据、实线和虚线、离线刷新、撤销与 JSON 恢复。生产 main 和公网首页哈希均未变。
+
+## 从本地临摹副本迁移
+
+本地副本 SHA-256 与归档原型一致。Today 恢复悬停编辑、原任务字段、安排日期、关联提示与手动打卡粒子。复用正式工程任务表单、稳定 ID 和编辑撤销。13 项定向 Chromium 回归通过。

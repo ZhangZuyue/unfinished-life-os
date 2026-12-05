@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | G01 | 全局示例入口、提示及退出 | 245, 694–701 | DemoMode, PageNav, demoData | PASS | 全局入口与状态提示 | 独立内存库，相对东京日期 | Chromium 切页、修改、退出、刷新、重新进入；Vitest 跨年、禁止导出 |
 | G02 | 全局快速添加、撤销、主题与减少动效 | 245, openQA, toast | Today, PlanEditor, Settings | PARTIAL | 全局同位入口、快速弹窗和 N 快捷键；现有编辑表单共用跨页保存撤销 | 偏好已存库 | Playwright 覆盖跨页标签、系统减少动效，以及编辑后撤销关联并刷新 |
-| T01 | 今日 Bento、精力、任务及进度环 | pg-today, render | Today, TodayCards | PARTIAL | 四视口对照，已对齐三列、环、日期和专注卡，信息密度仍有差异 | 已接任务、会话与习惯 | Playwright 同数据双主题和工作流 |
+| T01 | 今日 Bento、精力、任务及进度环 | pg-today, render | Today, TodayCards | PARTIAL | 四视口对照，已对齐三列、环、日期和专注卡，信息密度仍有差异 | 已接任务、会话与习惯 | Playwright 同数据双主题和工作流；Today 编辑与快速添加恢复计划分钟、最小行动、日期和联动文案 |
 | T02 | 任务反馈、粒子、数字滚动和烟花 | burst, render, fireworks | Today, TodayFireworks | PARTIAL | 按压、对勾、粒子及双主题烟花已记录关键帧 | 无 | Playwright 检查动画对象、Canvas 像素及系统减少动效；轨迹与原型仍需逐项复核 |
 | T03 | 专注、暂停、恢复、休息、示例快进 | pg-today, pomodoro controls | FocusCard, focusTimer | PARTIAL | 已捕获两侧专注弱化帧，并补演示快进 | 已接实际会话和防重复逻辑 | Chromium 验证四秒快进进入休息且不计入专注时长；长期计时与休息用已有测试 |
 | H01 | 习惯矩阵、趋势、分钟及今日建议 | pg-habits, habs, hstat | HabitsPage, TodayCards | PARTIAL | 双主题紧凑习惯卡，周趋势可点按精确值，保留已验证打卡反馈 | 每日及每周记录已接库 | 单测提醒防重及项目最近活动随真实记录撤销，已有打卡联动测试 |

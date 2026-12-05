@@ -40,7 +40,7 @@ export function addUnscheduledTask(database: LifeDatabase, title: string) {
   return savePlanTask(database, { title, date: null })
 }
 
-export function savePlanTask(database: LifeDatabase, input: { title: string; date?: string | null; minutes?: number; mini?: string; projectId?: string | null; habitId?: string | null }, id?: string) {
+export function savePlanTask(database: LifeDatabase, input: { title: string; date?: string | null; minutes?: number; mini?: string; projectId?: string | null; habitId?: string | null; activeLinksOnly?: boolean }, id?: string) {
   return database.transaction('rw', [database.tasks, 'projects', 'habits'], async () => {
     const title = input.title.trim()
     if (!title) throw Error('请输入行动名称')
@@ -52,7 +52,10 @@ export function savePlanTask(database: LifeDatabase, input: { title: string; dat
     if (!Number.isSafeInteger(minutes) || minutes < 1) throw Error('请输入正整数分钟')
     const projectId = input.projectId === undefined ? task?.projectId ?? null : input.projectId
     const habitId = input.habitId === undefined ? task?.habitId ?? null : input.habitId
-    if (projectId && projectId !== task?.projectId && !await database.table('projects').get(projectId)) throw Error('项目已不存在')
+    if (projectId && projectId !== task?.projectId) {
+      const project = await database.table<Project>('projects').get(projectId)
+      if (!project || (input.activeLinksOnly && ['dormant', 'completed'].includes(project.st))) throw Error('无法关联该项目')
+    }
     const habit = habitId && habitId !== task?.habitId ? await database.table<Habit>('habits').get(habitId) : undefined
     if (habitId && habitId !== task?.habitId && (!habit || habit.type === 'qty')) throw Error('无法关联该习惯')
     const patch = { title, date, min: minutes, projectId, habitId, mini: input.mini?.trim() ?? task?.mini }

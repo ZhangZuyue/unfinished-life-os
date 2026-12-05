@@ -51,7 +51,7 @@ test('Habits edits rules, shares Today check-ins, and rolls minute records into 
   await expect(check).toHaveAccessibleDescription('已手动打卡 · 含任务自动打卡')
   await expect(renamed.getByText('1 / 1 次 · 本周达标')).toBeVisible()
   await page.getByRole('navigation', { name: '页面' }).getByRole('link', { name: '今日' }).click()
-  await expect(page.getByText(/关联习惯「阅读计划」/)).toBeVisible()
+  await expect(page.getByText(/同时记为习惯「阅读计划」/)).toBeVisible()
   await task.click()
   await expect(task).not.toBeChecked()
   await expect(page.getByRole('button', { name: '阅读计划 2026-12-05' })).toHaveAttribute('aria-pressed', 'true')
