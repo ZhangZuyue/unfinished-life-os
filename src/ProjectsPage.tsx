@@ -123,12 +123,13 @@ function ProjectCard({ project, data, edit, update }: {
     {project.r && <p className="project-role muted"><span className="task-dot" style={{ backgroundColor: project.c }} />{project.r}</p>}
     <h3>{project.n}</h3>
     {project.nx && <p><span className="muted">下一步</span> {project.nx}</p>}
-    {progress.fraction !== null && <div className="focus-track project-progress-track" aria-hidden="true">
-      <i style={{ width: (progress.fraction * 100) + '%' }} /></div>}
-    <p className="muted">{progress.text}</p>
-    <p className="muted">关联 {pending} 项待做任务 · {habits} 个习惯</p>
-    {(project.lastActivityAt || project.last) && <p className="muted">最近活动 {project.lastActivityAt
-      ? dayKey(new Date(project.lastActivityAt)) : project.last}</p>}
+    <div className="focus-track project-progress-track" aria-hidden="true">
+      <i style={{ width: ((progress.fraction ?? 0) * 100) + '%' }} /></div>
+    <p className="project-meta muted"><span>{progress.text}</span>
+      {(project.lastActivityAt || (project.last && project.last !== '—')) && <span> · 最近活动 {project.lastActivityAt
+        ? dayKey(new Date(project.lastActivityAt)) : project.last}</span>}</p>
+    {Boolean(habits || data.tasks.some(task => task.projectId === project.id)) &&
+      <p className="project-meta muted">关联 {pending} 项待做任务 · {habits} 个习惯</p>}
     {project.st === 'dormant' && <p className="muted">{project.why}{project.back && ' · 复查 ' + project.back}</p>}
 
     {mode === 'check' && Boolean(project.items?.length) && <details className="project-milestones">

@@ -62,6 +62,7 @@ export function HabitsPage() {
 function HabitCard({ habit, stats, project, paused, day, showStreak, spark, edit }: {
   habit: Habit; stats: ReturnType<typeof habitStatistics>; project?: Project; paused: boolean; day: string; showStreak: boolean; spark: (button: HTMLElement) => void; edit: () => void
 }) {
+  const [weekDetail, setWeekDetail] = useState('')
   const [subtract, setSubtract] = useState(false)
   const [error, setError] = useState('')
   const pending = useRef(new Set<string>())
@@ -113,19 +114,23 @@ function HabitCard({ habit, stats, project, paused, day, showStreak, spark, edit
         </div>
       })}
     </div>
-    {minutes && !paused && <button className="pill habit-subtract" aria-pressed={subtract} onClick={() => setSubtract(!subtract)}>
-      {subtract ? '点击日期 −' : '点击日期 +'}{step} 分钟
-    </button>}
-    <p className="muted">{showStreak && !minutes && '连续 ' + habitStreak(day, stats.dates, stats.records) + ' 天 · '}近 7 周累计 {stats.total} {stats.unit}</p>
+    <div className="habit-summary muted">
+      <p>{showStreak && !minutes && '连续 ' + habitStreak(day, stats.dates, stats.records) + ' 天 · '}近 7 周累计 {stats.total} {stats.unit}</p>
+      {minutes && !paused && <button className="pill habit-subtract" aria-pressed={subtract} onClick={() => setSubtract(!subtract)}>
+        {subtract ? '点击日期 −' : '点击日期 +'}{step} 分钟
+      </button>}
+    </div>
     <ul className="habit-trend" aria-label="近 7 周趋势">{stats.trend.map(week => {
       const note = week.source === 'summary' ? '（周汇总）' : week.source === 'empty' ? '（无记录）' : ''
-      return <li key={week.week} aria-label={week.week + ' ' + week.value + ' ' + stats.unit + note}
-        title={week.week + ' · ' + week.value + ' ' + stats.unit + note}>
-        <span>{week.source === 'empty' ? '—' : week.value}</span>
-        <div className="habit-bar" aria-hidden="true"><i style={{ height: Math.max(3, 100 * week.value / scale) + '%' }} /></div>
-        <small>{week.week.slice(5).replace('-', '/')}</small>
+      const detail = week.week + ' ' + week.value + ' ' + stats.unit + note
+      return <li key={week.week} aria-label={detail}>
+        <button className="habit-bar" aria-label={detail} title={detail} aria-pressed={weekDetail === detail}
+          onClick={() => setWeekDetail(weekDetail === detail ? '' : detail)}>
+          <i aria-hidden="true" style={{ height: Math.max(3, 100 * week.value / scale) + '%' }} />
+        </button>
       </li>
     })}</ul>
+    {weekDetail && <p className="habit-trend-detail muted" role="status">{weekDetail}</p>}
     {error && <p role="alert">{error}</p>}
   </Card>
 }

@@ -106,13 +106,13 @@ export function WeekPlan({ day, offset, setOffset, reduced }: { day: string; off
     void move(task.id, task.date, date)
   }
 
-  const slots = [{ date: null, label: '待安排' }, ...dates.map((date, index) => ({ date, label: labelFor(date, index) }))]
+  const slots = [{ date: null, label: '待安排', heading: '待安排' }, ...dates.map((date, index) => ({ date, label: labelFor(date, index), heading: weekdays[index] }))]
   return <>
-      <div className="plan-toolbar">
+      <div className="plan-toolbar plan-week-toolbar">
         <div className="plan-week-nav">
-          <button className="pill" onClick={() => setOffset(offset - 1)}>上一周</button>
-          <strong aria-label="当前计划周">{week} 至 {dates[6]}</strong>
-          <button className="pill" onClick={() => setOffset(offset + 1)}>下一周</button>
+          <button className="pill" aria-label="上一周" onClick={() => setOffset(offset - 1)}>‹</button>
+          <strong aria-label="当前计划周" title={week + ' 至 ' + dates[6]}>{shortDate(week)} – {shortDate(dates[6])}</strong>
+          <button className="pill" aria-label="下一周" onClick={() => setOffset(offset + 1)}>›</button>
           {offset !== 0 && <button className="pill" onClick={() => setOffset(0)}>回到本周</button>}
         </div>
         {data && <PeriodThemeField key={week} label="周主题" table="weekThemes" id={week} save={(database, value) => saveWeekTheme(database, week, value)} value={data.theme?.value ?? ''} />}
@@ -130,7 +130,11 @@ export function WeekPlan({ day, offset, setOffset, reduced }: { day: string; off
                 event.dataTransfer.dropEffect = 'move'
                 setDropDate(key)
               }} onDrop={event => drop(event, slot.date)}>
-              <h2>{slot.label}<span>{tasks.length}</span></h2>
+              <header className="plan-day-heading"><h2>{slot.heading}</h2>
+                <span>{slot.date ? shortDate(slot.date) : tasks.length}</span>
+                {slot.date && <button className="plan-add" aria-label="+ 添加任务" title="添加任务"
+                  onClick={() => setEditor({ kind: 'task', date: slot.date })}>+</button>}
+              </header>
               {tasks.map(task => {
                 const project = data?.projects.find(item => item.id === task.projectId)
                 const done = isCompleted(task)
@@ -156,10 +160,10 @@ export function WeekPlan({ day, offset, setOffset, reduced }: { day: string; off
               })}
               {slot.date === null
                 ? <form className="plan-pool" onSubmit={addToPool}>
-                  <input ref={poolInput} aria-label="添加待安排任务" placeholder="添加待安排任务" required />
-                  <button className="pill" type="submit">添加</button>
+                  <input ref={poolInput} aria-label="添加待安排任务" placeholder="添加待安排任务，按回车" required />
+                  <button className="pill" type="submit" aria-label="添加">+</button>
                 </form>
-                : <button className="plan-add" onClick={() => setEditor({ kind: 'task', date: slot.date })}>+ 添加任务</button>}
+                : null}
             </section>
           })}
         </div>

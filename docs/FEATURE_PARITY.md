@@ -13,9 +13,9 @@
 | T01 | 今日 Bento、精力、任务及进度环 | pg-today, render | Today, TodayCards | PARTIAL | 四视口对照，已对齐三列、环、日期和专注卡，信息密度仍有差异 | 已接任务、会话与习惯 | Playwright 同数据双主题和工作流 |
 | T02 | 任务反馈、粒子、数字滚动和烟花 | burst, render, fireworks | Today, TodayFireworks | PARTIAL | 按压、对勾、粒子及双主题烟花已记录关键帧 | 无 | Playwright 检查动画对象、Canvas 像素及系统减少动效；轨迹与原型仍需逐项复核 |
 | T03 | 专注、暂停、恢复、休息、示例快进 | pg-today, pomodoro controls | FocusCard, focusTimer | PARTIAL | 已捕获两侧专注弱化帧，并补演示快进 | 已接实际会话和防重复逻辑 | Chromium 验证四秒快进进入休息且不计入专注时长；长期计时与休息用已有测试 |
-| H01 | 习惯矩阵、趋势、分钟及今日建议 | pg-habits, habs, hstat | HabitsPage, TodayCards | PARTIAL | 已补打卡粒子、连续天数开关及今日提醒 | 每日及每周记录已接库 | 单测提醒防重及项目最近活动随真实记录撤销，已有打卡联动测试 |
-| P01 | 项目看板、休眠恢复、各进度模式 | pg-projects, pprog | ProjectsPage, projects | PARTIAL | 休眠与恢复采用 FLIP 过渡，状态和删除均可撤销 | 稳定 ID 已接任务习惯 | 单测事件撤销及独立历史保留，Playwright 验证项目与习惯删除撤销 |
-| L01 | 周主题、待安排池、拖拽、延期、角色目标 | pg-plan, 周计划事件 | PlanPage, WeekPlan | PARTIAL | Playwright 已验证移动动画，手机卡片密度仍有差异 | 计划与 Today 共用任务 | Playwright 补测编辑、删除、撤销、日期与 Today 同步 |
+| H01 | 习惯矩阵、趋势、分钟及今日建议 | pg-habits, habs, hstat | HabitsPage, TodayCards | PARTIAL | 双主题紧凑习惯卡，周趋势可点按精确值，保留已验证打卡反馈 | 每日及每周记录已接库 | 单测提醒防重及项目最近活动随真实记录撤销，已有打卡联动测试 |
+| P01 | 项目看板、休眠恢复、各进度模式 | pg-projects, pprog | ProjectsPage, projects | PARTIAL | 紧凑合并进度及活动摘要，休眠与恢复保留 FLIP 过渡和撤销 | 稳定 ID 已接任务习惯 | 单测事件撤销及独立历史保留，Playwright 验证项目与习惯删除撤销 |
+| L01 | 周主题、待安排池、拖拽、延期、角色目标 | pg-plan, 周计划事件 | PlanPage, WeekPlan | PARTIAL | 手机周看板调整为紧凑日期栏和行内添加；Playwright 验证移动和布局，仍保留标准表单及状态控件 | 计划与 Today 共用任务 | Playwright 补测编辑、删除、撤销、日期与 Today 同步 |
 | L02 | 月历、月主题、里程碑 | pg-plan, 月计划渲染 | PlanPeriodViews | PARTIAL | 待核对视图、弹窗与空态 | 已接库 | 核对编辑、删除及同步 |
 | L03 | 季度项目时间线、年度概览、12 月份 | pg-plan, 季年计划渲染 | PlanPeriodViews | PARTIAL | 待核对时间线与月份卡片 | 已接库 | 同尺寸对照及边界验证 |
 | L04 | 多级目标树及自动汇总 | pg-plan, 目标树事件 | GoalTreeView | PARTIAL | 待核对完整编辑流程 | 目标父子与角色用稳定 ID | 单测删除上级保留子目标与撤销，跨期及保存用已有 Playwright |

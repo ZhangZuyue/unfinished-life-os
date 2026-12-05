@@ -18,7 +18,7 @@ const widths = [[1920, 1080], [1440, 900], [768, 900], [390, 844]]
 test('capture prototype and React screens at fixed Tokyo date with equivalent demo data', async ({ browser, baseURL }) => {
   test.skip(!capture, 'Set PARITY_CAPTURE=1 to generate the comparison report')
   test.setTimeout(220_000)
-  const output = resolve('parity-results')
+  const output = resolve(process.env.PARITY_DIR ?? 'parity-results')
   await mkdir(output, { recursive: true })
   const metrics = []
   for (const [width, height] of widths) {
@@ -75,7 +75,7 @@ test('capture the reference task and focus animation frames', async ({ page }) =
   await page.clock.install({ time })
   await page.goto(prototype)
   await page.locator('#demo').click()
-  const output = resolve('parity-results')
+  const output = resolve(process.env.PARITY_DIR ?? 'parity-results')
   await mkdir(output, { recursive: true })
   const task = page.locator('#tasks .chk').first()
   await task.hover()
@@ -105,7 +105,7 @@ test('record the public preview baseline', async ({ page, request }) => {
   const release = await request.get(preview + 'release.json')
   expect(release.ok()).toBeTruthy()
   await page.goto(preview)
-  const output = resolve('parity-results')
+  const output = resolve(process.env.PARITY_DIR ?? 'parity-results')
   await mkdir(output, { recursive: true })
   const links = await page.getByRole('navigation', { name: '页面' }).getByRole('link').allTextContents()
   await page.screenshot({ path: resolve(output, 'published-preview-baseline.png'), fullPage: true })
