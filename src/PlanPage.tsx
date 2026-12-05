@@ -5,7 +5,7 @@ import { GoalTreeView } from './GoalTreeView'
 import { MonthView, QuarterView, YearView } from './PlanPeriodViews'
 import { WeekPlan } from './WeekPlan'
 import { dayKey } from './tasks'
-import { preferences } from './todayData'
+import { readPreferences } from './todayData'
 import { quarterKey } from './planPeriods'
 import { useReducedMotion } from './todayMotion'
 
@@ -20,7 +20,7 @@ export function PlanPage() {
   const [quarter, setQuarter] = useState(() => quarterKey(day))
   const [year, setYear] = useState(Number(day.slice(0, 4)))
   const [goalYear, setGoalYear] = useState(year)
-  const preferencesRow = useLiveQuery(() => preferences.get('preferences'))
+  const preferencesRow = useLiveQuery(() => readPreferences())
   const systemReduced = useReducedMotion()
   useEffect(() => {
     const refresh = () => setDay(dayKey(new Date()))

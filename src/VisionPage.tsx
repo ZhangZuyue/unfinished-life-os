@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { PageNav } from './PageNav'
 import { Card } from './TodayCards'
 import { dayKey, db } from './tasks'
-import { preferences } from './todayData'
+import { readPreferences } from './todayData'
 import { activateResourceProject, convertDream, deleteVisionEntry, moveRole, readVision, saveRole, saveVisionEntry, type VisionTable } from './visionData'
 import { horizons, type Dream, type LifeRole, type LifeValue, type Resource, type Vision } from './visionSchema'
 
@@ -28,7 +28,7 @@ export function VisionPage() {
   const [edit, setEdit] = useState<Edit>()
   const [notice, setNotice] = useState<{ message: string; undo?: Undo }>()
   const data = useLiveQuery(() => readVision(db))
-  const prefs = useLiveQuery(() => preferences.get('preferences'))
+  const prefs = useLiveQuery(() => readPreferences())
   const year = Number(dayKey(new Date()).slice(0, 4))
 
   async function action(run: () => Promise<unknown>, message: string) {

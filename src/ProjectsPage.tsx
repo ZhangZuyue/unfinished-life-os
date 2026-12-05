@@ -5,7 +5,7 @@ import { PageNav } from './PageNav'
 import { Card } from './TodayCards'
 import { changeProject, projectMode, projectProgress, projectStatus, readProjects, type Project, type ProjectStatus } from './projects'
 import { db, dayKey, isCompleted } from './tasks'
-import { preferences } from './todayData'
+import { readPreferences } from './todayData'
 import { useReducedMotion } from './todayMotion'
 
 const columns: ProjectStatus[] = ['active', 'blocked', 'dormant', 'draft', 'completed']
@@ -13,7 +13,7 @@ type Action = Parameters<typeof changeProject>[3]
 type BoardData = Awaited<ReturnType<typeof readProjects>>
 
 export function ProjectsPage() {
-  const saved = useLiveQuery(() => preferences.get('preferences'))
+  const saved = useLiveQuery(() => readPreferences())
   const data = useLiveQuery(readProjects)
   const [editor, setEditor] = useState<Project | 'new'>()
   const [feedback, setFeedback] = useState('')

@@ -31,7 +31,7 @@ export interface FocusSession {
 type TimerCommand =
   | { type: 'start'; focusMin: number; breakMin: number; taskId: string | null }
   | { type: 'tick' }
-  | { type: 'pause' | 'resume' | 'finish' | 'reset'; timer: FocusTimer }
+  | { type: 'pause' | 'resume' | 'finish' | 'reset' | 'demo-skip'; timer: FocusTimer }
 
 export function remainingTime(timer: FocusTimer, now: number) {
   return timer.deadline === null ? timer.remaining : Math.max(0, Math.min(timer.remaining, timer.deadline - now))
@@ -47,6 +47,20 @@ export function changeTimer(database: LifeDatabase, command: TimerCommand, now =
   const projects = database.table<Project, string>('projects')
   return database.transaction('rw', [timer, sessions, database.tasks, projects], async () => {
     const current = await timer.get('current')
+    if (command.type === 'demo-skip') {
+      if (!database.isDemo || !current || current.sessionId !== command.timer.sessionId ||
+        current.revision !== command.timer.revision) return
+      if (current.phase === 'focus') {
+        await recordFocus(current, now, current.duration / minute)
+        if (current.breakDuration) {
+          await timer.put({ ...current, revision: current.revision + 1, phase: 'break',
+            duration: current.breakDuration, remaining: current.breakDuration, deadline: now + current.breakDuration })
+          return
+        }
+      }
+      await timer.delete('current')
+      return
+    }
     if (current && current.deadline !== null && now >= current.deadline) {
       if (current.phase === 'focus') {
         await recordFocus(current, current.deadline, current.duration / minute)

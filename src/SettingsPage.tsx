@@ -6,10 +6,10 @@ import { PageNav } from './PageNav'
 import { Card } from './TodayCards'
 import { clearLocalData } from './importStorage'
 import { db } from './tasks'
-import { preferences, savePreference } from './todayData'
+import { readPreferences, savePreference } from './todayData'
 
 export function SettingsPage() {
-  const saved = useLiveQuery(async () => (await preferences.get('preferences')) ?? null)
+  const saved = useLiveQuery(async () => (await readPreferences()) ?? null)
   const [preferenceStatus, setPreferenceStatus] = useState('')
   const [clearStatus, setClearStatus] = useState('')
   const [clearing, setClearing] = useState(false)
@@ -62,6 +62,7 @@ export function SettingsPage() {
           <p className="muted">时长设置在下一次专注开始时生效。</p>
           <p className="muted" role="status">{preferenceStatus}</p>
         </Card>
+        {db.isDemo ? <Card label="示例数据"><h2>示例数据</h2><p className="muted">请回到我的数据后使用备份与恢复。</p></Card> : <>
         <div className="backup settings-backup"><BackupPanel /></div>
         <Card label="清空数据">
           <h2>清空数据</h2>
@@ -71,6 +72,7 @@ export function SettingsPage() {
           </button>
           <p role="status">{clearStatus}</p>
         </Card>
+        </>}
       </div>
       <dialog ref={dialog} className="quick-dialog settings-confirm" aria-labelledby="clear-title"
         onCancel={event => { if (clearBusy.current) event.preventDefault() }}>

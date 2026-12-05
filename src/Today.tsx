@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addTask, db, dayKey, isCompleted, setCompleted, type Task } from './tasks'
-import { preferences, readToday, savePreference, todayActions, type Energy } from './todayData'
+import { readPreferences, readToday, savePreference, todayActions, type Energy } from './todayData'
 import { PageNav } from './PageNav'
 import { FocusCard } from './FocusCard'
 import { setFocusTaskCompleted, timerTable } from './focusTimer'
@@ -46,7 +46,7 @@ export function Today() {
   }, [undo])
   const data = useLiveQuery(() => readToday(date), [date])
   const timer = useLiveQuery(async () => (await timerTable(db).get('current')) ?? null)
-  const saved = useLiveQuery(() => preferences.get('preferences'))
+  const saved = useLiveQuery(() => readPreferences())
   const energy = saved?.energy ?? 'mid'
   const light = saved?.theme === 'light'
   const calm = saved?.calm ?? false

@@ -4,7 +4,7 @@ import { PageNav } from './PageNav'
 import { ReviewCharts } from './ReviewCharts'
 import { Card } from './TodayCards'
 import { dayKey } from './tasks'
-import { preferences } from './todayData'
+import { readPreferences } from './todayData'
 import {
   readPeriodReview, reviewFields, longerReviewFields, reviewHistory, reviewRange, saveReviewDraft, savePeriodReview,
   type ReviewAnswers, type ReviewStats, type WeeklyReview,
@@ -32,7 +32,7 @@ export function ReviewPage() {
   const result = useLiveQuery(() => readPeriodReview(period, currentWeek), [key, currentWeek])
   const selected = result && reviewKey(result.period) === key ? result : undefined
   const history = useLiveQuery(reviewHistory)
-  const saved = useLiveQuery(() => preferences.get('preferences'))
+  const saved = useLiveQuery(() => readPreferences())
 
   useEffect(() => {
     const refresh = () => setDay(dayKey(new Date()))

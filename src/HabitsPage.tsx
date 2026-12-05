@@ -6,7 +6,7 @@ import { PageNav } from './PageNav'
 import { habitRule, habitStatistics, readHabits } from './habits'
 import { adjustHabitMinutes, habitIsPaused, habitValue, setHabitStatus, type Habit } from './habitLogs'
 import { db, dayKey } from './tasks'
-import { preferences, type Project } from './todayData'
+import { readPreferences, type Project } from './todayData'
 
 const statusLabels = ['未记录', '已完成', '计划休息', '不适用']
 const marks = ['', '✓', '休', '—']
@@ -14,7 +14,7 @@ const marks = ['', '✓', '休', '—']
 export function HabitsPage() {
   const [day, setDay] = useState(() => dayKey(new Date()))
   const [editor, setEditor] = useState<Habit | 'new'>()
-  const saved = useLiveQuery(() => preferences.get('preferences'))
+  const saved = useLiveQuery(() => readPreferences())
   const data = useLiveQuery(() => readHabits(day), [day])
   useEffect(() => {
     const refresh = () => setDay(dayKey(new Date()))

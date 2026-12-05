@@ -15,10 +15,14 @@ export interface Preferences {
 import type { Project } from './projects'
 export type { Project } from './projects'
 
-export const preferences = db.table<Preferences, string>('settings')
+export function readPreferences() {
+  return db.table<Preferences, string>('settings').get('preferences')
+}
 
 export function savePreference(patch: Partial<Omit<Preferences, 'id'>>) {
-  return db.transaction('rw', preferences, async () => {
+  const database = db
+  const preferences = database.table<Preferences, string>('settings')
+  return database.transaction('rw', preferences, async () => {
     const saved = await preferences.get('preferences')
     await preferences.put({ theme: 'dark', calm: false, ...saved, ...patch, id: 'preferences' })
   })
@@ -48,13 +52,14 @@ export function weekDates(day: string, offset = 0) {
 
 export async function readToday(day: string) {
   const dates = weekDates(day)
-  return db.transaction('r', ['tasks', 'projects', 'habits', 'habitLogs', 'sessions'], async () => {
+  const database = db
+  return database.transaction('r', ['tasks', 'projects', 'habits', 'habitLogs', 'sessions'], async () => {
     const [tasks, projects, habits, logs, sessions] = await Promise.all([
-      db.tasks.where('date').equals(day).toArray(),
-      db.table<Project>('projects').toArray(),
-      db.table<Habit>('habits').toArray(),
-      db.table<HabitLog>('habitLogs').where('date').between(dates[0], dates[6], true, true).toArray(),
-      db.table<FocusSession>('sessions').toArray(),
+      database.tasks.where('date').equals(day).toArray(),
+      database.table<Project>('projects').toArray(),
+      database.table<Habit>('habits').toArray(),
+      database.table<HabitLog>('habitLogs').where('date').between(dates[0], dates[6], true, true).toArray(),
+      database.table<FocusSession>('sessions').toArray(),
     ])
     return { tasks, projects, habits, logs, dates, sessions: sessions.filter(session => session.d === day) }
   })

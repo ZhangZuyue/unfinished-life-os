@@ -167,9 +167,10 @@ export function changeProject(database: LifeDatabase, id: string, expected: Proj
 }
 
 export function readProjects() {
-  return db.transaction('r', ['projects', 'tasks', 'habits'], async () => {
+  const database = db
+  return database.transaction('r', ['projects', 'tasks', 'habits'], async () => {
     const [projects, tasks, habits] = await Promise.all([
-      db.table<Project>('projects').toArray(), db.tasks.toArray(), db.table<Habit>('habits').toArray(),
+      database.table<Project>('projects').toArray(), database.tasks.toArray(), database.table<Habit>('habits').toArray(),
     ])
     return { projects, tasks, habits }
   })

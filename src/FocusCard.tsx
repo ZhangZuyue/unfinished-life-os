@@ -22,12 +22,13 @@ export function FocusCard({ timer, tasks, sessions, saved, onTaskCompletion }: P
   const deadline = timer?.deadline ?? null
   useEffect(() => {
     if (deadline === null) return
+    const database = db
     function refresh() {
       const time = Date.now()
       setNow(time)
       if (deadline === null || time < deadline || settling.current) return
       settling.current = true
-      void changeTimer(db, { type: 'tick' }, time)
+      void changeTimer(database, { type: 'tick' }, time)
         .then(() => setError(''))
         .catch(() => setError('专注记录保存失败，稍后会重试。'))
         .finally(() => { settling.current = false })
@@ -108,6 +109,7 @@ export function FocusCard({ timer, tasks, sessions, saved, onTaskCompletion }: P
         </button>
         {timer && !resting && duration - remaining >= minute &&
           <button className="pill" onClick={() => void perform({ type: 'finish', timer })}>提前结束并记录</button>}
+        {timer && db.isDemo && <button className="pill" onClick={() => void perform({ type: 'demo-skip', timer })}>演示快进</button>}
         {timer && <button className="pill" onClick={() => void perform({ type: 'reset', timer })}>{resting ? '跳过休息' : '重置'}</button>}
       </div>
     </fieldset>

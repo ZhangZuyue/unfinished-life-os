@@ -1,3 +1,4 @@
+import { DemoMode } from './DemoMode'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/bricolage-grotesque'
 import { Today } from './Today'
@@ -23,7 +24,7 @@ function App() {
   </>
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(<DemoMode>{key => <App key={key} />}</DemoMode>)
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   void navigator.serviceWorker.register(new URL('./sw.js', document.baseURI), { updateViaCache: 'none' })

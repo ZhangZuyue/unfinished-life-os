@@ -19,8 +19,8 @@ export interface Task {
 export class LifeDatabase extends Dexie {
   tasks!: Table<Task, string>
 
-  constructor(name = 'unfinished-life-os-engineering') {
-    super(name)
+  constructor(name = 'unfinished-life-os-engineering', options?: ConstructorParameters<typeof Dexie>[1], readonly isDemo = false) {
+    super(name, options)
     this.version(1).stores({ tasks: 'id, date, projectId, habitId' })
     this.version(2).stores({
       projects: 'id', habits: 'id, projectId', habitLogs: 'id, habitId, date',
@@ -35,7 +35,12 @@ export class LifeDatabase extends Dexie {
   }
 }
 
-export const db = new LifeDatabase()
+export const userDatabase = new LifeDatabase()
+export let db = userDatabase
+
+export function selectDatabase(database: LifeDatabase) {
+  db = database
+}
 
 export function dayKey(now: Date, timeZone = 'Asia/Tokyo') {
   return new Intl.DateTimeFormat('sv-SE', {

@@ -66,12 +66,13 @@ export function habitStatistics(habit: Habit, day: string, logs: HabitLog[], sum
 export function readHabits(day: string) {
   const first = weekDates(day, -6)[0]
   const last = weekDates(day)[6]
-  return db.transaction('r', ['habits', 'habitLogs', 'habitWeeks', 'projects'], async () => {
+  const database = db
+  return database.transaction('r', ['habits', 'habitLogs', 'habitWeeks', 'projects'], async () => {
     const [habits, logs, summaries, projects] = await Promise.all([
-      db.table<Habit>('habits').toArray(),
-      db.table<HabitLog>('habitLogs').where('date').between(first, last, true, true).toArray(),
-      db.table<HabitWeek>('habitWeeks').where('week').between(first, last, true, true).toArray(),
-      db.table<Project>('projects').toArray(),
+      database.table<Habit>('habits').toArray(),
+      database.table<HabitLog>('habitLogs').where('date').between(first, last, true, true).toArray(),
+      database.table<HabitWeek>('habitWeeks').where('week').between(first, last, true, true).toArray(),
+      database.table<Project>('projects').toArray(),
     ])
     return { habits, logs, summaries, projects }
   })

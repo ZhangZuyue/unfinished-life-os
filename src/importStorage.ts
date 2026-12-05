@@ -27,6 +27,7 @@ async function readRows(database: LifeDatabase): Promise<BackupRows> {
 }
 
 export async function exportBackup(database: LifeDatabase, now = new Date()) {
+  if (database.isDemo) throw Error('示例数据无法导出')
   const rows = await database.transaction('r', backupTables, () => readRows(database))
   const exportedAt = now.toISOString()
   const content = parseNativeBackup({ app: backupApp, schemaVersion: 1, exportedAt, rows })
