@@ -1,0 +1,51 @@
+import sys, os
+from playwright.sync_api import sync_playwright
+URL='file://'+os.path.abspath(sys.argv[1] if len(sys.argv)>1 else '/mnt/user-data/outputs/unfinished-today-v2.html')
+res=[]
+def ok(n,c,x=''): res.append(bool(c)); print(('PASS' if c else 'FAIL'),n,x)
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':1440,'height':900}); pg=ctx.new_page()
+    errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.clock.install(time='2026-12-02T10:00:00'); pg.goto(URL); pg.wait_for_timeout(500)
+    ok('empty: free practice only, no task meta',pg.inner_text('#pmeta')=='今天还没有安排任务',pg.inner_text('#pmeta'))
+    pg.click('#fab'); pg.fill('#f_t','写周报'); pg.click('#qs'); pg.wait_for_timeout(300)
+    pg.click('#fab'); pg.fill('#f_t','整理邮件'); pg.click('#qs'); pg.wait_for_timeout(300)
+    ok('task dropdown lists tasks',pg.locator('#ptk option').count()==3,str(pg.locator('#ptk option').count()))
+    pg.select_option('#ptk',index=2); pg.select_option('#pfm','15'); pg.select_option('#pbm','5')
+    sel=pg.evaluate("ptask")
+    pg.click('#pstart'); pg.wait_for_timeout(200)
+    ok('running dims others & locks selects',pg.evaluate("document.body.classList.contains('focusing')") and pg.is_disabled('#ptk') and pg.is_disabled('#pfm'))
+    ok('title shows 专注中',('专注中' in pg.title()),pg.title())
+    pg.clock.fast_forward(15*60*1000+2000); pg.wait_for_timeout(500)
+    ok('focus done logs session 15min with task id',pg.evaluate("SES.length")==1 and pg.evaluate("SES[0].min")==15 and pg.evaluate("SES[0].tid")==sel,str(pg.evaluate("SES")))
+    ok('auto break started (teal, no dimming)',pg.evaluate("mode")=='break' and pg.evaluate("run") and not pg.evaluate("document.body.classList.contains('focusing')") and pg.evaluate("document.querySelector('.pomo').classList.contains('brk')"))
+    ok('skip-break button visible',pg.is_visible('#pbrk'))
+    ok('mark-task-done hidden during break',pg.is_hidden('#ptd'))
+    pg.clock.fast_forward(5*60*1000+2000); pg.wait_for_timeout(500)
+    ok('break ends back to focus idle',pg.evaluate("mode")=='focus' and not pg.evaluate("run"))
+    ok('mark-task-done button shown',pg.is_visible('#ptd'),pg.inner_text('#ptd') if pg.is_visible('#ptd') else '')
+    pg.click('#ptd'); pg.wait_for_timeout(500)
+    ok('clicking it completes the task',pg.evaluate("ALL.filter(function(x){return x.id==%s})[0].done"%sel)==True)
+    ok('count text',('今天专注 15 分钟 · 1 个番茄' in pg.inner_text('#pcount')),pg.inner_text('#pcount'))
+    # default task after switching modes (regression: empty->demo must default to first task, not free practice)
+    pg.click('#demo'); pg.wait_for_timeout(500)
+    ok('demo defaults to first task',pg.evaluate("ptask")==pg.evaluate("ptasks()[0].id"),str(pg.evaluate("ptask")))
+    pg.click('#dx'); pg.wait_for_timeout(400)
+    # early end records elapsed minutes
+    pg.select_option('#pfm','25'); pg.click('#pstart'); pg.clock.fast_forward(3*60*1000+10000); pg.wait_for_timeout(400)
+    ok('early-end button appears after 1 min',pg.is_visible('#pend'))
+    pg.click('#pend'); pg.wait_for_timeout(300)
+    ok('early end logs 3 min',pg.evaluate("SES.length")==2 and pg.evaluate("SES[1].min")==3,str(pg.evaluate("SES.map(function(s){return s.min})")))
+    # demo skip never logs
+    n=pg.evaluate("SES.length"); pg.click('#pskip'); pg.clock.fast_forward(6000); pg.wait_for_timeout(300)
+    ok('demo skip does not log',pg.evaluate("SES.length")==n)
+    pg.click('#pbrk') if pg.is_visible('#pbrk') else None
+    # settings persist
+    pg.select_option('#pfm','45'); pg.select_option('#pbm','10'); pg.clock.run_for(1500); pg.wait_for_timeout(300); pg.reload(); pg.wait_for_timeout(500)
+    ok('durations persist after reload',pg.evaluate("FM")==45 and pg.evaluate("BM")==10 and pg.inner_text('#clock')=='45:00',pg.inner_text('#clock'))
+    ok('sessions persist with tid',pg.evaluate("SES.length")==2 and pg.evaluate("SES[0].tid")!=None)
+    # review uses real minutes
+    ok('review actual time = 18',pg.evaluate("rstats(0).focus")==18,str(pg.evaluate("rstats(0).focus")))
+    ok('no page errors',not errs,str(errs[:2]))
+    b.close()
+print('POMO',sum(res),'/',len(res))
