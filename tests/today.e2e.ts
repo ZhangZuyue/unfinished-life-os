@@ -58,7 +58,7 @@ test('Today loads imported context and persists light theme and energy', async (
   await page.getByRole('button', { name: '确认替换并导入' }).click()
   await expect(page.getByText('已导入 v1 备份')).toBeVisible()
   await expect(page.getByRole('region', { name: '本周习惯' }).getByText('日语练习')).toBeVisible()
-  await expect(page.getByRole('region', { name: '专注记录' }).getByText('25')).toBeVisible()
+  await expect(page.getByRole('region', { name: '专注记录' }).getByText('今天专注 25 分钟 · 1 个番茄')).toBeVisible()
   await page.getByRole('button', { name: '低', exact: true }).click()
   await expect(page.getByText('最小行动', { exact: true }).first()).toBeVisible()
   await expect(page.locator('.task.current .task-name')).toHaveText('只写一个词')

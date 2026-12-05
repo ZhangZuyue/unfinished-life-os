@@ -6,6 +6,8 @@ export interface Preferences {
   theme: 'light' | 'dark'
   calm: boolean
   energy?: Energy
+  focusMin?: number
+  breakMin?: number
 }
 
 export interface Project {

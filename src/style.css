@@ -129,3 +129,21 @@ button { cursor: pointer; }
 [data-theme=light] .ring.full .arc { animation: none; }
 @keyframes task-pop { 40% { transform: scale(1.035); } }
 @keyframes ring-pulse { 40% { filter: drop-shadow(0 0 16px var(--orange)); } }
+
+.focus-card { --focus-accent: var(--orange); }
+.focus-card.resting { --focus-accent: var(--teal); }
+.focus-card.running { border-color: var(--focus-accent); box-shadow: 0 0 22px color-mix(in srgb, var(--focus-accent) 20%, transparent); }
+[data-focusing=true] .today-grid .card:not(.focus-card) { opacity: .28; filter: saturate(.5); }
+[data-focusing=true] .today-grid .card:not(.focus-card):is(:hover,:focus-within) { opacity: .7; }
+.focus-number { font-variant-numeric: tabular-nums; }
+.focus-track { margin: 12px 0; border-radius: 999px; height: 5px; background: var(--inset); overflow: hidden; }
+.focus-track i { display: block; height: 100%; background: var(--focus-accent); transition: width .25s; }
+.focus-controls { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0; }
+.focus-controls label { display: flex; align-items: center; gap: 8px; color: var(--muted); min-width: 0; }
+.focus-controls .focus-task { flex-basis: 100%; }
+.focus-controls select { min-width: 0; max-width: 100%; color: var(--text); background: var(--inset); border-radius: 8px; padding: 7px; }
+.focus-controls select option { background: var(--surface); }
+.focus-controls select:disabled { opacity: .72; }
+.focus-task select { flex: 1; }
+.focus-buttons { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+.focus-start { border-color: var(--focus-accent); color: var(--text); }

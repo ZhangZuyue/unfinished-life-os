@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addTask, db, dayKey, isCompleted, setCompleted, type Task } from './tasks'
 import { preferences, readToday, savePreference, todayActions, type Energy } from './todayData'
+import { FocusCard } from './FocusCard'
+import { timerTable } from './focusTimer'
 import { BackupPanel } from './BackupPanel'
 import { TodayFireworks } from './TodayFireworks'
 import { playTaskCompletion, useReducedMotion } from './todayMotion'
@@ -40,6 +42,7 @@ export function Today() {
     return () => clearTimeout(timer)
   }, [undo])
   const data = useLiveQuery(() => readToday(date), [date])
+  const timer = useLiveQuery(async () => (await timerTable(db).get('current')) ?? null)
   const saved = useLiveQuery(() => preferences.get('preferences'))
   const energy = saved?.energy ?? 'mid'
   const light = saved?.theme === 'light'
@@ -72,7 +75,7 @@ export function Today() {
     void savePreference(patch).catch(() => setError('偏好保存失败，请重试。'))
   }
 
-  return <div className="app" data-theme={light ? 'light' : 'dark'} data-calm={calm}>
+  return <div className="app" data-theme={light ? 'light' : 'dark'} data-calm={calm} data-focusing={timer?.phase === 'focus' && timer.deadline !== null}>
     {!reduced && <div className="completion-sparks" ref={particles} aria-hidden="true" />}
     {!reduced && percent === 100 && <TodayFireworks light={light} celebrate={celebration} />}
     <main className="wrap">
@@ -113,10 +116,7 @@ export function Today() {
               </li>
             })}</ul>
           </Card>
-          <Card label="专注记录"><h2>专注</h2>
-            <p className="focus-number">{data?.sessions.reduce((sum, session) => sum + session.min, 0) ?? 0}<small> 分钟</small></p>
-            <p className="muted">今天 · {data?.sessions.length ?? 0} 次专注</p>
-          </Card>
+          <FocusCard timer={timer} tasks={tasks} sessions={data?.sessions ?? []} saved={saved} />
         </div>
         <TodayContext data={data} day={date} />
       </div>
