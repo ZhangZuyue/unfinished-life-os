@@ -8,7 +8,7 @@
 
 ```powershell
 $env:PARITY_CAPTURE = '1'
-npx playwright test parityAudit.e2e.ts motionParity.e2e.ts --workers=1
+npx playwright test parityAudit.e2e.ts motionParity.e2e.ts motionDetails.e2e.ts --workers=1
 ```
 
 | 场景 | 原型 / React 全页高度 | 对照发现 |
@@ -28,5 +28,5 @@ npx playwright test parityAudit.e2e.ts motionParity.e2e.ts --workers=1
 ## 交互动效检查
 
 - Playwright 采集原型和 React 的深色按钮按压、任务完成、深浅主题烟花帧。React 断言任务触发粒子、对勾存在活动动画、背景点击产生 Canvas 像素，系统减少动效时取消粒子、烟花和对勾动画。应用减少动效另有回归测试。
-- 原型采集专注弱化帧，React 已有专注运行状态、任务提示、后台恢复和焦点舞台样式。下一轮应把弱化过渡、习惯打卡、项目休眠恢复、周计划移动、复盘依次出现和鼠标光晕都加入双侧关键帧断言。
+- 原型采集专注弱化帧。React 实际验证专注弱化、鼠标光晕跟随、进度环过渡和数字终点、习惯打卡粒子、项目休眠和恢复动画、周计划移动、复盘依次出现。对应帧保存在同目录；仍需比较双方的逐帧时长、轨迹和部分面板的交互细节。
 - 已按逐页截图调整页面顶栏、日期、强调色、浅色背景、活跃导航、项目看板、进度环和专注卡。仍需按矩阵核验项目和习惯密度、周卡片高度、所有空态及弹窗细节。真机需验证 iPhone Safari 与 Android Chrome。

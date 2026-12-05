@@ -157,3 +157,5 @@ Settings 的导入预览增加五类愿景数据计数。Playwright 从最新 sn
 - 预览产物仓库 main 由 aa750e7 正常快进至 4e6a260e69a624c509d16f05c9112554363cd077。实际下载验证 12 个公开产物的 SHA-256 均匹配。预览源码提交之后只有测试和文档变更。
 - 公网 HTTPS Chromium 390 px 验证安装条件、作用域、离线重启和首次离线进入示例、IndexedDB、原生 JSON 下载及清空后恢复。生产 main 仍为 2024d2dfa523c1aaaf914a1b789ae708f0e0a11b，公开生产首页 SHA-256 与发布前一样。
 - 真机安装、飞行模式重启及系统文件选择器仍待 iPhone Safari 和 Android Chrome 验收。视觉和交互待补事项以 FEATURE_PARITY 和 VISUAL_PARITY 为准。
+
+另外验证并记录 React 的光晕位置、进度环与数字、专注弱化、打卡粒子、休眠恢复、计划移动和复盘交错入场关键帧。含该专项合计 34 项 Chromium Playwright 测试已通过。下一位接手从设计对照中的卡片密度、统一撤销、双方逐帧比较和真机验收继续。
