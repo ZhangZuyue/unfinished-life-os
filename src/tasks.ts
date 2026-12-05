@@ -3,9 +3,10 @@ import Dexie, { type Table } from 'dexie'
 export interface Task {
   id: string
   title: string
-  date: string
+  date: string | null
   projectId: string | null
   habitId: string | null
+  done?: boolean
   completedAt: string | null
 }
 
@@ -15,6 +16,13 @@ export class LifeDatabase extends Dexie {
   constructor(name = 'unfinished-life-os-engineering') {
     super(name)
     this.version(1).stores({ tasks: 'id, date, projectId, habitId' })
+    this.version(2).stores({
+      projects: 'id', habits: 'id, projectId', habitLogs: 'id, habitId, date',
+      habitWeeks: 'id, habitId, week', sessions: 'id, taskId, projectId',
+      projectEvents: 'id, projectId', reviews: 'id, wk', goals: 'id, parentId',
+      milestones: 'id, mk', settings: 'id', weekThemes: 'id', monthThemes: 'id',
+      drafts: 'id', recovery: 'id',
+    })
   }
 }
 
@@ -37,10 +45,15 @@ export async function addTask(database: LifeDatabase, title: string, now = new D
 
 export function setCompleted(database: LifeDatabase, id: string, completed: boolean) {
   return database.tasks.where('id').equals(id).modify(task => {
+    task.done = completed
     task.completedAt = completed ? task.completedAt ?? new Date().toISOString() : null
   })
 }
 
 export function progress(tasks: Task[]) {
-  return tasks.length ? Math.round(100 * tasks.filter(task => task.completedAt).length / tasks.length) : null
+  return tasks.length ? Math.round(100 * tasks.filter(isCompleted).length / tasks.length) : null
+}
+
+export function isCompleted(task: Task) {
+  return task.done ?? Boolean(task.completedAt)
 }

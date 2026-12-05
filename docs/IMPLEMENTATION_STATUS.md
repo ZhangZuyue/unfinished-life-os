@@ -26,3 +26,5 @@ React + TypeScript + Vite、Tailwind、Dexie、Vitest 和 Playwright 已接通�
 固定东京时钟，在 Chromium 隔离上下文打开归档原型、切入示例、调用 snap()。连续两次执行 node scripts/generate-prototype-fixture.mjs，样本 SHA-256 相同。样本仅含原型演示数据。
 
 迁移预览已能从 v1 的导出周生成逐日记录、历史周汇总及稳定 ID 关联；同名和已删除的关联留空并提示。复盘答案与统计独立保存。4 项迁移单测及原有 2 项通过，构建、lint 通过。
+
+Dexie v2 保留原有 v1 任务库。导入中在同一读写事务备份当前全部业务表并替换，恢复也保留操作前副本。旧任务有完成标记但无时间戳时保留两者。7 项单测通过，包含最后一张表写入失败后全部业务表及恢复副本逐项一致；构建和 lint 通过。
