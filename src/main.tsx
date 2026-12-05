@@ -1,6 +1,16 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/bricolage-grotesque'
 import { Today } from './Today'
+import { HabitsPage } from './HabitsPage'
+import { useCurrentPage } from './PageNav'
 import './style.css'
 
-createRoot(document.getElementById('root')!).render(<Today />)
+function App() {
+  const page = useCurrentPage()
+  return <>
+    <div hidden={page !== 'today'}><Today /></div>
+    {page === 'habits' && <HabitsPage />}
+  </>
+}
+
+createRoot(document.getElementById('root')!).render(<App />)

@@ -154,3 +154,31 @@ button { cursor: pointer; }
 .habit-cell:disabled { opacity: .48; border-style: dashed; cursor: default; }
 .quick-dialog select { display: block; max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .quick-dialog label { min-width: 0; }
+
+.page-nav { display: flex; gap: 6px; margin: 0 0 16px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.page-nav a { display: block; padding: 8px 15px; border-radius: 10px; color: var(--muted); }
+.page-nav a[aria-current=page] { color: var(--warm); background: var(--inset); font-weight: 800; }
+.habits-board { display: grid; gap: clamp(12px,1.2vw,20px); grid-template-columns: repeat(auto-fit,minmax(min(100%,380px),1fr)); align-items: start; }
+.habit-legend { margin-bottom: 14px; }
+.habit-card-header { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+.habit-card-header > div { min-width: 0; overflow-wrap: anywhere; }
+.habit-card-header h2 { margin: 0; color: var(--text); font-size: 1.2em; }
+.habit-card-header button { flex: none; }
+.habit-card.paused { opacity: .7; }
+.habit-progress { margin-top: 10px; color: var(--teal); font-weight: 800; }
+.habit-progress-track { --focus-accent: var(--teal); margin: 6px 0 12px; }
+.habit-week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; margin: 12px 0; text-align: center; }
+.habit-week span { font-size: .8em; color: var(--muted); }
+.habit-week .today-date { color: var(--teal); font-weight: 800; }
+.habit-week button { min-height: clamp(38px,2.8vw,50px); font-size: .82em; padding-inline: 2px; overflow-wrap: anywhere; }
+.habit-week .state-3 { border-style: dotted; }
+.habit-subtract { margin: 0 0 8px; }
+.habit-trend { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; margin-top: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.habit-trend li { min-width: 0; overflow-wrap: anywhere; font-size: .82em; color: var(--muted); }
+.habit-trend small { font-size: .9em; }
+.habit-bar { height: 40px; display: flex; align-items: end; }
+.habit-bar i { display: block; width: 100%; border-radius: 4px; background: var(--teal); opacity: .45; transition: height .25s; }
+.habit-trend li:last-child i { opacity: 1; }
+.habit-editor form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.habit-editor input, .habit-editor select { width: 100%; }
+.habit-editor .tools, .habit-editor [role=alert] { grid-column: 1 / -1; }

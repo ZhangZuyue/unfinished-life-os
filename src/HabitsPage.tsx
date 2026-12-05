@@ -1,0 +1,116 @@
+import { useEffect, useRef, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Card } from './TodayCards'
+import { HabitEditor } from './HabitEditor'
+import { PageNav } from './PageNav'
+import { habitRule, habitStatistics, readHabits } from './habits'
+import { adjustHabitMinutes, habitIsPaused, habitValue, setHabitStatus, type Habit } from './habitLogs'
+import { db, dayKey } from './tasks'
+import { preferences, type Project } from './todayData'
+
+const statusLabels = ['未记录', '已完成', '计划休息', '不适用']
+const marks = ['', '✓', '休', '—']
+
+export function HabitsPage() {
+  const [day, setDay] = useState(() => dayKey(new Date()))
+  const [editor, setEditor] = useState<Habit | 'new'>()
+  const saved = useLiveQuery(() => preferences.get('preferences'))
+  const data = useLiveQuery(() => readHabits(day), [day])
+  useEffect(() => {
+    const refresh = () => setDay(dayKey(new Date()))
+    const interval = window.setInterval(refresh, 1000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+
+  const cards = data?.habits.map(habit => ({
+    habit, stats: habitStatistics(habit, day, data.logs, data.summaries),
+    paused: habitIsPaused(habit, data.projects),
+    project: data.projects.find(project => project.id === habit.projectId),
+  }))
+  const active = cards?.filter(card => !card.paused) ?? []
+  return <div className="app" data-theme={saved?.theme ?? 'dark'} data-calm={saved?.calm ?? false}>
+    <main className="wrap">
+      <header className="today-header"><div><h1>习惯</h1>
+        <p>{cards ? '本周 ' + active.filter(card => card.stats.achieved).length + ' / ' + active.length + ' 个进行中的习惯已达标。没记录的日子不算失败。' : '读取中'}</p>
+      </div><button className="pill" onClick={() => setEditor('new')}>新建习惯</button></header>
+      <PageNav page="habits" />
+      {cards?.length === 0 && <p className="muted">还没有习惯。添加一个你想慢慢积累的习惯。</p>}
+      {Boolean(cards?.length) && <p className="habit-legend muted">✓ 已完成 · 休 计划休息 · — 不适用</p>}
+      <div className="habits-board">{cards?.map(card => <HabitCard key={card.habit.id} {...card} day={day}
+        edit={() => setEditor(card.habit)} />)}</div>
+      {editor && <HabitEditor habit={editor === 'new' ? undefined : editor} projects={data?.projects ?? []}
+        close={() => setEditor(undefined)} />}
+    </main>
+  </div>
+}
+
+function HabitCard({ habit, stats, project, paused, day, edit }: {
+  habit: Habit; stats: ReturnType<typeof habitStatistics>; project?: Project; paused: boolean; day: string; edit: () => void
+}) {
+  const [subtract, setSubtract] = useState(false)
+  const [error, setError] = useState('')
+  const pending = useRef(new Set<string>())
+  const minutes = habit.type === 'qty'
+  const step = habit.step || 10
+  const scale = Math.max(1, stats.goal, ...stats.trend.map(week => week.value))
+
+  async function logDay(date: string, reverse: boolean) {
+    if (pending.current.has(date)) return
+    pending.current.add(date)
+    try {
+      if (minutes) await adjustHabitMinutes(db, habit.id, date, reverse ? -step : step)
+      else {
+        const value = stats.records.get(date)?.value ?? 0
+        const next = ([1, 2, 3, 0] as const)[value] ?? 0
+        await setHabitStatus(db, habit.id, date, next)
+      }
+      setError('')
+    } catch { setError('记录保存失败，请重试。') }
+    finally { pending.current.delete(date) }
+  }
+
+  return <Card label={habit.n} className={'teal habit-card' + (paused ? ' paused' : '')}>
+    <header className="habit-card-header"><div><h2>{habit.n}</h2>
+      <p className="muted">{[habit.role, habitRule(habit.type, habit.target ?? 0), project?.n,
+        paused ? '休眠中' : '', habit.min ? '最小版本：' + habit.min : ''].filter(Boolean).join(' · ')}</p>
+    </div><button className="pill" onClick={edit}>编辑</button></header>
+    <p className="habit-progress">{stats.current} / {stats.goal} {stats.unit}{!paused && stats.achieved && ' · 本周达标'}</p>
+    <div className="focus-track habit-progress-track" aria-hidden="true"><i style={{
+      width: (stats.goal ? Math.min(1, stats.current / stats.goal) * 100 : 0) + '%',
+    }} /></div>
+    <div className="habit-week" role="group" aria-label="本周逐日记录">
+      {stats.dates.map((date, index) => {
+        const log = stats.records.get(date)
+        const value = habitValue(log)
+        const automatic = !minutes && Boolean(log?.taskIds?.length)
+        const description = minutes ? value + ' 分钟' : automatic && log?.value === 1 ? '已手动打卡' : statusLabels[value]
+        return <div key={date}><span className={date === day ? 'today-date' : ''}>{'一二三四五六日'[index]}</span>
+          <button className={'habit-cell state-' + (minutes ? Number(value > 0) : value)}
+            aria-label={habit.n + ' ' + date} aria-description={description + (automatic ? ' · 含任务自动打卡' : '')}
+            title={description} aria-pressed={minutes ? undefined : value === 1} disabled={paused || date > day}
+            onClick={event => void logDay(date, subtract || event.shiftKey)}>
+            {minutes ? value || '' : marks[value]}
+          </button>
+        </div>
+      })}
+    </div>
+    {minutes && !paused && <button className="pill habit-subtract" aria-pressed={subtract} onClick={() => setSubtract(!subtract)}>
+      {subtract ? '点击日期 −' : '点击日期 +'}{step} 分钟
+    </button>}
+    <p className="muted">近 7 周累计 {stats.total} {stats.unit}</p>
+    <ul className="habit-trend" aria-label="近 7 周趋势">{stats.trend.map(week => {
+      const note = week.source === 'summary' ? '（周汇总）' : week.source === 'empty' ? '（无记录）' : ''
+      return <li key={week.week} aria-label={week.week + ' ' + week.value + ' ' + stats.unit + note}
+        title={week.week + ' · ' + week.value + ' ' + stats.unit + note}>
+        <span>{week.source === 'empty' ? '—' : week.value}</span>
+        <div className="habit-bar" aria-hidden="true"><i style={{ height: Math.max(3, 100 * week.value / scale) + '%' }} /></div>
+        <small>{week.week.slice(5).replace('-', '/')}</small>
+      </li>
+    })}</ul>
+    {error && <p role="alert">{error}</p>}
+  </Card>
+}

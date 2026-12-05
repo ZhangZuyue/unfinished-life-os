@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addTask, db, dayKey, isCompleted, setCompleted, type Task } from './tasks'
 import { preferences, readToday, savePreference, todayActions, type Energy } from './todayData'
+import { PageNav } from './PageNav'
 import { FocusCard } from './FocusCard'
 import { setFocusTaskCompleted, timerTable } from './focusTimer'
 import { canCheckHabit } from './habitLogs'
@@ -91,6 +92,7 @@ export function Today() {
           <button className="pill" aria-pressed={calm} onClick={() => update({ calm: !calm })}>减少动效</button>
         </div>
       </header>
+      <PageNav page="today" />
       <div className="today-grid">
         <Card className="hero" label="今日进度">
           <h2>今日进度</h2>
