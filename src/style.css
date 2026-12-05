@@ -285,3 +285,30 @@ button { cursor: pointer; }
   .year-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .month-calendar { padding-inline: 10px; }
 }
+
+.review-theme { margin-bottom: 10px; }
+.review-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 12px; }
+.review-metric h2 { margin-bottom: 8px; }
+.review-live .review-metric { animation: review-enter .38s ease-out both; }
+.review-live .review-metric:nth-child(2) { animation-delay: .06s; }
+.review-live .review-metric:nth-child(3) { animation-delay: .12s; }
+.review-live .review-metric:nth-child(4) { animation-delay: .18s; }
+@keyframes review-enter { from { opacity: 0; transform: translateY(8px); } }
+.review-number { font-size: clamp(1.75rem,3vw,2.9rem); line-height: 1.12; font-weight: 800; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+.review-metric .focus-track { --focus-accent: var(--orange); }
+.review-estimate { margin-top: 7px; border-top: 1px solid var(--line); padding-top: 7px; }
+.review-habits { display: grid; gap: 4px; }
+.review-habits li { display: flex; justify-content: space-between; gap: 7px; overflow-wrap: anywhere; }
+.review-habits small { display: block; color: var(--muted); }
+.review-habits strong { text-align: end; }
+.review-editor, .review-history { margin-top: 22px; }
+.review-questions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 12px; min-width: 0; margin-bottom: 12px; }
+.review-questions label { display: grid; gap: 4px; color: var(--muted); min-width: 0; }
+.review-questions textarea { width: 100%; min-width: 0; resize: vertical; padding: 8px 10px; color: var(--text); border: 1px solid var(--line); border-radius: 10px; background: var(--inset); }
+.review-history > h2 { font-size: 1.2em; font-weight: 800; margin-bottom: 10px; }
+.review-snapshot { margin-bottom: 12px; }
+.review-snapshot summary { cursor: pointer; font-weight: 700; overflow-wrap: anywhere; }
+.review-snapshot .review-coverage, .review-coverage { margin-block: 8px; }
+.review-answers { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 12px; margin-top: 12px; }
+.review-answers dt { font-weight: 700; color: var(--muted); }
+.review-answers dd { white-space: pre-wrap; overflow-wrap: anywhere; }
