@@ -31,4 +31,4 @@ $env:PARITY_DIR='parity-results/high-fidelity'
 npx playwright test parityAudit.e2e.ts visualStates.e2e.ts visionStyle.e2e.ts motionParity.e2e.ts motionDetails.e2e.ts --workers=2
 ```
 
-结果为 120 对静态页面及 28 对交互和空状态截图。静态截图无页面级横向溢出。390 px 深色十年愿景页原型与 React 分别为 930 和 929 px；1440 px 两侧为 900 px。390 px 深色月历仍相差 143 px，差异主要位于展开的编辑区及月份卡片布局。
+结果为 120 对静态页面及 28 对交互和空状态截图。静态截图无页面级横向溢出。390 px 深色十年愿景页原型与 React 分别为 930 和 929 px；1440 px 两侧为 900 px。390 px 深色月历仍相差 143 px，差异主要位于月历下方的任务和里程碑面板。
