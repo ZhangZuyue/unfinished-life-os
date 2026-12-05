@@ -69,6 +69,7 @@ export function BackupPanel() {
     {Boolean(recovery) && <button onClick={() => { setRestore(true); setPlan(undefined); setStatus('') }}>恢复上次替换前的副本</button>}
     {plan && <div><p>{plan.exportedAt ? `原生备份 · 导出于 ${plan.exportedAt}` : '原型 v1 备份'}</p><p>任务 {plan.rows.tasks.length} 项 · 项目 {plan.rows.projects.length} 个 · 习惯 {plan.rows.habits.length} 个</p>
       <p>逐日记录 {plan.rows.habitLogs.length} 条 · 历史周汇总 {plan.rows.habitWeeks.length} 条（无逐日明细） · 复盘快照 {plan.rows.reviews.length} 份</p>
+      <p>角色 {plan.rows.roles.length} 个 · 价值观 {plan.rows.values.length} 条 · 梦想 {plan.rows.dreams.length} 个 · 愿景 {plan.rows.vision.length} 条 · 资源 {plan.rows.resources.length} 个</p>
       {plan.warnings.map(message => <p key={message}>{message}</p>)}</div>}
     {(plan || restore) && <div><p>确认后将替换当前全部工程数据。替换前会自动保存本地副本。</p>
       <button onClick={() => void confirm()}>{restore ? '确认恢复' : '确认替换并导入'}</button>
