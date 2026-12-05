@@ -11,7 +11,7 @@ export interface BackupPreview {
   exportedAt?: string
 }
 
-export async function previewFile(file: File): Promise<BackupPreview> {
+export async function previewFile(file: Blob): Promise<BackupPreview> {
   if (file.size > maxImportBytes) throw Error('备份超过 10 MiB')
   const input = JSON.parse(await file.text())
   if (input?.app === backupApp) {
@@ -37,19 +37,29 @@ export async function exportBackup(database: LifeDatabase, now = new Date()) {
 
 interface Recovery { id: 'previous'; rows: BackupRows }
 
-async function replace(database: LifeDatabase, incoming?: BackupRows) {
-  await database.transaction('rw', database.tables, async () => {
+function replace(database: LifeDatabase, incoming?: BackupRows | null) {
+  return database.transaction('rw', database.tables, async () => {
     const recovery = database.table<Recovery>('recovery')
-    const rows = incoming ?? (await recovery.get('previous'))?.rows
-    if (!rows) throw Error('没有可以恢复的副本')
-    await recovery.put({ id: 'previous', rows: await readRows(database) })
-    await database.table('focusTimer').clear()
+    const timer = database.table('focusTimer')
+    const clearing = incoming === null
+    const rows = incoming === undefined ? (await recovery.get('previous'))?.rows : incoming
+    if (rows === undefined) throw Error('没有可以恢复的副本')
+    const previous = await readRows(database)
+    const hasRecords = backupTables.some(name => previous[name].length > 0)
+    if (clearing && !hasRecords && !await timer.count()) return false
+    if (!clearing || hasRecords) await recovery.put({ id: 'previous', rows: previous })
+    await timer.clear()
     for (const name of backupTables) {
       const table = database.table(name)
       await table.clear()
-      await table.bulkAdd(rows[name])
+      if (rows?.[name].length) await table.bulkAdd(rows[name])
     }
+    return true
   })
+}
+
+export function clearLocalData(database: LifeDatabase) {
+  return replace(database, null)
 }
 
 export function importPreview(database: LifeDatabase, plan: Pick<BackupPreview, 'rows'>) {
