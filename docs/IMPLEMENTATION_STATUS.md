@@ -115,3 +115,12 @@ Chromium 另通过 DevTools 安装条件检查。Firefox 的测试留一个空�
 仍需真机验证 iPhone Safari 与 Android Chrome 的主屏幕安装、独立模式、系统杀进程或飞行模式后的重开、低存储空间下的数据保留，以及系统文件选择器或分享菜单的 JSON 往返。Windows WebKit 验收覆盖引擎行为。[Playwright 浏览器说明](https://playwright.dev/docs/browsers) · [Apple 主屏幕安装说明](https://support.apple.com/en-az/guide/iphone/iphea86e5236/26/ios/26)
 
 最终结果为 3 项生产兼容性 Playwright、23 项常规 Chromium Playwright、33 项单元测试、lint、类型检查和生产构建全部通过。
+
+## 真机验收 HTTPS 预览
+
+预览地址 https://zhangzuyue.github.io/unfinished-life-os-preview/ 。使用独立的 unfinished-life-os-preview 仓库发布，Pages 源为该仓库 main 根目录，强制 HTTPS。Service Worker 作用域为 /unfinished-life-os-preview/。
+
+- 源码版本 fd78d37085e353fbf542fb42f24d18c138ba3b5a，来自 codex/claude-engineering。
+- Pages 构建产物提交 aa750e75d3e0fd4233f4c15dffa6564e14106438。GitHub Pages 构建记录与预览仓库 main 指向该提交。公网 release.json 记录源码 SHA 和 11 个构建文件的 SHA-256，实测逐个匹配本地构建产物。
+- 公网 HTTPS 使用 Chromium 375 px 复核。安装条件检查通过，Service Worker 已接管预览路径，断网刷新、离线新增和完成任务、IndexedDB 刷新后读回，以及 JSON 下载、确认清空和导入恢复通过。
+- 现有 Pages https://zhangzuyue.github.io/unfinished-life-os/ 返回 HTTP 200，首页 SHA-256 与部署前一致。iPhone Safari 和 Android Chrome 真机安装、飞行模式重启、系统文件选择器的往返仍待实测。清空测试请使用专门创建的测试记录。
