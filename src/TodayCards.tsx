@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { dayKey } from './tasks'
 import type { readToday } from './todayData'
 
 export function Card({ children, className = '', label }: { children: ReactNode; className?: string; label: string }) {
@@ -65,7 +66,12 @@ export function TodayContext({ data, day }: { data?: Awaited<ReturnType<typeof r
       {!projects.length ? <p className="muted">还没有项目。</p> : <ul className="project-list">{projects.map(project =>
         <li key={project.id} className={project.st === 'dormant' ? 'dormant' : ''}>
           <span className="task-dot" style={{ backgroundColor: project.c }} />
-          <div><strong>{project.n}</strong><small>{project.st === 'dormant' ? '休眠中' : project.nx}</small></div>
+          <div><strong>{project.n}</strong><small>{project.st === 'dormant' ? '休眠中' : project.nx}</small>
+            {project.lastActivityAt
+              ? <small>最近活动 <time dateTime={project.lastActivityAt}>{dayKey(new Date(project.lastActivityAt)) === day
+                ? '今天' : dayKey(new Date(project.lastActivityAt))}</time></small>
+              : project.last && project.last !== '—' && <small>最近活动 {project.last}</small>}
+          </div>
         </li>)}</ul>}
     </Card>
   </div>

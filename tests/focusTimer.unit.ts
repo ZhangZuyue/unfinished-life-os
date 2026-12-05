@@ -22,6 +22,7 @@ test('resumes across reopening and settles an expired focus and break exactly on
       const rest = (await timerTable(db).get('current'))!
       expect(rest.phase).toBe('break')
       expect(remainingTime(rest, deadline + 2 * minute)).toBe(3 * minute)
+      expect(await db.table('projects').get('project')).toMatchObject({ lastActivityAt: '2026-12-02T15:10:00.000Z' })
       await changeTimer(second, { type: 'tick' }, deadline + 10 * minute)
       expect(await timerTable(db).get('current')).toBeUndefined()
       expect(await db.table('sessions').toArray()).toEqual([{

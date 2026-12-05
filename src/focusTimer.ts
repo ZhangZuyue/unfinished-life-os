@@ -1,3 +1,4 @@
+import type { Project } from './todayData'
 import { dayKey, type LifeDatabase } from './tasks'
 
 export const focusDurations = [15, 25, 30, 45, 60] as const
@@ -42,7 +43,8 @@ export function timerTable(database: LifeDatabase) {
 export function changeTimer(database: LifeDatabase, command: TimerCommand, now = Date.now()) {
   const timer = timerTable(database)
   const sessions = database.table<FocusSession>('sessions')
-  return database.transaction('rw', [timer, sessions, database.tasks, database.table('projects')], async () => {
+  const projects = database.table<Project, string>('projects')
+  return database.transaction('rw', [timer, sessions, database.tasks, projects], async () => {
     const current = await timer.get('current')
     if (current && current.deadline !== null && now >= current.deadline) {
       if (current.phase === 'focus') {
@@ -86,10 +88,14 @@ export function changeTimer(database: LifeDatabase, command: TimerCommand, now =
 
     async function recordFocus(focus: FocusTimer, endedAt: number, minutes: number) {
       const task = focus.taskId ? await database.tasks.get(focus.taskId) : undefined
-      const project = task?.projectId ? await database.table('projects').get(task.projectId) : undefined
+      const project = task?.projectId ? await projects.get(task.projectId) : undefined
       const date = new Date(endedAt)
-      await sessions.add({ id: 'focus:' + focus.sessionId, at: date.toISOString(), d: dayKey(date),
+      const at = date.toISOString()
+      await sessions.add({ id: 'focus:' + focus.sessionId, at, d: dayKey(date),
         min: minutes, taskId: task?.id ?? null, projectId: project?.id ?? null })
+      if (project && (!project.lastActivityAt || endedAt > Date.parse(project.lastActivityAt))) {
+        await projects.update(project.id, { lastActivityAt: at })
+      }
     }
   })
 }

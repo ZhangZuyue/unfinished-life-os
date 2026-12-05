@@ -1,3 +1,4 @@
+import type { FocusSession } from './focusTimer'
 import { db, isCompleted, progress, type Task } from './tasks'
 
 export type Energy = 'low' | 'mid' | 'high'
@@ -14,13 +15,14 @@ export interface Project {
   id: string
   n: string
   st: 'active' | 'blocked' | 'completed' | 'draft' | 'dormant'
+  last?: string
+  lastActivityAt?: string
   nx?: string
   c?: string
 }
 
 interface Habit { id: string; n: string; type: string; g?: string; projectId: string | null }
 interface HabitLog { habitId: string; date: string; value: number }
-interface Session { d: string; min: number }
 
 export const preferences = db.table<Preferences, string>('settings')
 
@@ -61,7 +63,7 @@ export async function readToday(day: string) {
       db.table<Project>('projects').toArray(),
       db.table<Habit>('habits').toArray(),
       db.table<HabitLog>('habitLogs').where('date').between(dates[0], dates[6], true, true).toArray(),
-      db.table<Session>('sessions').toArray(),
+      db.table<FocusSession>('sessions').toArray(),
     ])
     return { tasks, projects, habits, logs, dates, sessions: sessions.filter(session => session.d === day) }
   })

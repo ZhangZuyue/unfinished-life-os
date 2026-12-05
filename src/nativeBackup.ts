@@ -16,7 +16,7 @@ const tableSchemas = {
     done: z.boolean().optional(), projectId: optionalReference, habitId: optionalReference,
     auto: z.looseObject({ habitId: optionalReference, dayIndex: z.int().min(0).max(6),
       previous: amount, changed: z.boolean() }).nullish() }),
-  projects: record({ n: identifier, st: projectStatus }),
+  projects: record({ n: identifier, st: projectStatus, lastActivityAt: timestamp.optional() }),
   habits: record({ n: identifier, projectId: optionalReference, type: z.enum(['qty', 'week', 'daily']) }),
   habitLogs: record({ habitId: identifier, date, value: amount, kind: z.enum(['minutes', 'status']) }),
   habitWeeks: record({ habitId: identifier, week: monday, value: amount, unit: z.enum(['minutes', 'count']) }),
