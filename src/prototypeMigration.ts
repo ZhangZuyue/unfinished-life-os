@@ -7,8 +7,12 @@ const date = z.iso.date()
 const monday = date.refine(value => new Date(value).getUTCDay() === 1)
 const timestamp = z.iso.datetime({ offset: true })
 const textMap = z.record(z.string(), z.string())
-export const reviewAnswers = z.looseObject({ a: z.string(), b: z.string(), c: z.string(), d: z.string() })
+export const reviewAnswers = z.looseObject({ a: z.string(), b: z.string(), c: z.string(), d: z.string(), e: z.string().optional(), f: z.string().optional() })
+const seriesBucket = z.object({ start: date, end: date, planned: number, done: number, est: number,
+  focus: number, sessions: number, habMin: number })
 export const reviewStats = z.looseObject({
+  series: z.array(seriesBucket).optional(), milestones: z.object({ total: number, done: number }).optional(),
+  excludedSummaries: number.optional(),
   wk: monday, planned: number, done: number, est: number, focus: number, sessions: number,
   habMin: number, achieved: number, tracked: number, theme: z.string(),
   ev: z.looseObject({ pause: number, restart: number, complete: number, start: number }),

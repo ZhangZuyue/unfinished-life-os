@@ -9,7 +9,7 @@ import {
   type ReviewAnswers, type ReviewStats, type WeeklyReview,
 } from './review'
 
-const keys = Object.keys(reviewFields) as (keyof ReviewAnswers)[]
+const keys = Object.keys(reviewFields) as (keyof typeof reviewFields)[]
 const empty: ReviewAnswers = { a: '', b: '', c: '', d: '' }
 const savedTime = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tokyo' })
 

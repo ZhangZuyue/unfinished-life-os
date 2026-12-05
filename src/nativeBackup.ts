@@ -25,13 +25,15 @@ const tableSchemas = {
   habitWeeks: record({ habitId: identifier, week: monday, value: amount, unit: z.enum(['minutes', 'count']) }),
   sessions: record({ at: timestamp, d: date, min: amount, projectId: optionalReference, taskId: optionalReference }),
   projectEvents: record({ at: timestamp, d: date, n: z.string(), from: z.string(), to: z.string(), projectId: optionalReference }),
-  reviews: record({ wk: monday, savedAt: timestamp, answers: reviewAnswers, stats: reviewStats }),
+  reviews: record({ wk: monday, savedAt: timestamp, answers: reviewAnswers, stats: reviewStats,
+    period: z.object({ kind: z.enum(['month', 'quarter', 'year']), start: date, end: date }).optional() }),
   goals: record({ lv: goalLevel, pk: identifier, t: identifier, done: z.boolean(), parentId: optionalReference }),
   milestones: record({ mk: identifier, t: identifier, done: z.boolean() }),
   settings: record({ theme: z.enum(['dark', 'light']), calm: z.boolean(), energy: z.enum(['low', 'mid', 'high']).optional() }),
   weekThemes: record({ id: monday, value: z.string() }),
   monthThemes: record({ id: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), value: z.string() }),
-  drafts: record({ id: monday, value: reviewAnswers.partial() }),
+  drafts: record({ value: reviewAnswers.partial() }).refine(rows => rows.every(row =>
+    monday.safeParse(row.id).success || /^(month|quarter|year):\d{4}-(0[1-9]|1[0-2])-01$/.test(row.id))),
 }
 
 export type TableName = keyof typeof tableSchemas
