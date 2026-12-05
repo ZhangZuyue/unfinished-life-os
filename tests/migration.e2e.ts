@@ -94,8 +94,9 @@ test('downloads a complete backup and restores it in a separate browser', async 
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
   const file = JSON.parse(await readFile(path, 'utf8'))
-  const { recovery: sourceRecovery, ...sourceRows } = source
+  const { recovery: sourceRecovery, focusTimer: sourceTimer, ...sourceRows } = source
   expect(sourceRecovery).toHaveLength(1)
+  expect(sourceTimer).toEqual([])
   expect(file.rows).toEqual(sourceRows)
 
   const browser = await chromium.launch()
@@ -125,9 +126,10 @@ test('downloads a complete backup and restores it in a separate browser', async 
     await expect(target.getByText('已导入原生备份')).toBeVisible()
     await target.reload()
     await expect(target.getByRole('checkbox', { name: '跨浏览器的行动' })).toBeChecked()
-    const { recovery, ...targetRows } = await databaseContents(target)
+    const { recovery, focusTimer, ...targetRows } = await databaseContents(target)
+    expect(focusTimer).toEqual([])
     expect(targetRows).toEqual(sourceRows)
-    expect(recovery).toEqual([{ id: 'previous', rows: Object.fromEntries(Object.entries(before).filter(([name]) => name !== 'recovery')) }])
+    expect(recovery).toEqual([{ id: 'previous', rows: Object.fromEntries(Object.entries(before).filter(([name]) => name !== 'recovery' && name !== 'focusTimer')) }])
     expect(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   } finally {
     await browser.close()

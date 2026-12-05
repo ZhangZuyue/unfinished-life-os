@@ -43,6 +43,7 @@ async function replace(database: LifeDatabase, incoming?: BackupRows) {
     const rows = incoming ?? (await recovery.get('previous'))?.rows
     if (!rows) throw Error('没有可以恢复的副本')
     await recovery.put({ id: 'previous', rows: await readRows(database) })
+    await database.table('focusTimer').clear()
     for (const name of backupTables) {
       const table = database.table(name)
       await table.clear()

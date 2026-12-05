@@ -26,6 +26,7 @@ export class LifeDatabase extends Dexie {
       milestones: 'id, mk', settings: 'id', weekThemes: 'id', monthThemes: 'id',
       drafts: 'id', recovery: 'id',
     })
+    this.version(3).stores({ focusTimer: 'id' })
   }
 }
 
