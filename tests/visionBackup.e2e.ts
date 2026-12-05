@@ -15,7 +15,7 @@ test('latest prototype backup restores stable Vision links on another browser pr
   await page.getByRole('button', { name: '保存', exact: true }).click()
   await page.getByRole('button', { name: '资源已就绪，启动「缝纫」' }).click()
   await expect(page.getByText('「缝纫」已启动')).toBeVisible()
-  await page.getByRole('button', { name: '撤销' }).click()
+  await page.getByRole('button', { name: '撤销', exact: true }).click()
   await expect(page.getByRole('button', { name: '资源已就绪，启动「缝纫」' })).toBeVisible()
   await page.getByRole('link', { name: '设置', exact: true }).click()
   const downloading = page.waitForEvent('download')
