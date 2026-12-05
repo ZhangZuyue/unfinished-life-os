@@ -25,7 +25,7 @@ const tableSchemas = {
   reviews: record({ wk: monday, savedAt: timestamp, answers: reviewAnswers, stats: reviewStats }),
   goals: record({ lv: goalLevel, pk: identifier, t: identifier, done: z.boolean(), parentId: optionalReference }),
   milestones: record({ mk: identifier, t: identifier, done: z.boolean() }),
-  settings: record({ theme: z.enum(['dark', 'light']), calm: z.boolean() }),
+  settings: record({ theme: z.enum(['dark', 'light']), calm: z.boolean(), energy: z.enum(['low', 'mid', 'high']).optional() }),
   weekThemes: record({ id: monday, value: z.string() }),
   monthThemes: record({ id: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), value: z.string() }),
   drafts: record({ id: monday, value: reviewAnswers.partial() }),

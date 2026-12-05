@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { addTask, db, dayKey, isCompleted, setCompleted, type Task } from './tasks'
 import { preferences, readToday, savePreference, todayActions, type Energy } from './todayData'
 import { BackupPanel } from './BackupPanel'
+import { TodayFireworks } from './TodayFireworks'
+import { playTaskCompletion, useReducedMotion } from './todayMotion'
 import { Card, ProgressRing, TodayContext } from './TodayCards'
 
 const energyLabels = { low: '低', mid: '普通', high: '充沛' }
@@ -18,6 +20,9 @@ export function Today() {
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
   const [undo, setUndo] = useState<Task>()
+  const [celebration, setCelebration] = useState(false)
+  const particles = useRef<HTMLDivElement>(null)
+  const systemReduced = useReducedMotion()
   const dialog = useRef<HTMLDialogElement>(null)
   const pending = useRef(new Set<string>())
   useEffect(() => {
@@ -39,6 +44,7 @@ export function Today() {
   const energy = saved?.energy ?? 'mid'
   const light = saved?.theme === 'light'
   const calm = saved?.calm ?? false
+  const reduced = calm || systemReduced
   const { tasks, percent, done } = todayActions(data?.tasks ?? [], data?.projects ?? [], energy)
 
   async function submit(event: FormEvent) {
@@ -51,11 +57,13 @@ export function Today() {
     } catch { setError('行动保存失败，请检查输入和浏览器存储。') }
   }
 
-  async function toggle(task: Task, completed: boolean) {
+  async function toggle(task: Task, completed: boolean, button?: HTMLInputElement) {
     if (pending.current.has(task.id)) return
     pending.current.add(task.id)
     try {
       await setCompleted(db, task.id, completed)
+      setCelebration(completed && !reduced)
+      if (completed && button && particles.current) playTaskCompletion(button, particles.current)
       setUndo(current => completed ? task : current?.id === task.id ? undefined : current)
     } catch { setError('状态保存失败，请重试。') }
     finally { pending.current.delete(task.id) }
@@ -65,6 +73,8 @@ export function Today() {
   }
 
   return <div className="app" data-theme={light ? 'light' : 'dark'} data-calm={calm}>
+    {!reduced && <div className="completion-sparks" ref={particles} aria-hidden="true" />}
+    {!reduced && percent === 100 && <TodayFireworks light={light} celebrate={celebration} />}
     <main className="wrap">
       <header className="today-header"><div><h1>{dateHeading.format(new Date(date))}</h1><p>{greeting[energy]}</p></div>
         <div className="tools">
@@ -75,8 +85,8 @@ export function Today() {
       <div className="today-grid">
         <Card className="hero" label="今日进度">
           <h2>今日进度</h2>
-          <ProgressRing percent={percent} done={done} total={tasks.length} loading={!data} />
-          <p className="progress-message">{!tasks.length ? '点“快速添加”开始' : percent === 100 ? '今日清零。' : done ? '动起来了，再来一件？' : '从最上面那一件开始。'}</p>
+          <ProgressRing percent={percent} done={done} total={tasks.length} loading={!data} reduced={reduced} />
+          <p className="progress-message">{!tasks.length ? '点“快速添加”开始' : percent === 100 ? (reduced ? '今日清零。' : '今日清零。点一下背景放烟花。') : done ? '动起来了，再来一件？' : '从最上面那一件开始。'}</p>
           <div className="energy" role="group" aria-label="今天的精力">
             {(Object.keys(energyLabels) as Energy[]).map(level =>
               <button key={level} aria-pressed={level === energy} onClick={() => update({ energy: level })}>{energyLabels[level]}</button>)}
@@ -90,14 +100,14 @@ export function Today() {
               const checked = isCompleted(task)
               const project = data?.projects.find(p => p.id === task.projectId)
               const habit = data?.habits.find(h => h.id === task.habitId)
-              return <li key={task.id} className={'task' + (checked ? ' done' : index === 0 ? ' current' : '')}>
+              return <li key={task.id} data-fresh={undo?.id === task.id} className={'task' + (checked ? ' done' : index === 0 ? ' current' : '')}>
                 <span className="task-dot" style={{ backgroundColor: task.c }} />
                 <div className="task-copy"><div className="task-name">{energy === 'low' ? task.mini || task.title : task.title}</div>
                   <div className="task-meta">{energy === 'low' && <span className="minimum">最小行动</span>}
                     {project?.n ?? '未分类'} · 计划 {task.min ?? 20} 分钟{habit && ' · 关联习惯「' + habit.n + '」'}</div>
                 </div>
                 <label className="check"><input type="checkbox" aria-label={task.title} checked={checked}
-                  onChange={e => void toggle(task, e.target.checked)} />
+                  onChange={e => void toggle(task, e.target.checked, e.currentTarget)} />
                   <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 15 L12 22 L23 6" /></svg>
                 </label>
               </li>

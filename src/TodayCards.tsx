@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { readToday } from './todayData'
 
@@ -10,13 +11,34 @@ export function Card({ children, className = '', label }: { children: ReactNode;
   }}>{children}</section>
 }
 
-export function ProgressRing({ percent, done, total, loading }: { percent: number | null; done: number; total: number; loading: boolean }) {
-  return <div className="ring">
+export function ProgressRing({ percent, done, total, loading, reduced }: { percent: number | null; done: number; total: number; loading: boolean; reduced: boolean }) {
+  const output = useRef<HTMLOutputElement>(null)
+  const shown = useRef(0)
+  useEffect(() => {
+    const node = output.current
+    if (!node) return
+    const target = percent ?? 0
+    if (reduced || percent === null || target === shown.current) {
+      shown.current = target
+      node.textContent = percent === null ? '—' : target + '%'
+      return
+    }
+    const from = shown.current
+    const start = performance.now()
+    let frame = requestAnimationFrame(function tick(now) {
+      const progress = Math.min(1, (now - start) / 550)
+      shown.current = Math.round(from + (target - from) * progress)
+      node!.textContent = shown.current + '%'
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [percent, reduced])
+  return <div className={'ring' + (percent === 100 ? ' full' : '')}>
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <circle className="track" cx="60" cy="60" r="54" />
-      <circle className="arc" cx="60" cy="60" r="54" pathLength="100" strokeDashoffset={percent == null || percent === 0 ? 101 : 100 - percent} />
+      <circle className="arc" cx="60" cy="60" r="54" pathLength="100" strokeDashoffset={100 - (percent ?? 0)} />
     </svg>
-    <div className="ring-text"><output>{percent == null ? '—' : percent + '%'}</output>
+    <div className="ring-text"><output ref={output} aria-live="off" aria-label={percent == null ? '尚未安排' : percent + '%'}>—</output>
       <small>{loading ? '读取中' : total ? done + ' / ' + total + ' 完成' : '尚未安排'}</small>
     </div>
   </div>
