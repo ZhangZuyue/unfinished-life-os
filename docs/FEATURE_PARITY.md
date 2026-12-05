@@ -15,10 +15,10 @@
 | T03 | 专注、暂停、恢复、休息、示例快进 | pg-today, pomodoro controls | FocusCard, focusTimer | PARTIAL | 已补演示快进，待对照专注弱化 | 已接实际会话和防重复逻辑 | Chromium 验证快进仅更新示例专注时长，长期计时与休息用已有测试 |
 | H01 | 习惯矩阵、趋势、分钟及今日建议 | pg-habits, habs, hstat | HabitsPage, TodayCards | PARTIAL | 需核对打卡反馈和建议 | 每日及每周记录已接库 | 核对联动、手动值和撤销 |
 | P01 | 项目看板、休眠恢复、各进度模式 | pg-projects, pprog | ProjectsPage, projects | PARTIAL | 需核对休眠过渡与撤销 | 稳定 ID 已接任务习惯 | 核对状态历史及动效 |
-| L01 | 周主题、待安排池、拖拽、延期、角色目标 | pg-plan, 周计划事件 | PlanPage, WeekPlan | PARTIAL | 待逐项对照编辑和移动动效 | 计划与 Today 共用任务 | 核对删除、撤销与关联 |
+| L01 | 周主题、待安排池、拖拽、延期、角色目标 | pg-plan, 周计划事件 | PlanPage, WeekPlan | PARTIAL | 待逐项对照编辑和移动动效 | 计划与 Today 共用任务 | Playwright 补测编辑、删除、撤销、日期与 Today 同步 |
 | L02 | 月历、月主题、里程碑 | pg-plan, 月计划渲染 | PlanPeriodViews | PARTIAL | 待核对视图、弹窗与空态 | 已接库 | 核对编辑、删除及同步 |
 | L03 | 季度项目时间线、年度概览、12 月份 | pg-plan, 季年计划渲染 | PlanPeriodViews | PARTIAL | 待核对时间线与月份卡片 | 已接库 | 同尺寸对照及边界验证 |
-| L04 | 多级目标树及自动汇总 | pg-plan, 目标树事件 | GoalTreeView | PARTIAL | 待核对完整编辑流程 | 父子稳定 ID，待角色关联 | 核对删除、撤销及保存 |
+| L04 | 多级目标树及自动汇总 | pg-plan, 目标树事件 | GoalTreeView | PARTIAL | 待核对完整编辑流程 | 父子稳定 ID，待角色关联 | 单测删除上级保留子目标与撤销，跨期及保存用已有 Playwright |
 | R01 | 周复盘与不可变历史 | pg-review, rstats | ReviewPage, review | PARTIAL | 入场动效及空态待核对 | 工程已有月季年统计 | 核对示例快照与帧 |
 | V01 | 角色增删改、启停排序、关联计数和改名 | 790–806, 814–818 | VisionPage, visionData | PARTIAL | 同尺寸对照待完成 | 稳定 ID 及改名联动 | Playwright 编辑刷新，单测计数来源、排序与删除撤销 |
 | V02 | 价值观增删改、描述与可留空 | 791, 807 | VisionPage | PARTIAL | 同尺寸对照待完成 | 独立表 | Playwright 新建，编辑删除交互待补测 |

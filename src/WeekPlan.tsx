@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { PlanUndoNotice } from './PlanUndoNotice'
+import type { PlanUndo } from './planUndo'
 import { PeriodThemeField } from './PlanControls'
 import { PlanEditor, type PlanEdit } from './PlanEditor'
 import { Card } from './TodayCards'
@@ -18,6 +20,7 @@ function labelFor(date: string, index: number) {
 }
 
 export function WeekPlan({ day, offset, setOffset, reduced }: { day: string; offset: number; setOffset: (offset: number) => void; reduced: boolean }) {
+  const [removed, setRemoved] = useState<PlanUndo>()
   const [editor, setEditor] = useState<PlanEdit>()
   const [error, setError] = useState('')
   const [undo, setUndo] = useState<Move>()
@@ -190,6 +193,7 @@ export function WeekPlan({ day, offset, setOffset, reduced }: { day: string; off
       {error && <p role="alert">{error}</p>}
       {undo && <div className="undo-toast"><span role="status">「{undo.title}」已移到{undo.to ? shortDate(undo.to) : '待安排'}</span>
         <button className="pill" onClick={() => void move(undo.id, undo.to, undo.from, true)}>撤销</button></div>}
-      {editor && <PlanEditor edit={editor} parents={data?.parents ?? []} close={() => setEditor(undefined)} />}
+      {removed && <PlanUndoNotice notice={removed} dismiss={() => setRemoved(undefined)} />}
+      {editor && <PlanEditor onRemove={notice => { setUndo(undefined); setRemoved(notice) }} edit={editor} parents={data?.parents ?? []} close={() => setEditor(undefined)} />}
   </>
 }

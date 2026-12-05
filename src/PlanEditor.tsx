@@ -1,3 +1,7 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import type { Habit } from './habitLogs'
+import type { Project } from './projects'
+import { removeGoal, removePlannedTask, type PlanUndo } from './planUndo'
 import { RoleInput } from './RoleInput'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { db, type Task } from './tasks'
@@ -7,10 +11,13 @@ export type PlanEdit =
   | { kind: 'task'; date: string | null; task?: Task }
   | { kind: 'goal'; week: string; goal?: Goal }
 
-export function PlanEditor({ edit, parents, close }: { edit: PlanEdit; parents: Goal[]; close: () => void }) {
+export function PlanEditor({ edit, parents, close, onRemove }: { edit: PlanEdit; parents: Goal[]; close: () => void; onRemove?: (notice: PlanUndo) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const projects = useLiveQuery(() => db.table<Project>('projects').toArray()) ?? []
+  const habits = useLiveQuery(() => db.table<Habit>('habits').toArray()) ?? []
   useEffect(() => { dialog.current?.showModal() }, [])
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -21,7 +28,8 @@ export function PlanEditor({ edit, parents, close }: { edit: PlanEdit; parents: 
     try {
       if (edit.kind === 'task') {
         await savePlanTask(db, { title: text('title'), minutes: Number(text('minutes')),
-          date: edit.task ? undefined : edit.date }, edit.task?.id)
+          date: text('date') || null, mini: text('mini'), projectId: text('project') || null,
+          habitId: text('habit') || null }, edit.task?.id)
       } else {
         await saveWeeklyGoal(db, edit.week, text('title'), text('role'), text('parent') || null, edit.goal?.id)
       }
@@ -37,7 +45,17 @@ export function PlanEditor({ edit, parents, close }: { edit: PlanEdit; parents: 
       <label>{edit.kind === 'task' ? '行动名称' : '目标内容'}<input name="title" required
         defaultValue={edit.kind === 'task' ? edit.task?.title : edit.goal?.t} /></label>
       {edit.kind === 'task'
-        ? <label>计划分钟<input name="minutes" type="number" required min={1} defaultValue={edit.task?.min ?? 20} /></label>
+        ? <>
+          <label>计划分钟<input name="minutes" type="number" required min={1} defaultValue={edit.task?.min ?? 20} /></label>
+          <label>日期（可选）<input name="date" type="date" defaultValue={edit.date ?? ''} /></label>
+          <label>最小版本（可选）<input name="mini" defaultValue={edit.task?.mini} /></label>
+          <label>所属项目<select name="project" key={projects.length} defaultValue={edit.task?.projectId ?? ''}>
+            <option value="">未分类</option>{projects.map(project => <option key={project.id} value={project.id}>{project.n}</option>)}
+          </select></label>
+          <label>关联习惯<select name="habit" key={habits.length} defaultValue={edit.task?.habitId ?? ''}>
+            <option value="">不关联</option>{habits.filter(habit => habit.type !== 'qty').map(habit => <option key={habit.id} value={habit.id}>{habit.n}</option>)}
+          </select></label>
+        </>
         : <>
           <label>角色（可选）<RoleInput value={edit.goal?.role} /></label>
           {parents.length > 0 && <label>上级目标（可选）<select name="parent" defaultValue={edit.goal?.parentId ?? ''}>
@@ -46,7 +64,17 @@ export function PlanEditor({ edit, parents, close }: { edit: PlanEdit; parents: 
           </select></label>}
         </>}
       <div className="tools"><button className="primary" type="submit" disabled={busy}>保存</button>
-        <button className="pill" type="button" onClick={() => dialog.current?.close()}>取消</button></div>
+        <button className="pill" type="button" onClick={() => dialog.current?.close()}>取消</button>
+        {onRemove && (edit.kind === 'task' ? edit.task : edit.goal) &&
+          <button className="pill" type="button" disabled={busy} onClick={async () => {
+            if (!confirmDelete) { setConfirmDelete(true); return }
+            setBusy(true)
+            try {
+              onRemove(await (edit.kind === 'task' ? removePlannedTask(db, edit.task!.id) : removeGoal(db, edit.goal!.id)))
+              dialog.current?.close()
+            } catch (cause) { setError(cause instanceof Error ? cause.message : '删除失败。') }
+            finally { setBusy(false) }
+          }}>{confirmDelete ? '确认删除' : '删除'}</button>}</div>
       {error && <p role="alert">{error}</p>}
     </form>
   </dialog>

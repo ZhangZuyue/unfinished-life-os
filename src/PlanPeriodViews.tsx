@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { PlanUndoNotice } from './PlanUndoNotice'
+import type { PlanUndo } from './planUndo'
 import { Card } from './TodayCards'
 import { PlanEditor, type PlanEdit } from './PlanEditor'
 import { PeriodNav, PeriodThemeField } from './PlanControls'
@@ -16,6 +18,7 @@ const monthNumber = (month: string) => Number(month.slice(5, 7))
 const monthLabel = (month: string) => month.slice(0, 4) + '年' + monthNumber(month) + '月'
 
 export function MonthView({ day, month, change }: { day: string; month: string; change: (month: string) => void }) {
+  const [removedTask, setRemovedTask] = useState<PlanUndo>()
   const [selection, setSelection] = useState(day)
   const [editor, setEditor] = useState<PlanEdit>()
   const result = useLiveQuery(() => readCalendar(month, 1), [month])
@@ -58,7 +61,8 @@ export function MonthView({ day, month, change }: { day: string; month: string; 
         <MonthMilestones key={month} month={month} items={data?.milestones ?? []} />
       </div>
     </div>
-    {editor && <PlanEditor edit={editor} parents={[]} close={() => setEditor(undefined)} />}
+    {removedTask && <PlanUndoNotice notice={removedTask} dismiss={() => setRemovedTask(undefined)} />}
+    {editor && <PlanEditor onRemove={setRemovedTask} edit={editor} parents={[]} close={() => setEditor(undefined)} />}
   </>
 }
 

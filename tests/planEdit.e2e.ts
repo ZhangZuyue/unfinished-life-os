@@ -1,0 +1,22 @@
+import { expect, test } from '@playwright/test'
+
+test('plan edit, delete and undo share the same task with Today', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T01:00:00Z'))
+  await page.goto('/#plan')
+  await page.getByLabel('添加待安排任务').fill('安排创作')
+  await page.getByLabel('添加待安排任务').press('Enter')
+  await page.getByLabel('移动「安排创作」').selectOption('edit')
+  await page.getByLabel('日期（可选）').fill('2026-12-02')
+  await page.getByLabel('最小版本（可选）').fill('打开草稿')
+  await page.getByRole('button', { name: '保存', exact: true }).click()
+  await page.getByRole('link', { name: '今日' }).click()
+  await expect(page.getByRole('checkbox', { name: '安排创作' })).toBeVisible()
+  await page.getByRole('link', { name: '计划' }).click()
+  await page.getByLabel('移动「安排创作」').selectOption('edit')
+  await page.getByRole('button', { name: '删除', exact: true }).click()
+  await page.getByRole('button', { name: '确认删除' }).click()
+  await expect(page.getByLabel('移动「安排创作」')).toHaveCount(0)
+  await page.getByRole('button', { name: '撤销', exact: true }).click()
+  await page.reload()
+  await expect(page.getByLabel('移动「安排创作」')).toBeVisible()
+})

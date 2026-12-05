@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Card } from './TodayCards'
+import { PlanUndoNotice } from './PlanUndoNotice'
+import { removeGoal, type PlanUndo } from './planUndo'
 import { PeriodNav } from './PlanControls'
 import { RoleInput } from './RoleInput'
 import { goalLevels, goalLevelLabels, goalTree, saveGoal, setGoalDone, type Goal } from './plan'
@@ -22,6 +24,7 @@ export function GoalTreeView({ day, year, change }: { day: string; year: number;
   const goals = useLiveQuery(() => db.table<Goal>('goals').toArray()) ?? []
   const tree = goalTree(goals)
   const roots = tree.roots(String(year))
+  const [removed, setRemoved] = useState<PlanUndo>()
   const [editing, setEditing] = useState<GoalEdit>()
   const [error, setError] = useState('')
   const thisYear = Number(day.slice(0, 4))
@@ -57,15 +60,17 @@ export function GoalTreeView({ day, year, change }: { day: string; year: number;
       {roots.length ? <ul>{roots.map(renderGoal)}</ul> : <p className="muted">这一年还没有目标。</p>}
       {error && <p role="alert">{error}</p>}
     </Card>
-    {editing && <GoalEditor edit={editing} day={day} year={year} goals={goals} close={() => setEditing(undefined)} />}
+    {removed && <PlanUndoNotice notice={removed} dismiss={() => setRemoved(undefined)} />}
+    {editing && <GoalEditor onRemove={setRemoved} edit={editing} day={day} year={year} goals={goals} close={() => setEditing(undefined)} />}
   </>
 }
 
-function GoalEditor({ edit, day, year, goals, close }: { edit: GoalEdit; day: string; year: number; goals: Goal[]; close: () => void }) {
+function GoalEditor({ edit, day, year, goals, close, onRemove }: { edit: GoalEdit; day: string; year: number; goals: Goal[]; close: () => void; onRemove: (notice: PlanUndo) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [level, setLevel] = useState(edit.goal?.lv ?? (edit.parent ? goalLevels[goalLevels.indexOf(edit.parent.lv) + 1] : 'year'))
   const [parent, setParent] = useState(edit.goal?.parentId ?? edit.parent?.id ?? '')
   const [error, setError] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
   const date = initialDate(day, year, edit.parent)
   const options = goals.filter(goal => goal.id !== edit.goal?.id && goalLevels.indexOf(goal.lv) < goalLevels.indexOf(level))
@@ -111,7 +116,14 @@ function GoalEditor({ edit, day, year, goals, close }: { edit: GoalEdit; day: st
         <option value="">无</option>{options.map(goal => <option key={goal.id} value={goal.id}>{goal.t}</option>)}
       </select></label>
       <div className="tools"><button className="primary" disabled={busy}>保存</button>
-        <button className="pill" type="button" onClick={() => dialog.current?.close()}>取消</button></div>
+        <button className="pill" type="button" onClick={() => dialog.current?.close()}>取消</button>
+        {edit.goal && <button className="pill" type="button" disabled={busy} onClick={async () => {
+          if (!confirmDelete) { setConfirmDelete(true); return }
+          setBusy(true)
+          try { onRemove(await removeGoal(db, edit.goal!.id)); dialog.current?.close() }
+          catch { setError('目标删除失败。') }
+          finally { setBusy(false) }
+        }}>{confirmDelete ? '确认删除' : '删除'}</button>}</div>
       {error && <p role="alert">{error}</p>}
     </form>
   </dialog>
