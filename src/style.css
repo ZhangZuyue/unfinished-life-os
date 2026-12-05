@@ -6,3 +6,6 @@ small,main>p { color: #aaa7b2; } section { background: #15151a; border: 1px soli
 output { color: #ff6a1f; font-size: 2rem; } form { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; margin-top: 1rem; }
 input:not([type=checkbox]) { display:block; max-width:100%; background: #232329; padding:.6rem; border-radius:.5rem; }
 button { background: #ff6a1f; color: #17100b; font-weight:700; padding:.6rem 1rem; border-radius:1rem; } li { margin-top:1rem; overflow-wrap:anywhere; } input[type=checkbox] { accent-color:#26c6a3; margin-right:.7rem; }
+
+fieldset { min-inline-size: 0; overflow-wrap: anywhere; }
+input[type=file] { width: 100%; }

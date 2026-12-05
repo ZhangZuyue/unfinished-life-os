@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addTask, db, dayKey, isCompleted, progress, setCompleted } from './tasks'
+import { PrototypeImport } from './PrototypeImport'
 import './style.css'
 
 function Today() {
@@ -34,6 +35,6 @@ function Today() {
     <button type="submit">添加行动</button></form>
     <ul>{tasks?.map(task => <li key={task.id}><label><input type="checkbox" checked={isCompleted(task)}
       onChange={e => void setCompleted(db, task.id, e.target.checked).catch(() => setError('状态保存失败，请重试。'))} />{task.title}</label></li>)}</ul>
-    {error && <p role="alert">{error}</p>}</section></main>
+    {error && <p role="alert">{error}</p>}</section><PrototypeImport /></main>
 }
 createRoot(document.getElementById('root')!).render(<Today />)
