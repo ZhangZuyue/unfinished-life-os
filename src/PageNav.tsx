@@ -1,17 +1,27 @@
 import { useSyncExternalStore } from 'react'
 
+const labels = { today: '今日', projects: '项目', habits: '习惯' }
+type Page = keyof typeof labels
+
 function subscribe(listener: () => void) {
   window.addEventListener('hashchange', listener)
   return () => window.removeEventListener('hashchange', listener)
 }
 
-export function useCurrentPage() {
-  return useSyncExternalStore(subscribe, () => location.hash === '#habits' ? 'habits' : 'today')
+function currentPage(): Page {
+  const hash = location.hash
+  if (hash === '#habits') return 'habits'
+  if (hash === '#projects') return 'projects'
+  return 'today'
 }
 
-export function PageNav({ page }: { page: 'today' | 'habits' }) {
+export function useCurrentPage() {
+  return useSyncExternalStore(subscribe, currentPage)
+}
+
+export function PageNav({ page }: { page: Page }) {
   return <nav className="page-nav" aria-label="页面">
-    <a href="#today" aria-current={page === 'today' ? 'page' : undefined}>今日</a>
-    <a href="#habits" aria-current={page === 'habits' ? 'page' : undefined}>习惯</a>
+    {Object.entries(labels).map(([route, label]) =>
+      <a key={route} href={'#' + route} aria-current={page === route ? 'page' : undefined}>{label}</a>)}
   </nav>
 }

@@ -1,0 +1,58 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { projectMode, progressModes, projectStatus, saveProject, type ProgressMode, type Project } from './projects'
+import { db } from './tasks'
+
+export function ProjectEditor({ project, close }: { project?: Project; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [mode, setMode] = useState<ProgressMode>(project ? projectMode(project) : 'none')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { dialog.current?.showModal() }, [])
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const values = new FormData(event.currentTarget)
+    const get = (field: string) => String(values.get(field) ?? '')
+    setBusy(true)
+    try {
+      await saveProject(db, {
+        name: get('name'), role: get('role'), next: get('next'), start: get('start'), end: get('end'),
+        initialStatus: get('status') as 'active' | 'blocked' | 'draft',
+        mode, count: Number(get('count')), target: Number(get('target')),
+        unit: get('unit'), percentage: Number(get('percentage')), items: get('milestones').split('\n'),
+      }, project?.id)
+      dialog.current?.close()
+    } catch (e) { setError(e instanceof Error ? e.message : '项目保存失败') }
+    finally { setBusy(false) }
+  }
+
+  return <dialog ref={dialog} className="quick-dialog project-editor" aria-labelledby="project-editor-title" onClose={close}>
+    <h2 id="project-editor-title">{project ? '编辑项目' : '新建项目'}</h2>
+    <form onSubmit={submit}>
+      <label>项目名称<input name="name" required defaultValue={project?.n} /></label>
+      <label>角色<input name="role" defaultValue={project?.r} /></label>
+      <label className="project-field-wide">下一步<input name="next" defaultValue={project?.nx} /></label>
+      <label>开始日期<input name="start" type="date" defaultValue={project?.ps} /></label>
+      <label>结束日期<input name="end" type="date" defaultValue={project?.pe} /></label>
+      {!project && <label>初始状态<select name="status" defaultValue="active">
+        {(['active', 'blocked', 'draft'] as const).map(status => <option key={status} value={status}>{projectStatus[status]}</option>)}
+      </select></label>}
+      <label>进度方式<select value={mode} onChange={e => setMode(e.target.value as ProgressMode)}>
+        {Object.entries(progressModes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      {mode === 'count' && <>
+        <label>当前数量<input name="count" type="number" min={0} step="any" required defaultValue={project?.pcur ?? 0} /></label>
+        <label>目标数量<input name="target" type="number" min={1} step="any" required defaultValue={project?.ptar || 1} /></label>
+        <label>单位<input name="unit" defaultValue={project?.punit} /></label>
+      </>}
+      {mode === 'check' && <label className="project-field-wide">里程碑（每行一项）
+        <textarea name="milestones" rows={4} defaultValue={project?.items?.map(item => item.t).join('\n')} />
+      </label>}
+      {mode === 'manual' && <label>完成百分比<input name="percentage" type="number" min={0} max={100} step="any"
+        required defaultValue={(project?.pv ?? 0) * 100} /></label>}
+      <div className="tools project-field-wide"><button className="primary" disabled={busy}>保存项目</button>
+        <button type="button" className="pill" onClick={() => dialog.current?.close()}>取消</button></div>
+      {error && <p className="project-field-wide" role="alert">{error}</p>}
+    </form>
+  </dialog>
+}

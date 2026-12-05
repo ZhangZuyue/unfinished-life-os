@@ -182,3 +182,30 @@ button { cursor: pointer; }
 .habit-editor form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .habit-editor input, .habit-editor select { width: 100%; }
 .habit-editor .tools, .habit-editor [role=alert] { grid-column: 1 / -1; }
+
+.projects-board { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: clamp(12px,1.2vw,20px); align-items: start; }
+.project-column { min-width: 0; }
+.project-column > h2 { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-weight: 700; padding-inline: 4px; margin-bottom: 10px; }
+.project-card, .project-empty { border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.project-card h3 { font-size: 1.15em; font-weight: 800; margin: 4px 0 6px; }
+.project-card p { font-size: .88em; }
+.project-card .project-role { display: flex; align-items: center; gap: 6px; }
+.project-dormant { opacity: .76; border-style: dashed; }
+.project-empty { border: 1px dashed var(--line); background: var(--surface); }
+.project-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.project-actions .pill { min-height: 36px; padding: 5px 12px; }
+.project-progress-track { --focus-accent: var(--orange); margin: 10px 0 4px; }
+.project-transition, .project-milestones { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.project-transition { display: grid; gap: 8px; animation: project-open .25s ease-out; }
+.project-transition input, .project-transition select, .project-editor textarea { display: block; width: 100%; min-width: 0; max-width: 100%; border-radius: 8px; padding: 8px; background: var(--inset); }
+.project-transition option { background: var(--surface); }
+.project-milestones summary { cursor: pointer; color: var(--muted); }
+.project-milestones label { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; }
+.project-milestones input { accent-color: var(--orange); }
+.project-editor { max-height: calc(100dvh - 32px); overflow: auto; }
+.project-editor form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.project-editor input, .project-editor select { width: 100%; }
+.project-editor textarea { resize: vertical; }
+.project-field-wide { grid-column: 1 / -1; }
+.project-feedback { position: fixed; left: 50%; bottom: 20px; z-index: 4; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); overflow-wrap: anywhere; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; pointer-events: none; }
+@keyframes project-open { from { opacity: 0; transform: translateY(-6px); } }

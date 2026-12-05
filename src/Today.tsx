@@ -23,6 +23,7 @@ export function Today() {
   const [date, setDate] = useState(() => dayKey(new Date()))
   const [title, setTitle] = useState('')
   const [habitId, setHabitId] = useState('')
+  const [projectId, setProjectId] = useState('')
   const [error, setError] = useState('')
   const [undo, setUndo] = useState<{ task: Task; sessionId?: string }>()
   const [celebration, setCelebration] = useState(false)
@@ -51,15 +52,17 @@ export function Today() {
   const light = saved?.theme === 'light'
   const calm = saved?.calm ?? false
   const reduced = calm || systemReduced
+  const availableProjects = data?.projects.filter(project => project.st !== 'dormant' && project.st !== 'completed') ?? []
   const availableHabits = data?.habits.filter(habit => canCheckHabit(habit, data.projects)) ?? []
   const { tasks, percent, done } = todayActions(data?.tasks ?? [], data?.projects ?? [], energy)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     try {
-      await addTask(db, title, new Date(), habitId || null)
+      await addTask(db, title, new Date(), habitId || null, projectId || null)
       setTitle('')
       setHabitId('')
+      setProjectId('')
       setError('')
       dialog.current?.close()
     } catch { setError('行动保存失败，请检查输入和浏览器存储。') }
@@ -134,6 +137,10 @@ export function Today() {
       <dialog ref={dialog} className="quick-dialog" aria-label="快速添加行动">
         <h2>快速添加行动</h2>
         <form onSubmit={submit}><label>行动名称<input required value={title} onChange={e => setTitle(e.target.value)} /></label>
+          {availableProjects.length > 0 && <label>所属项目<select value={projectId} onChange={e => setProjectId(e.target.value)}>
+            <option value="">未分类</option>
+            {availableProjects.map(project => <option key={project.id} value={project.id}>{project.n}</option>)}
+          </select></label>}
           {availableHabits.length > 0 && <label>关联习惯<select value={habitId} onChange={e => setHabitId(e.target.value)}>
             <option value="">不关联</option>
             {availableHabits.map(habit => <option key={habit.id} value={habit.id}>{habit.n}</option>)}
