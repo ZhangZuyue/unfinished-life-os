@@ -243,3 +243,45 @@ button { cursor: pointer; }
   .plan-board, .plan-context { grid-template-columns: minmax(0,1fr); min-width: 0; }
   .plan-column { min-height: 0; }
 }
+
+.plan-view-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 0 16px; }
+.month-layout { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); gap: 14px; }
+.period-stack { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.month-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; text-align: center; }
+.month-weekday { font-size: .85em; }
+.month-days button { display: grid; align-content: start; justify-items: center; background: var(--inset); border: 1px solid var(--line); border-radius: 10px; padding: 6px 0; min-height: clamp(40px,4vw,64px); }
+.month-days button[aria-current=date] { color: var(--warm); border-color: var(--orange); }
+.month-days button[aria-pressed=true] { background: color-mix(in srgb,var(--orange) 18%,var(--surface)); border-color: var(--orange); }
+.month-days small { color: var(--muted); font-size: .72em; }
+.period-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 6px; overflow-wrap: anywhere; }
+.period-item small { display: block; color: var(--muted); }
+.period-item input { accent-color: var(--teal); margin-inline-end: 8px; }
+.period-item button { flex: none; }
+.period-done { text-decoration: line-through; color: var(--muted); }
+.period-milestone-form { display: flex; gap: 8px; margin-top: 10px; }
+.period-milestone-form input { min-width: 0; flex: 1; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--inset); }
+.timeline-row { display: grid; grid-template-columns: minmax(80px,22%) minmax(0,1fr); gap: 8px; align-items: center; margin-bottom: 10px; overflow-wrap: anywhere; }
+.timeline-row small { display: block; color: var(--muted); }
+.timeline-row[data-paused=true] { opacity: .6; }
+.timeline-months { display: flex; color: var(--muted); font-size: .85em; }
+.timeline-track { border-radius: 8px; height: 24px; background: var(--inset); position: relative; }
+.timeline-bar, .timeline-today { display: block; position: absolute; }
+.timeline-bar { inset-block: 4px; border-radius: 5px; background: var(--teal); min-width: 2px; }
+.timeline-today { inset-block: 0; width: 2px; background: var(--orange); }
+.year-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); margin-top: 12px; }
+.year-month { text-align: start; overflow-wrap: anywhere; }
+.year-month small { display: block; color: var(--muted); }
+.goal-tree ul ul { margin-inline-start: clamp(5px,1.5vw,18px); border-inline-start: 1px solid var(--line); padding-inline-start: 6px; }
+.goal-tree-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--inset); border-radius: 12px; padding: 8px; margin-block: 6px; }
+.goal-copy { flex: 1; min-width: min(100%,100px); overflow-wrap: anywhere; }
+.goal-copy small { display: block; color: var(--muted); font-size: .8em; }
+.goal-copy .focus-track { --focus-accent: var(--teal); margin: 6px 0 0; }
+.goal-tree input { accent-color: var(--teal); }
+.goal-percent { color: var(--teal); min-width: 3em; }
+.goal-tree-actions .pill { min-height: 34px; padding: 4px 10px; }
+.goal-period-fields { display: grid; gap: 8px; }
+@media (max-width: 700px) {
+  .month-layout { grid-template-columns: minmax(0,1fr); }
+  .year-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .month-calendar { padding-inline: 10px; }
+}
