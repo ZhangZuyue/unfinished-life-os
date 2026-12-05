@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/bricolage-grotesque'
 import { Today } from './Today'
@@ -6,11 +5,9 @@ import { PlanPage } from './PlanPage'
 import { ProjectsPage } from './ProjectsPage'
 import { HabitsPage } from './HabitsPage'
 import { useCurrentPage } from './PageNav'
+import { ReviewPage } from './ReviewPage'
+import { SettingsPage } from './SettingsPage'
 import './style.css'
-
-const ReviewPage = lazy(() => import('./ReviewPage').then(module => ({ default: module.ReviewPage })))
-
-const SettingsPage = lazy(() => import('./SettingsPage').then(module => ({ default: module.SettingsPage })))
 
 function App() {
   const page = useCurrentPage()
@@ -19,8 +16,8 @@ function App() {
     {page === 'habits' && <HabitsPage />}
     {page === 'projects' && <ProjectsPage />}
     {page === 'plan' && <PlanPage />}
-    {page === 'settings' && <Suspense fallback={<p>读取设置...</p>}><SettingsPage /></Suspense>}
-    {page === 'review' && <Suspense fallback={<p>读取复盘...</p>}><ReviewPage /></Suspense>}
+    {page === 'settings' && <SettingsPage />}
+    {page === 'review' && <ReviewPage />}
   </>
 }
 

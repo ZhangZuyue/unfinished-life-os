@@ -99,3 +99,19 @@ Plan 的月、季、年、目标视图已接到周视图旁。月历支持按日
 新增相对作用域安装清单、主题色、192 和 512 px PNG 应用图标及主屏幕图标入口。生产构建通过；校验产物中的清单路径、启动作用域及 PNG 实际尺寸。
 
 生产构建生成内容版本化 Service Worker，预缓存命中的构建资源、入口、本地字体、图标及按需页面。新版等待旧页面退出后接管，只清理同作用域的旧应用缓存。Playwright 使用子路径上两份实际生产构建和 Chromium 持久化配置，验证安装条件、375 px 无横向溢出、关闭浏览器后断网重启、离线新建及完成任务、刷新持久化、首次离线打开设置与复盘、缓存升级和保留其他应用缓存。最终 33 项单测、23 项常规 Playwright、1 项生产 PWA 测试、lint、类型检查及构建通过。Safari 和移动真机安装待验。
+
+## 上线前浏览器兼容性验收
+
+在 Windows 使用 Playwright 1.65.2，构建两份带不同版本标记的生产包，从同一 HTTP loopback 子路径提供。离线阶段由本地测试服务器主动断开连接。测试先关闭浏览器并以同一配置目录重新启动，再离线新建和完成任务、刷新、升级缓存，最后离线下载 JSON、清空、导入并刷新核对。
+
+| 引擎 | 375 px 主页面与计划、复盘子视图 | 离线重启和升级 | IndexedDB 持久化 | JSON 下载、清空、导入 |
+| --- | --- | --- | --- | --- |
+| Chromium 159.0.8154.6 | 通过 | 通过 | 通过 | 通过 |
+| Firefox 159.0 | 通过 | 通过 | 通过 | 通过 |
+| WebKit 27.2 | 通过 | 通过 | 通过 | 通过 |
+
+Chromium 另通过 DevTools 安装条件检查。Firefox 的测试留一个空白窗口再关闭旧页面，以绕开关闭最后一个窗口后 Playwright 创建页面失败。Windows WebKit 使用较短的持久配置目录。旧构建在该环境的离线重启后会卡在 Settings 的按需加载；Review 和 Settings 现作为静态入口依赖，备份校验仍有独立缓存文件。
+
+仍需真机验证 iPhone Safari 与 Android Chrome 的主屏幕安装、独立模式、系统杀进程或飞行模式后的重开、低存储空间下的数据保留，以及系统文件选择器或分享菜单的 JSON 往返。Windows WebKit 验收覆盖引擎行为。[Playwright 浏览器说明](https://playwright.dev/docs/browsers) · [Apple 主屏幕安装说明](https://support.apple.com/en-az/guide/iphone/iphea86e5236/26/ios/26)
+
+最终结果为 3 项生产兼容性 Playwright、23 项常规 Chromium Playwright、33 项单元测试、lint、类型检查和生产构建全部通过。
