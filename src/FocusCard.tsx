@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Card } from './TodayCards'
-import { breakDurations, changeTimer, focusDurations, minute, remainingTime, type FocusTimer } from './focusTimer'
+import { breakDurations, changeTimer, focusDurations, minute, remainingTime, type FocusSession, type FocusTimer } from './focusTimer'
 import { db, isCompleted, type Task } from './tasks'
 import { savePreference, type Preferences } from './todayData'
 
 type Props = {
   timer: FocusTimer | null | undefined
   tasks: Task[]
-  sessions: { min: number }[]
+  sessions: FocusSession[]
   saved: Preferences | undefined
+  onTaskCompletion: (task: Task, completed: boolean, sessionId: string) => void
 }
 
-export function FocusCard({ timer, tasks, sessions, saved }: Props) {
+export function FocusCard({ timer, tasks, sessions, saved, onTaskCompletion }: Props) {
   const [selection, setSelection] = useState<string>()
   const [now, setNow] = useState(Date.now)
   const [busy, setBusy] = useState(false)
@@ -79,6 +80,10 @@ export function FocusCard({ timer, tasks, sessions, saved }: Props) {
     finally { setBusy(false) }
   }
 
+  const latest = sessions.reduce<FocusSession | undefined>((newest, session) =>
+    !newest || Date.parse(session.at) >= Date.parse(newest.at) ? session : newest, undefined)
+  const linkedTask = tasks.find(task => task.id === latest?.taskId)
+  const canUndo = Boolean(linkedTask && isCompleted(linkedTask) && linkedTask.completedByFocusSessionId === latest?.id)
   const taskId = (timer ? timer.taskId : selected) ?? ''
   return <Card label="专注记录" className={'focus-card' + (resting ? ' teal resting' : '') + (running ? ' running' : '')}>
     <h2>{resting ? '休息' : '专注'}</h2>
@@ -113,6 +118,10 @@ export function FocusCard({ timer, tasks, sessions, saved }: Props) {
         {timer && <button className="pill" onClick={() => void perform({ type: 'reset', timer })}>{resting ? '跳过休息' : '重置'}</button>}
       </div>
     </fieldset>
+    {timer === null && latest && linkedTask && (canUndo || !isCompleted(linkedTask)) &&
+      <button className="pill" onClick={() => onTaskCompletion(linkedTask, !canUndo, latest.id)}>
+        {canUndo ? '撤销完成「' + linkedTask.title + '」' : '标记「' + linkedTask.title + '」已完成'}
+      </button>}
     <p className="muted focus-total">今天专注 {sessions.reduce((sum, session) => sum + session.min, 0)} 分钟 · {sessions.length} 个番茄</p>
     {error && <p role="alert">{error}</p>}
   </Card>

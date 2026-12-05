@@ -11,6 +11,7 @@ export interface Task {
   habitId: string | null
   done?: boolean
   completedAt: string | null
+  completedByFocusSessionId?: string
 }
 
 export class LifeDatabase extends Dexie {
@@ -47,11 +48,19 @@ export async function addTask(database: LifeDatabase, title: string, now = new D
   })
 }
 
-export function setCompleted(database: LifeDatabase, id: string, completed: boolean) {
-  return database.tasks.where('id').equals(id).modify(task => {
+export async function setCompleted(database: LifeDatabase, id: string, completed: boolean, focusSessionId?: string) {
+  let changed = false
+  await database.tasks.where('id').equals(id).modify(task => {
+    if (isCompleted(task) === completed) return false
+    if (!completed && focusSessionId && task.completedByFocusSessionId !== focusSessionId) return false
+
     task.done = completed
-    task.completedAt = completed ? task.completedAt ?? new Date().toISOString() : null
+    task.completedAt = completed ? new Date().toISOString() : null
+    if (completed && focusSessionId) task.completedByFocusSessionId = focusSessionId
+    else delete task.completedByFocusSessionId
+    changed = true
   })
+  return changed
 }
 
 export function progress(tasks: Task[]) {

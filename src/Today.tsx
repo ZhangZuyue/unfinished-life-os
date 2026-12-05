@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { addTask, db, dayKey, isCompleted, setCompleted, type Task } from './tasks'
 import { preferences, readToday, savePreference, todayActions, type Energy } from './todayData'
 import { FocusCard } from './FocusCard'
-import { timerTable } from './focusTimer'
+import { setFocusTaskCompleted, timerTable } from './focusTimer'
 import { BackupPanel } from './BackupPanel'
 import { TodayFireworks } from './TodayFireworks'
 import { playTaskCompletion, useReducedMotion } from './todayMotion'
@@ -21,7 +21,7 @@ export function Today() {
   const [date, setDate] = useState(() => dayKey(new Date()))
   const [title, setTitle] = useState('')
   const [error, setError] = useState('')
-  const [undo, setUndo] = useState<Task>()
+  const [undo, setUndo] = useState<{ task: Task; sessionId?: string }>()
   const [celebration, setCelebration] = useState(false)
   const particles = useRef<HTMLDivElement>(null)
   const systemReduced = useReducedMotion()
@@ -60,14 +60,16 @@ export function Today() {
     } catch { setError('行动保存失败，请检查输入和浏览器存储。') }
   }
 
-  async function toggle(task: Task, completed: boolean, button?: HTMLInputElement) {
+  async function toggle(task: Task, completed: boolean, button?: HTMLInputElement, sessionId?: string) {
     if (pending.current.has(task.id)) return
     pending.current.add(task.id)
     try {
-      await setCompleted(db, task.id, completed)
+      const changed = sessionId ? await setFocusTaskCompleted(db, sessionId, completed)
+        : await setCompleted(db, task.id, completed)
+      if (!changed) return
       setCelebration(completed && !reduced)
       if (completed && button && particles.current) playTaskCompletion(button, particles.current)
-      setUndo(current => completed ? task : current?.id === task.id ? undefined : current)
+      setUndo(current => completed ? { task, sessionId } : current?.task.id === task.id ? undefined : current)
     } catch { setError('状态保存失败，请重试。') }
     finally { pending.current.delete(task.id) }
   }
@@ -103,7 +105,7 @@ export function Today() {
               const checked = isCompleted(task)
               const project = data?.projects.find(p => p.id === task.projectId)
               const habit = data?.habits.find(h => h.id === task.habitId)
-              return <li key={task.id} data-fresh={undo?.id === task.id} className={'task' + (checked ? ' done' : index === 0 ? ' current' : '')}>
+              return <li key={task.id} data-fresh={undo?.task.id === task.id} className={'task' + (checked ? ' done' : index === 0 ? ' current' : '')}>
                 <span className="task-dot" style={{ backgroundColor: task.c }} />
                 <div className="task-copy"><div className="task-name">{energy === 'low' ? task.mini || task.title : task.title}</div>
                   <div className="task-meta">{energy === 'low' && <span className="minimum">最小行动</span>}
@@ -116,7 +118,8 @@ export function Today() {
               </li>
             })}</ul>
           </Card>
-          <FocusCard timer={timer} tasks={tasks} sessions={data?.sessions ?? []} saved={saved} />
+          <FocusCard timer={timer} tasks={tasks} sessions={data?.sessions ?? []} saved={saved}
+            onTaskCompletion={(task, complete, sessionId) => void toggle(task, complete, undefined, sessionId)} />
         </div>
         <TodayContext data={data} day={date} />
       </div>
@@ -131,8 +134,8 @@ export function Today() {
         {error && <p role="alert">{error}</p>}
       </dialog>
       {error && <p role="alert">{error}</p>}
-      {undo && <div className="undo-toast"><span role="status">完成了「{undo.title}」</span>
-        <button className="pill" onClick={() => void toggle(undo, false)}>撤销</button></div>}
+      {undo && <div className="undo-toast"><span role="status">完成了「{undo.task.title}」</span>
+        <button className="pill" onClick={() => void toggle(undo.task, false, undefined, undo.sessionId)}>撤销</button></div>}
     </main>
   </div>
 }

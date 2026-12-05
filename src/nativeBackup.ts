@@ -13,7 +13,7 @@ const record = <T extends z.ZodRawShape>(fields: T) => z.array(z.looseObject({ i
 
 const tableSchemas = {
   tasks: record({ title: identifier, date: date.nullable(), completedAt: timestamp.nullable(),
-    done: z.boolean().optional(), projectId: optionalReference, habitId: optionalReference,
+    done: z.boolean().optional(), completedByFocusSessionId: identifier.optional(), projectId: optionalReference, habitId: optionalReference,
     auto: z.looseObject({ habitId: optionalReference, dayIndex: z.int().min(0).max(6),
       previous: amount, changed: z.boolean() }).nullish() }),
   projects: record({ n: identifier, st: projectStatus, lastActivityAt: timestamp.optional() }),

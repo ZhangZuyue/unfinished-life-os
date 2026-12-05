@@ -1,5 +1,5 @@
 import type { Project } from './todayData'
-import { dayKey, type LifeDatabase } from './tasks'
+import { dayKey, setCompleted, type LifeDatabase } from './tasks'
 
 export const focusDurations = [15, 25, 30, 45, 60] as const
 export const breakDurations = [0, 5, 10, 15] as const
@@ -97,5 +97,13 @@ export function changeTimer(database: LifeDatabase, command: TimerCommand, now =
         await projects.update(project.id, { lastActivityAt: at })
       }
     }
+  })
+}
+
+export function setFocusTaskCompleted(database: LifeDatabase, sessionId: string, completed: boolean) {
+  const sessions = database.table<FocusSession>('sessions')
+  return database.transaction('rw', [sessions, database.tasks], async () => {
+    const session = await sessions.get(sessionId)
+    return session?.taskId ? setCompleted(database, session.taskId, completed, session.id) : false
   })
 }
