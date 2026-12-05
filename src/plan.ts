@@ -76,28 +76,81 @@ export function movePlanTask(database: LifeDatabase, id: string, expected: Task[
   })
 }
 
-export function saveWeeklyGoal(database: LifeDatabase, week: string, title: string, role: string, parentId: string | null, id?: string) {
-  assertWeek(week)
+export const goalLevels = ['year', 'quarter', 'month', 'week'] as const
+export const goalLevelLabels = { year: '年度', quarter: '季度', month: '月度', week: '每周' }
+
+type GoalDraft = Pick<Goal, 'lv' | 'pk' | 't' | 'role' | 'parentId'>
+
+function assertGoalPeriod({ lv, pk }: GoalDraft) {
+  if (lv === 'week') return assertWeek(pk)
+  const patterns = { year: /^\d{4}$/, quarter: /^\d{4}-Q[1-4]$/, month: /^\d{4}-(0[1-9]|1[0-2])$/ }
+  if (!patterns[lv].test(pk)) throw Error('目标周期无效')
+}
+
+export function saveGoal(database: LifeDatabase, draft: GoalDraft, id?: string, expectedLevel?: Goal['lv']) {
+  assertGoalPeriod(draft)
   const goals = database.table<Goal, string>('goals')
   return database.transaction('rw', goals, async () => {
     const current = id ? await goals.get(id) : undefined
-    if (id && current?.lv !== 'week') throw Error('找不到该周目标')
-    if (parentId) {
-      const parent = await goals.get(parentId)
-      if (!parent || parent.lv === 'week') throw Error('上级目标的层级必须高于周目标')
+    if (id && (!current || (expectedLevel && current.lv !== expectedLevel))) throw Error('找不到该目标')
+    const rank = goalLevels.indexOf(draft.lv)
+    if (draft.parentId) {
+      const parent = await goals.get(draft.parentId)
+      if (!parent || parent.id === id || goalLevels.indexOf(parent.lv) >= rank) throw Error('上级目标的层级必须高于当前目标')
     }
-    if (!title.trim()) throw Error('请输入目标内容')
-    return goals.put({ id: current?.id ?? crypto.randomUUID(), lv: 'week', pk: week,
-      t: title.trim(), role: role.trim(), done: current?.done ?? false, parentId })
+    if (id && (await goals.where('parentId').equals(id).toArray()).some(child => goalLevels.indexOf(child.lv) <= rank)) {
+      throw Error('当前目标的层级必须高于其子目标')
+    }
+    if (!draft.t.trim()) throw Error('请输入目标内容')
+    return goals.put({ ...draft, id: current?.id ?? crypto.randomUUID(), t: draft.t.trim(),
+      role: draft.role?.trim() ?? '', done: current?.done ?? false })
   })
 }
 
-export async function setWeeklyGoalDone(database: LifeDatabase, id: string, done: boolean) {
-  await database.table<Goal>('goals').where('id').equals(id).modify(goal => {
-    if (goal.lv === 'week' && goal.done !== done) goal.done = done
+export function saveWeeklyGoal(database: LifeDatabase, week: string, title: string, role: string, parentId: string | null, id?: string) {
+  return saveGoal(database, { lv: 'week', pk: week, t: title, role, parentId }, id, 'week')
+}
+
+export function setGoalDone(database: LifeDatabase, id: string, done: boolean, expectedLevel?: Goal['lv']) {
+  const goals = database.table<Goal>('goals')
+  return database.transaction('rw', goals, async () => {
+    const goal = await goals.get(id)
+    if (!goal || goal.done === done || (expectedLevel && goal.lv !== expectedLevel)) return
+    if (await goals.where('parentId').equals(id).count()) return
+    await goals.update(id, { done })
   })
 }
 
+export function setWeeklyGoalDone(database: LifeDatabase, id: string, done: boolean) {
+  return setGoalDone(database, id, done, 'week')
+}
+
+export function goalTree(goals: Goal[]) {
+  const byId = new Map(goals.map(goal => [goal.id, goal]))
+  const children = new Map<string, Goal[]>()
+  const parentIds = new Map<string, string>()
+  const sorted = [...goals].sort((a, b) => goalLevels.indexOf(a.lv) - goalLevels.indexOf(b.lv) || a.pk.localeCompare(b.pk))
+  for (const goal of sorted) {
+    const parent = goal.parentId ? byId.get(goal.parentId) : undefined
+    if (!parent || goalLevels.indexOf(parent.lv) >= goalLevels.indexOf(goal.lv)) continue
+    const siblings = children.get(parent.id) ?? []
+    siblings.push(goal)
+    children.set(parent.id, siblings)
+    parentIds.set(goal.id, parent.id)
+  }
+  const fractions = new Map<string, number>()
+  for (const goal of [...sorted].reverse()) {
+    const branches = children.get(goal.id) ?? []
+    fractions.set(goal.id, branches.length
+      ? branches.reduce((sum, child) => sum + (fractions.get(child.id) ?? 0), 0) / branches.length
+      : Number(goal.done))
+  }
+  function roots(year: string) {
+    return sorted.filter(goal => goal.pk.startsWith(year) &&
+      !byId.get(parentIds.get(goal.id) ?? '')?.pk.startsWith(year))
+  }
+  return { roots, children, fractions }
+}
 export function readWeekPlan(day: string, offset: number, database = db) {
   const days = weekDates(day, offset)
   const week = days[0]
