@@ -7,12 +7,12 @@ const date = z.iso.date()
 const monday = date.refine(value => new Date(value).getUTCDay() === 1)
 const timestamp = z.iso.datetime({ offset: true })
 const textMap = z.record(z.string(), z.string())
-const answers = z.object({ a: z.string(), b: z.string(), c: z.string(), d: z.string() })
-const stats = z.looseObject({
+export const reviewAnswers = z.looseObject({ a: z.string(), b: z.string(), c: z.string(), d: z.string() })
+export const reviewStats = z.looseObject({
   wk: monday, planned: number, done: number, est: number, focus: number, sessions: number,
   habMin: number, achieved: number, tracked: number, theme: z.string(),
-  ev: z.object({ pause: number, restart: number, complete: number, start: number }),
-  habits: z.array(z.object({ n: name, k: number.nullable(), t: number, u: z.string(), ok: z.boolean(), src: z.enum(['live','hist','none']) })),
+  ev: z.looseObject({ pause: number, restart: number, complete: number, start: number }),
+  habits: z.array(z.looseObject({ n: name, k: number.nullable(), t: number, u: z.string(), ok: z.boolean(), src: z.enum(['live','hist','none']) })),
 })
 const v1 = z.object({
   app: z.literal('unfinished'), v: z.literal(1), weekKey: monday,
@@ -24,11 +24,11 @@ const v1 = z.object({
     w: z.array(number).length(7), hist: z.array(number).max(6).default([]) })),
   sessions: z.array(z.looseObject({ at: timestamp, d: date, min: number, pr: z.string().optional(), tid: id.nullish() })).default([]),
   events: z.array(z.looseObject({ at: timestamp, d: date, id: id.nullish(), n: z.string(), from: z.string(), to: z.string() })).default([]),
-  reviews: z.array(z.looseObject({ id, wk: monday, savedAt: timestamp, answers, stats })).default([]),
+  reviews: z.array(z.looseObject({ id, wk: monday, savedAt: timestamp, answers: reviewAnswers, stats: reviewStats })).default([]),
   goals: z.array(z.looseObject({ id, parent: id.nullish(), lv: z.enum(['year','quarter','month','week']), pk: name, t: name, done: z.boolean() })).default([]),
   milestones: z.array(z.looseObject({ id, mk: name, t: name, done: z.boolean() })).default([]),
   settings: z.looseObject({ theme: z.enum(['dark','light']), calm: z.boolean() }).optional(),
-  weekThemes: textMap.default({}), monthThemes: textMap.default({}), drafts: z.record(z.string(), answers.partial()).default({}),
+  weekThemes: textMap.default({}), monthThemes: textMap.default({}), drafts: z.record(z.string(), reviewAnswers.partial()).default({}),
 })
 
 function withIds<T extends { id: string }>(rows: T[], prefix: string) {

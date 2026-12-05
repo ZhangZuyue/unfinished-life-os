@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './tasks'
 import { importPreview, previewFile, restorePrevious } from './importStorage'
-import type { ImportPlan } from './prototypeMigration'
+import type { BackupPreview } from './importStorage'
 
 export function PrototypeImport() {
-  const [plan, setPlan] = useState<ImportPlan>()
+  const [plan, setPlan] = useState<BackupPreview>()
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const [restore, setRestore] = useState(false)
