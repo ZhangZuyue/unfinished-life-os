@@ -37,26 +37,29 @@ export function saveHabit(database: LifeDatabase, draft: HabitDraft, id?: string
   })
 }
 
+export function summarizeHabitWeek(habit: Habit, dates: string[], records: ReadonlyMap<string, HabitLog>) {
+  const minutes = habit.type === 'qty'
+  const unit = minutes ? '分钟' : habit.type === 'daily' ? '天' : '次'
+  const values = dates.map(date => habitValue(records.get(date)))
+  const goal = habit.type === 'daily' ? values.filter(value => value < 2).length : habit.target ?? 0
+  const current = values.reduce((sum, value) => sum + (minutes ? value : Number(value === 1)), 0)
+  return { current, goal, unit, achieved: goal > 0 && current >= goal }
+}
+
 export function habitStatistics(habit: Habit, day: string, logs: HabitLog[], summaries: HabitWeek[]) {
   const records = new Map(logs.filter(log => log.habitId === habit.id).map(log => [log.date, log]))
   const historic = new Map(summaries.filter(row => row.habitId === habit.id).map(row => [row.week, row.value]))
-  const minutes = habit.type === 'qty'
-  const unit = minutes ? '分钟' : habit.type === 'daily' ? '天' : '次'
   const dates = weekDates(day)
-  const values = dates.map(date => habitValue(records.get(date)))
-  const measure = (values: number[]) => values.reduce((sum, value) => sum + (minutes ? value : Number(value === 1)), 0)
-  const goal = habit.type === 'daily' ? values.filter(value => value < 2).length : habit.target ?? 0
-  const current = measure(values)
+  const current = summarizeHabitWeek(habit, dates, records)
   const trend = Array.from({ length: 7 }, (_, index) => {
     const offset = index - 6
     const period = weekDates(day, offset)
     const summary = offset < 0 ? historic.get(period[0]) : undefined
     const observed = period.some(date => records.has(date))
     return { week: period[0], source: summary !== undefined ? 'summary' : observed || offset === 0 ? 'daily' : 'empty',
-      value: summary ?? measure(period.map(date => habitValue(records.get(date)))) }
+      value: summary ?? summarizeHabitWeek(habit, period, records).current }
   })
-  return { records, dates, current, goal, unit, trend, achieved: goal > 0 && current >= goal,
-    total: trend.reduce((sum, week) => sum + week.value, 0) }
+  return { records, dates, ...current, trend, total: trend.reduce((sum, week) => sum + week.value, 0) }
 }
 
 export function readHabits(day: string) {
