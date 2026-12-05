@@ -21,3 +21,6 @@ React + TypeScript + Vite、Tailwind、Dexie、Vitest 和 Playwright 已接通�
 验证通过：类型检查、lint、生产构建、2 项 Vitest、375/1440 px 两项 Chromium E2E。npm audit 报告 0 项。E2E 点击后等待 IndexedDB 提交及 React 订阅刷新，再断言复选框与进度。线上根地址 HTTP 200。
 
 接手位置：从 src/tasks.ts 开始扩展 projects、habits、habitLogs 和周汇总表，先以交接原型 snap() 的完整输出建立 v1 迁移测试，再接导入入口。尚待覆盖同名引用、故障回滚、示例隔离、PWA、全部功能页和视觉对照。
+
+## P0 v1 迁移样本
+固定东京时钟，在 Chromium 隔离上下文打开归档原型、切入示例、调用 snap()。连续两次执行 node scripts/generate-prototype-fixture.mjs，样本 SHA-256 相同。样本仅含原型演示数据。
