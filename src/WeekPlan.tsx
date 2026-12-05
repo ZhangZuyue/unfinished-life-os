@@ -115,7 +115,7 @@ export function WeekPlan({ day, offset, setOffset, reduced }: { day: string; off
           <button className="pill" onClick={() => setOffset(offset + 1)}>下一周</button>
           {offset !== 0 && <button className="pill" onClick={() => setOffset(0)}>回到本周</button>}
         </div>
-        {data && <PeriodThemeField key={week} label="周主题" save={value => saveWeekTheme(db, week, value)} value={data.theme?.value ?? ''} />}
+        {data && <PeriodThemeField key={week} label="周主题" table="weekThemes" id={week} save={(database, value) => saveWeekTheme(database, week, value)} value={data.theme?.value ?? ''} />}
       </div>
       <div className="plan-scroll" role="region" aria-label="周计划看板" tabIndex={0}>
         <div className="plan-board" ref={board}>

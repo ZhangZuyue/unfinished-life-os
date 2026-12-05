@@ -1,3 +1,5 @@
+import { useEditUndo } from './EditUndoContext'
+import { saveWithUndo } from './editUndo'
 import { RoleInput } from './RoleInput'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { projectMode, progressModes, projectStatus, saveProject, type ProgressMode, type Project } from './projects'
@@ -6,6 +8,7 @@ import type { PlanUndo } from './planUndo'
 import { db } from './tasks'
 
 export function ProjectEditor({ project, close, tabs, onRemove }: { project?: Project; close: () => void; tabs?: ReactNode; onRemove?: (notice: PlanUndo) => void }) {
+  const undo = useEditUndo()
   const dialog = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState<ProgressMode>(project ? projectMode(project) : 'none')
   const [error, setError] = useState('')
@@ -19,12 +22,15 @@ export function ProjectEditor({ project, close, tabs, onRemove }: { project?: Pr
     const get = (field: string) => String(values.get(field) ?? '')
     setBusy(true)
     try {
-      await saveProject(db, {
+      const database = db
+      const save = () => saveProject(database, {
         name: get('name'), role: get('role'), next: get('next'), start: get('start'), end: get('end'),
         initialStatus: get('status') as 'active' | 'blocked' | 'draft',
         mode, count: Number(get('count')), target: Number(get('target')),
         unit: get('unit'), percentage: Number(get('percentage')), items: get('milestones').split('\n'),
       }, project?.id)
+      if (project) undo.offer(get('name'), await saveWithUndo(database, ['projects', 'roles'], [{ table: 'projects', id: project.id }], save))
+      else await save()
       dialog.current?.close()
     } catch (e) { setError(e instanceof Error ? e.message : '项目保存失败') }
     finally { setBusy(false) }

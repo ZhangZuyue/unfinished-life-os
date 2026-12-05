@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useEditUndo } from './EditUndoContext'
+import { roleEditTables, roleEditTargets, saveWithUndo } from './editUndo'
 import { PageNav } from './PageNav'
 import { Card } from './TodayCards'
 import { dayKey, db } from './tasks'
@@ -135,6 +137,7 @@ function VisionMatrix({ roles, entries, year, show }: { roles: LifeRole[]; entri
 function VisionEditor({ edit, roles, projects, close, onDelete }: {
   edit: Edit; roles: LifeRole[]; projects: { id: string; n: string }[]; close: () => void; onDelete: () => Promise<void>
 }) {
+  const undo = useEditUndo()
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -148,12 +151,20 @@ function VisionEditor({ edit, roles, projects, close, onDelete }: {
     const fields = Object.fromEntries([...data].map(([key, value]) => [key, String(value).trim()]))
     setBusy(true)
     try {
-      if (edit.table === 'roles') await saveRole(db, { n: fields.n, d: fields.d, c: fields.c, on: fields.on === 'yes' }, edit.row?.id)
-      else {
+      const database = db
+      if (edit.table === 'roles') {
+        const save = () => saveRole(database, { n: fields.n, d: fields.d, c: fields.c, on: fields.on === 'yes' }, edit.row?.id)
+        const id = edit.row?.id
+        if (id) undo.offer(fields.n, await saveWithUndo(database, roleEditTables, () => roleEditTargets(database, id), save))
+        else await save()
+      } else {
         const patch = edit.table === 'vision' ? { t: fields.t, roleId: fields.roleId || null, role: fields.roleId ? '' : edit.roleId ? '' : edit.role, yr: Number(fields.yr) }
           : edit.table === 'resources' ? { ...fields, projectId: fields.projectId || null }
           : edit.table === 'dreams' ? { ...fields, projectId: edit.row?.projectId ?? null } : fields
-        await saveVisionEntry(db, edit.table, patch, edit.row?.id)
+        const { table, row } = edit
+        const save = () => saveVisionEntry(database, table, patch, row?.id)
+        if (row) undo.offer(fields.n ?? fields.t, await saveWithUndo(database, [table, 'roles', 'projects'], [{ table, id: row.id }], save))
+        else await save()
       }
       close()
     } catch (cause) {

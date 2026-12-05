@@ -1,8 +1,9 @@
+import { useEditUndo } from './EditUndoContext'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useDemoMode } from './DemoMode'
 import { dayKey } from './tasks'
-import { readPreferences, savePreference } from './todayData'
+import { readPreferences, savePreferenceWithUndo } from './todayData'
 
 const weekday = new Intl.DateTimeFormat('zh-CN', { weekday: 'short', timeZone: 'UTC' })
 const greeting = {
@@ -14,6 +15,7 @@ const greeting = {
 export function Masthead() {
   const [date, setDate] = useState(() => dayKey(new Date()))
   const [error, setError] = useState('')
+  const undo = useEditUndo()
   const mode = useDemoMode()
   const prefs = useLiveQuery(readPreferences)
   useEffect(() => {
@@ -23,8 +25,8 @@ export function Masthead() {
     return () => { clearInterval(interval); document.removeEventListener('visibilitychange', refresh) }
   }, [])
 
-  function update(patch: Parameters<typeof savePreference>[0]) {
-    void savePreference(patch).then(() => setError('')).catch(() => setError('偏好保存失败，请重试。'))
+  function update(patch: Parameters<typeof savePreferenceWithUndo>[0]) {
+    void savePreferenceWithUndo(patch).then(receipt => { undo.offer('偏好', receipt); setError('') }).catch(() => setError('偏好保存失败，请重试。'))
   }
   return <>
     <header className="today-header"><div><h1>{Number(date.slice(5, 7))}月{Number(date.slice(8))}日 {weekday.format(new Date(date))}</h1><p>{greeting[prefs?.energy ?? 'mid']}</p></div>

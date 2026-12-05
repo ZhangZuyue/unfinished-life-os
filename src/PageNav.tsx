@@ -1,3 +1,4 @@
+import { EditUndoBanner } from './EditUndoContext'
 import { QuickEntry } from './QuickEntry'
 import { Masthead } from './Masthead'
 import { useSyncExternalStore } from 'react'
@@ -30,6 +31,7 @@ export function PageNav({ page, quickAdd }: { page: Page; quickAdd?: () => void 
     {Object.entries(labels).map(([route, label]) =>
       <a key={route} href={'#' + route} aria-current={page === route ? 'page' : undefined}>{label}</a>)}
   </nav>
+    <EditUndoBanner />
     {page !== 'today' && <QuickEntry key={page} initial={page === 'projects' ? 'project' : page === 'habits' ? 'habit' : 'task'} shortcut={quickAdd} />}
   </>
 }

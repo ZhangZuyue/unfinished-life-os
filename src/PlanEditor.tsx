@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { Habit } from './habitLogs'
 import type { Project } from './projects'
 import { removeGoal, removePlannedTask, type PlanUndo } from './planUndo'
+import { useEditUndo } from './EditUndoContext'
+import { saveWithUndo } from './editUndo'
 import { RoleInput } from './RoleInput'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { db, type Task } from './tasks'
@@ -12,6 +14,7 @@ export type PlanEdit =
   | { kind: 'goal'; week: string; goal?: Goal }
 
 export function PlanEditor({ edit, parents, close, onRemove, tabs }: { edit: PlanEdit; parents: Goal[]; close: () => void; onRemove?: (notice: PlanUndo) => void; tabs?: ReactNode }) {
+  const undo = useEditUndo()
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -26,12 +29,17 @@ export function PlanEditor({ edit, parents, close, onRemove, tabs }: { edit: Pla
     const text = (key: string) => String(fields.get(key) ?? '')
     setBusy(true)
     try {
+      const database = db
       if (edit.kind === 'task') {
-        await savePlanTask(db, { title: text('title'), minutes: Number(text('minutes')),
+        const save = () => savePlanTask(database, { title: text('title'), minutes: Number(text('minutes')),
           date: text('date') || null, mini: text('mini'), projectId: text('project') || null,
           habitId: text('habit') || null }, edit.task?.id)
+        if (edit.task) undo.offer(text('title'), await saveWithUndo(database, ['tasks', 'projects', 'habits'], [{ table: 'tasks', id: edit.task.id }], save))
+        else await save()
       } else {
-        await saveWeeklyGoal(db, edit.week, text('title'), text('role'), text('parent') || null, edit.goal?.id)
+        const save = () => saveWeeklyGoal(database, edit.week, text('title'), text('role'), text('parent') || null, edit.goal?.id)
+        if (edit.goal) undo.offer(text('title'), await saveWithUndo(database, ['goals', 'roles'], [{ table: 'goals', id: edit.goal.id }], save))
+        else await save()
       }
       dialog.current?.close()
     } catch (e) { setError(e instanceof Error ? e.message : '保存失败，请重试。') }

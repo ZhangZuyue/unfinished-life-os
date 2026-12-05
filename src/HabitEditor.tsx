@@ -1,3 +1,5 @@
+import { useEditUndo } from './EditUndoContext'
+import { saveWithUndo } from './editUndo'
 import { RoleInput } from './RoleInput'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { saveHabit } from './habits'
@@ -8,6 +10,7 @@ import { db } from './tasks'
 import type { Project } from './todayData'
 
 export function HabitEditor({ habit, projects, close, tabs, onRemove }: { habit?: Habit; projects: Project[]; close: () => void; tabs?: ReactNode; onRemove?: (notice: PlanUndo) => void }) {
+  const undo = useEditUndo()
   const dialog = useRef<HTMLDialogElement>(null)
   const [type, setType] = useState<Habit['type']>(habit?.type ?? 'daily')
   const [error, setError] = useState('')
@@ -20,11 +23,14 @@ export function HabitEditor({ habit, projects, close, tabs, onRemove }: { habit?
     const values = new FormData(event.currentTarget)
     setBusy(true)
     try {
-      await saveHabit(db, {
+      const database = db
+      const save = () => saveHabit(database, {
         n: String(values.get('name') ?? ''), role: String(values.get('role') ?? '').trim(),
         min: String(values.get('minimum') ?? '').trim(), projectId: String(values.get('project') ?? '') || null,
         type, target: Number(values.get('target')),
       }, habit?.id)
+      if (habit) undo.offer(String(values.get('name')), await saveWithUndo(database, ['habits', 'projects', 'roles'], [{ table: 'habits', id: habit.id }], save))
+      else await save()
       dialog.current?.close()
     } catch (e) { setError(e instanceof Error ? e.message : '习惯保存失败') }
     finally { setBusy(false) }

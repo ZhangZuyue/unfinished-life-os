@@ -31,8 +31,8 @@ export function MonthView({ day, month, change }: { day: string; month: string; 
     <div className="plan-toolbar">
       <PeriodNav unit="月" label={monthLabel(month)} current={day.startsWith(month + '-')}
         move={step => change(shiftMonth(month, step))} reset={() => change(day.slice(0, 7))} />
-      {data && <PeriodThemeField key={month} label="月度主题" value={data.themes[0]?.value ?? ''}
-        save={value => saveMonthTheme(db, month, value)} />}
+      {data && <PeriodThemeField key={month} label="月度主题" table="monthThemes" id={month} value={data.themes[0]?.value ?? ''}
+        save={(database, value) => saveMonthTheme(database, month, value)} />}
     </div>
     <div className="month-layout">
       <Card label="月历" className="month-calendar">

@@ -1,20 +1,39 @@
 import { useRef, useState } from 'react'
+import { useEditUndo } from './EditUndoContext'
+import { saveWithUndo, type EditReceipt } from './editUndo'
+import { db, type LifeDatabase } from './tasks'
 
-export function PeriodThemeField({ label, value, save }: { label: string; value: string; save: (value: string) => Promise<void> }) {
+export function PeriodThemeField({ label, value, table, id, save }: { label: string; value: string; table: 'weekThemes' | 'monthThemes'; id: string; save: (database: LifeDatabase, value: string) => Promise<void> }) {
+  const undo = useEditUndo()
+  const input = useRef<HTMLInputElement>(null)
+  const edits = useRef<{ chain: Promise<EditReceipt | undefined> }>({ chain: Promise.resolve(undefined) })
   const [status, setStatus] = useState('')
   const revision = useRef(0)
   async function persist(value: string) {
     const write = ++revision.current
     setStatus('保存中')
     try {
-      await save(value)
-      if (write === revision.current) setStatus(label + '已保存')
+      const database = db
+      const target = edits.current
+      const pending = target.chain.catch(() => undefined).then(previous =>
+        saveWithUndo(database, [table], [{ table, id }], () => save(database, value), previous))
+      target.chain = pending
+      const receipt = await pending
+      if (write !== revision.current) return
+      if (receipt?.changes?.length) undo.offer(label, { restore: async () => {
+        await receipt.restore()
+        const row = await database.table<{ value: string }>(table).get(id)
+        if (input.current) input.current.value = row?.value ?? ''
+        setStatus(label + '已撤销保存')
+        edits.current = { chain: Promise.resolve(undefined) }
+      } })
+      setStatus(label + '已保存')
     } catch {
       if (write === revision.current) setStatus(label + '保存失败')
     }
   }
   return <div className="plan-theme">
-    <label>{label}<input defaultValue={value} onChange={e => void persist(e.currentTarget.value)} /></label>
+    <label>{label}<input ref={input} defaultValue={value} onFocus={() => { edits.current = { chain: Promise.resolve(undefined) } }} onChange={e => void persist(e.currentTarget.value)} /></label>
     <small className="muted" role="status">{status}</small>
   </div>
 }

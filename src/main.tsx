@@ -1,3 +1,4 @@
+import { EditUndoProvider } from './EditUndoContext'
 import { DemoMode } from './DemoMode'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/bricolage-grotesque'
@@ -24,7 +25,7 @@ function App() {
   </>
 }
 
-createRoot(document.getElementById('root')!).render(<DemoMode>{key => <App key={key} />}</DemoMode>)
+createRoot(document.getElementById('root')!).render(<DemoMode>{key => <EditUndoProvider key={key}><App /></EditUndoProvider>}</DemoMode>)
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   void navigator.serviceWorker.register(new URL('./sw.js', document.baseURI), { updateViaCache: 'none' })

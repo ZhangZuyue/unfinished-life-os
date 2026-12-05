@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Card } from './TodayCards'
+import { useEditUndo } from './EditUndoContext'
+import { saveWithUndo } from './editUndo'
 import { PlanUndoNotice } from './PlanUndoNotice'
 import { removeGoal, type PlanUndo } from './planUndo'
 import { PeriodNav } from './PlanControls'
@@ -66,6 +68,7 @@ export function GoalTreeView({ day, year, change }: { day: string; year: number;
 }
 
 function GoalEditor({ edit, day, year, goals, close, onRemove }: { edit: GoalEdit; day: string; year: number; goals: Goal[]; close: () => void; onRemove: (notice: PlanUndo) => void }) {
+  const undo = useEditUndo()
   const dialog = useRef<HTMLDialogElement>(null)
   const [level, setLevel] = useState(edit.goal?.lv ?? (edit.parent ? goalLevels[goalLevels.indexOf(edit.parent.lv) + 1] : 'year'))
   const [parent, setParent] = useState(edit.goal?.parentId ?? edit.parent?.id ?? '')
@@ -85,7 +88,10 @@ function GoalEditor({ edit, day, year, goals, close, onRemove }: { edit: GoalEdi
       const pk = level === 'week' ? weekDates(value('period'))[0]
         : level === 'quarter' ? value('year') + '-Q' + value('quarter')
           : level === 'year' ? value('year') : value('period')
-      await saveGoal(db, { lv: level, pk, t: value('title'), role: value('role'), parentId: parent || null }, edit.goal?.id)
+      const database = db
+      const save = () => saveGoal(database, { lv: level, pk, t: value('title'), role: value('role'), parentId: parent || null }, edit.goal?.id)
+      if (edit.goal) undo.offer(value('title'), await saveWithUndo(database, ['goals', 'roles'], [{ table: 'goals', id: edit.goal.id }], save))
+      else await save()
       dialog.current?.close()
     } catch (e) { setError(e instanceof Error ? e.message : '目标保存失败。') }
     finally { setBusy(false) }

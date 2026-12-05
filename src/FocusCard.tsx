@@ -1,9 +1,10 @@
+import { useEditUndo } from './EditUndoContext'
 import { useEffect, useRef, useState } from 'react'
 import { FocusDurationFields, focusDefaults } from './FocusDurationFields'
 import { Card } from './TodayCards'
 import { changeTimer, minute, remainingTime, type FocusSession, type FocusTimer } from './focusTimer'
 import { db, isCompleted, type Task } from './tasks'
-import { savePreference, type Preferences } from './todayData'
+import { savePreferenceWithUndo, type Preferences } from './todayData'
 
 type Props = {
   timer: FocusTimer | null | undefined
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export function FocusCard({ timer, tasks, sessions, saved, onTaskCompletion }: Props) {
+  const undo = useEditUndo()
   const [selection, setSelection] = useState<string>()
   const [now, setNow] = useState(Date.now)
   const [busy, setBusy] = useState(false)
@@ -76,7 +78,7 @@ export function FocusCard({ timer, tasks, sessions, saved, onTaskCompletion }: P
 
   async function changeDuration(key: 'focusMin' | 'breakMin', value: number) {
     setBusy(true)
-    try { await savePreference({ [key]: value }); setError('') }
+    try { undo.offer('计时偏好', await savePreferenceWithUndo({ [key]: value })); setError('') }
     catch { setError('计时偏好保存失败，请重试。') }
     finally { setBusy(false) }
   }

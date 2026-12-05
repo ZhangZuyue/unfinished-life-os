@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useEditUndo } from './EditUndoContext'
+import { saveWithUndo, type EditReceipt } from './editUndo'
 import { PageNav } from './PageNav'
 import { ReviewCharts } from './ReviewCharts'
 import { Card } from './TodayCards'
-import { dayKey } from './tasks'
+import { dayKey, db } from './tasks'
 import { readPreferences } from './todayData'
 import {
   readPeriodReview, reviewFields, longerReviewFields, reviewHistory, reviewRange, saveReviewDraft, savePeriodReview,
@@ -113,6 +115,8 @@ function ReviewMetrics({ stats, kind }: { stats: ReviewStats; kind: ReviewKind }
 }
 
 function ReviewEditor({ period, draft }: { period: ReviewPeriod; draft: Partial<ReviewAnswers> }) {
+  const undo = useEditUndo()
+  const edits = useRef<{ chain: Promise<EditReceipt | undefined> }>({ chain: Promise.resolve(undefined) })
   const [answers, setAnswers] = useState<ReviewAnswers>(() => ({ ...empty, ...draft }))
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
@@ -124,8 +128,22 @@ function ReviewEditor({ period, draft }: { period: ReviewPeriod; draft: Partial<
     setAnswers(previous => ({ ...previous, [key]: value }))
     setStatus('正在保存草稿')
     try {
-      await saveReviewDraft(reviewKey(period), key, value)
-      if (revision.current === write) setStatus('草稿已保存')
+      const database = db
+      const id = reviewKey(period)
+      const target = edits.current
+      const pending = target.chain.catch(() => undefined).then(previous =>
+        saveWithUndo(database, ['drafts'], [{ table: 'drafts', id }], () => saveReviewDraft(id, key, value, database), previous))
+      target.chain = pending
+      const receipt = await pending
+      if (revision.current !== write) return
+      if (receipt?.changes?.length) undo.offer('复盘草稿', { restore: async () => {
+        await receipt.restore()
+        const restored = await database.table<{ value: Partial<ReviewAnswers> }>('drafts').get(id)
+        setAnswers({ ...empty, ...restored?.value })
+        setStatus('草稿已撤销保存')
+        edits.current = { chain: Promise.resolve(undefined) }
+      } })
+      setStatus('草稿已保存')
     } catch {
       if (revision.current === write) setStatus('草稿保存失败，请重试。')
     }
@@ -137,7 +155,9 @@ function ReviewEditor({ period, draft }: { period: ReviewPeriod; draft: Partial<
     setBusy(true)
     setStatus('正在保存复盘')
     try {
+      await edits.current.chain
       await savePeriodReview(period, answers)
+      undo.clear()
       setAnswers(empty)
       setStatus('已保存' + name + '复盘快照')
     } catch { setStatus('复盘保存失败，请重试。') }
@@ -149,7 +169,7 @@ function ReviewEditor({ period, draft }: { period: ReviewPeriod; draft: Partial<
     <form onSubmit={submit}>
       <fieldset disabled={busy} className="review-questions">
         {questions(period.kind).map(([key, label]) => <label key={key}>{label}
-          <textarea rows={3} value={answers[key] ?? ''} onChange={e => void update(key, e.target.value)} />
+          <textarea rows={3} onFocus={() => { edits.current = { chain: Promise.resolve(undefined) } }} value={answers[key] ?? ''} onChange={e => void update(key, e.target.value)} />
         </label>)}
       </fieldset>
       <div className="tools"><button className="primary" disabled={busy}>保存{name}复盘</button>

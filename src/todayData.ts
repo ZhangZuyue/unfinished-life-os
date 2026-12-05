@@ -1,3 +1,4 @@
+import { saveWithUndo } from './editUndo'
 import type { Habit, HabitLog } from './habitLogs'
 import type { FocusSession } from './focusTimer'
 import { db, isCompleted, progress, type Task } from './tasks'
@@ -19,13 +20,17 @@ export function readPreferences() {
   return db.table<Preferences, string>('settings').get('preferences')
 }
 
-export function savePreference(patch: Partial<Omit<Preferences, 'id'>>) {
-  const database = db
+export function savePreference(patch: Partial<Omit<Preferences, 'id'>>, database = db) {
   const preferences = database.table<Preferences, string>('settings')
   return database.transaction('rw', preferences, async () => {
     const saved = await preferences.get('preferences')
     await preferences.put({ theme: 'dark', calm: false, ...saved, ...patch, id: 'preferences' })
   })
+}
+
+export function savePreferenceWithUndo(patch: Partial<Omit<Preferences, 'id'>>) {
+  const database = db
+  return saveWithUndo(database, ['settings'], [{ table: 'settings', id: 'preferences' }], () => savePreference(patch, database))
 }
 
 export function todayActions(tasks: Task[], projects: Project[], energy: Energy) {

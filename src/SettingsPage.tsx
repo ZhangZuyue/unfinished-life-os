@@ -1,3 +1,4 @@
+import { useEditUndo } from './EditUndoContext'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { BackupPanel } from './BackupPanel'
@@ -6,11 +7,12 @@ import { PageNav } from './PageNav'
 import { Card } from './TodayCards'
 import { clearLocalData } from './importStorage'
 import { db } from './tasks'
-import { readPreferences, savePreference } from './todayData'
+import { readPreferences, savePreferenceWithUndo } from './todayData'
 
 declare const __BUILD_INFO__: { version: string; commit: string; prototypePath: string; prototypeSha: string }
 
 export function SettingsPage() {
+  const undo = useEditUndo()
   const saved = useLiveQuery(async () => (await readPreferences()) ?? null)
   const [preferenceStatus, setPreferenceStatus] = useState('')
   const [clearStatus, setClearStatus] = useState('')
@@ -21,9 +23,9 @@ export function SettingsPage() {
   const light = saved?.theme === 'light'
   const calm = saved?.calm ?? false
 
-  async function update(patch: Parameters<typeof savePreference>[0]) {
+  async function update(patch: Parameters<typeof savePreferenceWithUndo>[0]) {
     setPreferenceStatus('正在保存偏好')
-    try { await savePreference(patch); setPreferenceStatus('偏好已保存') }
+    try { undo.offer('偏好', await savePreferenceWithUndo(patch)); setPreferenceStatus('偏好已保存') }
     catch { setPreferenceStatus('偏好保存失败，请重试。') }
   }
 
@@ -33,6 +35,7 @@ export function SettingsPage() {
     setClearing(true)
     try {
       const cleared = await clearLocalData(db)
+      undo.clear()
       setPreferenceStatus('')
       setClearStatus(cleared ? '本地数据已清空' : '当前没有需要清空的数据')
       dialog.current?.close()

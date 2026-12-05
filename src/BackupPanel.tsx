@@ -1,3 +1,4 @@
+import { useEditUndo } from './EditUndoContext'
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './tasks'
@@ -5,6 +6,7 @@ import { exportBackup, importPreview, previewFile, restorePrevious } from './imp
 import type { BackupPreview } from './importStorage'
 
 export function BackupPanel() {
+  const undo = useEditUndo()
   const [json, setJson] = useState('')
   const [plan, setPlan] = useState<BackupPreview>()
   const [busy, setBusy] = useState(false)
@@ -26,6 +28,7 @@ export function BackupPanel() {
     try {
       if (restore) await restorePrevious(db)
       else if (plan) await importPreview(db, plan)
+      undo.clear()
       setStatus(restore ? '已恢复本地副本' : plan?.format === 'native' ? '已导入原生备份' : '已导入 v1 备份')
       setRestore(false)
       setPlan(undefined)

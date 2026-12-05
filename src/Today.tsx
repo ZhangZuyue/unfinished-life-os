@@ -1,7 +1,8 @@
+import { useEditUndo } from './EditUndoContext'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addTask, db, dayKey, isCompleted, setCompleted, type Task } from './tasks'
-import { readPreferences, readToday, savePreference, todayActions, type Energy } from './todayData'
+import { readPreferences, readToday, savePreferenceWithUndo, todayActions, type Energy } from './todayData'
 import { QuickButton, QuickEditor, QuickTabs, type QuickKind } from './QuickEntry'
 import { PageNav } from './PageNav'
 import { FocusCard } from './FocusCard'
@@ -15,6 +16,7 @@ import { Card, ProgressRing, TodayContext } from './TodayCards'
 
 const energyLabels = { low: '低', mid: '普通', high: '充沛' }
 export function Today() {
+  const editUndo = useEditUndo()
   const [date, setDate] = useState(() => dayKey(new Date()))
   const [quickKind, setQuickKind] = useState<Exclude<QuickKind, 'task'>>()
   const [title, setTitle] = useState('')
@@ -81,8 +83,8 @@ export function Today() {
     } catch { setError('状态保存失败，请重试。') }
     finally { pending.current.delete(task.id) }
   }
-  function update(patch: Parameters<typeof savePreference>[0]) {
-    void savePreference(patch).catch(() => setError('偏好保存失败，请重试。'))
+  function update(patch: Parameters<typeof savePreferenceWithUndo>[0]) {
+    void savePreferenceWithUndo(patch).then(receipt => editUndo.offer('精力', receipt)).catch(() => setError('偏好保存失败，请重试。'))
   }
 
   return <div className="app" data-theme={light ? 'light' : 'dark'} data-calm={calm} data-focusing={timer?.phase === 'focus' && timer.deadline !== null}>
