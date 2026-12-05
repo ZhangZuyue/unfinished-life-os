@@ -65,7 +65,7 @@ export function ProjectsPage() {
     <main className="wrap">
       <PageNav page="projects" />
       <header className="section-header"><div><h1>项目</h1>
-        <p>休眠期间保留进度、任务和习惯，准备好后可以继续。</p></div>
+        <p>休眠不是失败。随时可以带着上次的进度和下一步回来。</p></div>
         <button className="pill" onClick={() => setEditor('new')}>新建项目</button></header>
       <div className="projects-board" ref={board}>
         {columns.map(status => {
@@ -75,7 +75,7 @@ export function ProjectsPage() {
             {projects.map(project => <div key={project.id} data-project-id={project.id}>
               <ProjectCard project={project} data={data!} edit={() => setEditor(project)} update={action => update(project, action)} />
             </div>)}
-            {!projects.length && <p className="project-empty muted">{data ? '暂无项目' : '读取中'}</p>}
+            {!projects.length && <p className="project-empty muted">{data ? status === 'dormant' ? '没有休眠的项目' : '暂无' : '读取中'}</p>}
           </section>
         })}
       </div>
@@ -122,7 +122,7 @@ function ProjectCard({ project, data, edit, update }: {
   return <Card label={project.n} className={'project-card' + (project.st === 'dormant' ? ' project-dormant' : '')}>
     {project.r && <p className="project-role muted"><span className="task-dot" style={{ backgroundColor: project.c }} />{project.r}</p>}
     <h3>{project.n}</h3>
-    {project.nx && <p><span className="muted">下一步</span> {project.nx}</p>}
+    {project.nx && <p><span className="muted">下一步：</span> {project.nx}</p>}
     <div className="focus-track project-progress-track" aria-hidden="true">
       <i style={{ width: ((progress.fraction ?? 0) * 100) + '%' }} /></div>
     <p className="project-meta muted"><span>{progress.text}</span>

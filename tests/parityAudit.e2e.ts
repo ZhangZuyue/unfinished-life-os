@@ -22,7 +22,7 @@ test('capture prototype and React screens at fixed Tokyo date with equivalent de
   await mkdir(output, { recursive: true })
   const metrics = []
   for (const [width, height] of widths) {
-    const context = await browser.newContext({ viewport: { width, height }, timezoneId: 'Asia/Tokyo' })
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, timezoneId: 'Asia/Tokyo' })
     const archived = await context.newPage()
     const react = await context.newPage()
     for (const page of [archived, react]) await page.clock.setFixedTime(time)
@@ -34,7 +34,7 @@ test('capture prototype and React screens at fixed Tokyo date with equivalent de
       if (theme === 'light') {
         await archived.locator('#theme').click()
         await react.getByRole('button', { name: '浅色版' }).click()
-        await expect(react.locator('.app[data-theme=light]')).toBeVisible()
+        await expect(react.locator('.app[data-theme=light]:visible')).toBeVisible()
       }
       for (const route of routes) {
         await Promise.all([
@@ -49,6 +49,9 @@ test('capture prototype and React screens at fixed Tokyo date with equivalent de
             await archived.locator('[data-' + (route === 'plan' ? 'pv' : 'vv') + '="' + key + '"]').click()
             await react.getByRole('button', { name, exact: true }).click()
           }
+          const close = react.locator('.app:visible').getByRole('button', { name: '关闭保存提示' })
+          if (await close.isVisible()) await close.click()
+          await Promise.all([archived.mouse.move(1, 1), react.mouse.move(1, 1)])
           const stem = [width, theme, route, key].filter(Boolean).join('-')
           const measure = async (page: typeof react, kind: string) => {
             await page.evaluate(async () => { await document.fonts.ready; window.scrollTo(0, 0) })

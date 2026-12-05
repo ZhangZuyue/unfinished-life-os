@@ -171,7 +171,7 @@ export function WeekPlan({ day, offset, setOffset, reduced }: { day: string; off
 
       <div className="plan-context">
         <Card label="角色目标" className="teal">
-          <h2>角色目标</h2>
+          <h2>本周角色目标</h2>
           {!data?.goals.length && <p className="muted">这一周还没有角色目标。</p>}
           <ul className="plan-goals">{data?.goals.map(goal => <li key={goal.id}>
             <label><input type="checkbox" checked={goal.done} aria-label={goal.t}
@@ -182,7 +182,7 @@ export function WeekPlan({ day, offset, setOffset, reduced }: { day: string; off
           <button className="pill" onClick={() => setEditor({ kind: 'goal', week })}>添加本周目标</button>
         </Card>
         <Card label="周习惯记录" className="teal">
-          <h2>周习惯记录</h2>
+          <h2>习惯矩阵</h2>
           {data?.habits.length ? <table className="habit-grid"><thead><tr><th scope="col">习惯</th>{weekdays.map(name =>
             <th key={name} scope="col">{name.slice(1)}</th>)}</tr></thead>
             <tbody>{data.habits.map(habit => <tr key={habit.id}><th scope="row">{habit.n}</th>{dates.map(date => {

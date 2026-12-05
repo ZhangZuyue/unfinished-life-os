@@ -43,12 +43,12 @@ export function HabitsPage() {
     <main className="wrap">
       <PageNav page="habits" />
       <header className="section-header"><div><h1>习惯</h1>
-        <p>{cards ? '本周 ' + active.filter(card => card.stats.achieved).length + ' / ' + active.length + ' 个进行中的习惯已达标。没记录的日子不算失败。' : '读取中'}</p>
+        <p>{cards ? '本周 ' + active.filter(card => card.stats.achieved).length + ' / ' + active.length + ' 个习惯已达标。没记录的日子不算失败。' : '读取中'}</p>
       </div><button className="pill" onClick={() => setEditor('new')}>新建习惯</button></header>
       {cards?.length === 0 && <p className="muted">还没有习惯。添加一个你想慢慢积累的习惯。</p>}
       {cards && <button className="pill habit-streak" aria-pressed={showStreak} onClick={() => setShowStreak(!showStreak)}>{showStreak ? '隐藏连续天数' : '显示连续天数'}</button>}
       {!systemReduced && !saved?.calm && <div className="completion-sparks" ref={particles} aria-hidden="true" />}
-      {Boolean(cards?.length) && <p className="habit-legend muted">✓ 已完成 · 休 计划休息 · — 不适用</p>}
+      {Boolean(cards?.length) && <p className="habit-legend muted">{'实心 = 完成\u3000斜纹 = 计划休息\u3000点线 = 不适用\u3000空 = 还没记录（不算失败）。点格子依次切换；分钟型点一下 +10，Shift+点 − 10。'}</p>}
       <div className="habits-board">{cards?.map(card => <HabitCard key={card.habit.id} {...card} day={day}
         showStreak={showStreak} spark={button => { if (particles.current) playTaskCompletion(button, particles.current, '#14D9C0') }}
         edit={() => setEditor(card.habit)} />)}</div>

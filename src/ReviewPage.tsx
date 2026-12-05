@@ -49,9 +49,9 @@ export function ReviewPage() {
   return <div className="app" data-theme={saved?.theme ?? 'dark'} data-calm={saved?.calm ?? false}>
     <main className="wrap">
       <PageNav page="review" />
-      <header className="section-header"><div><h1>复盘</h1><p>回顾实际投入与成果，写下下一阶段重点。</p></div></header>
-      <div className="plan-view-nav" role="group" aria-label="复盘类型">{reviewKinds.map(option =>
-        <button key={option} className="pill" aria-pressed={option === kind}
+      <header className="section-header"><div><h1>复盘</h1></div></header>
+      <div className="prototype-tabs plan-view-tabs" role="group" aria-label="复盘类型">{reviewKinds.map(option =>
+        <button key={option} className="prototype-button" aria-pressed={option === kind}
           onClick={() => { setKind(option); setOffset(0) }}>{reviewNames[option]}复盘</button>
       )}</div>
       <div className="plan-toolbar">
@@ -69,7 +69,7 @@ export function ReviewPage() {
       </> : <p className="muted">读取复盘记录…</p>}
 
       <section aria-label="历史复盘" className="review-history">
-        <h2>历史复盘</h2>
+        <h2>已保存的复盘</h2>
         {history?.length === 0 && <p className="muted">还没有保存过复盘。</p>}
         {history?.map(snapshot => <ReviewHistory key={snapshot.id} snapshot={snapshot} />)}
       </section>
@@ -165,14 +165,15 @@ function ReviewEditor({ period, draft }: { period: ReviewPeriod; draft: Partial<
   }
 
   return <Card label={'填写' + name + '复盘'} className="review-editor">
-    <h2>填写{name}复盘</h2>
+    <h2>{period.kind === 'week' ? '写下这一周' : '填写' + name + '复盘'}</h2>
     <form onSubmit={submit}>
       <fieldset disabled={busy} className="review-questions">
         {questions(period.kind).map(([key, label]) => <label key={key}>{label}
           <textarea rows={3} onFocus={() => { edits.current = { chain: Promise.resolve(undefined) } }} value={answers[key] ?? ''} onChange={e => void update(key, e.target.value)} />
         </label>)}
       </fieldset>
-      <div className="tools"><button className="primary" disabled={busy}>保存{name}复盘</button>
+      <div className="tools"><button className="prototype-button primary" aria-label={'保存' + name + '复盘'} disabled={busy}>保存为快照</button>
+        <small className="muted">保存后会生成带时间的快照，以后改任务或打卡不会改动它。</small>
         <span className="muted" role="status">{status}</span></div>
     </form>
   </Card>

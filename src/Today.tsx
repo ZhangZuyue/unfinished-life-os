@@ -105,7 +105,7 @@ export function Today() {
         <div className="today-column">
           <Card label="今日行动">
             <h2>今日行动</h2>
-            {data && !tasks.length && <p className="muted">今天还没有安排任务。</p>}
+            {data && !tasks.length && <p className="muted">今天还没有任务。点右下角的“+”添加，或点右上角“看示例”看看。</p>}
             <ul className="task-list">{tasks.map((task, index) => {
               const checked = isCompleted(task)
               const project = data?.projects.find(p => p.id === task.projectId)
@@ -144,10 +144,10 @@ export function Today() {
         else setQuickKind(kind)
       }} />}
       <dialog ref={dialog} className="quick-dialog" aria-label="快速添加行动">
-        <h2>快速添加行动</h2>
+        <div className="quick-heading"><h2>快速添加</h2>
         <QuickTabs selected="task" onSelect={kind => {
           if (kind !== 'task') { dialog.current?.close(); setQuickKind(kind) }
-        }} />
+        }} /></div>
         <form onSubmit={submit}><label>行动名称<input required value={title} onChange={e => setTitle(e.target.value)} /></label>
           {availableProjects.length > 0 && <label>所属项目<select value={projectId} onChange={e => setProjectId(e.target.value)}>
             <option value="">未分类</option>
@@ -157,8 +157,8 @@ export function Today() {
             <option value="">不关联</option>
             {availableHabits.map(habit => <option key={habit.id} value={habit.id}>{habit.n}</option>)}
           </select></label>}
-          <button className="primary" type="submit">添加行动</button>
-          <button className="pill" type="button" onClick={() => dialog.current?.close()}>关闭</button>
+          <div className="tools"><button className="prototype-button primary" type="submit" aria-label="添加行动">保存</button>
+          <button className="prototype-button" type="button" onClick={() => dialog.current?.close()}>取消</button></div>
         </form>
         {error && <p role="alert">{error}</p>}
       </dialog>

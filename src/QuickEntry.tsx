@@ -10,8 +10,8 @@ export type QuickKind = 'task' | 'project' | 'habit'
 const labels = { task: '任务', project: '项目', habit: '习惯' } as const
 
 export function QuickTabs({ selected, onSelect }: { selected: QuickKind; onSelect: (kind: QuickKind) => void }) {
-  return <div className="plan-view-nav quick-tabs" role="group" aria-label="快速添加类型">
-    {Object.entries(labels).map(([kind, label]) => <button key={kind} type="button" className="pill"
+  return <div className="prototype-tabs quick-tabs" role="group" aria-label="快速添加类型">
+    {Object.entries(labels).map(([kind, label]) => <button key={kind} type="button" className="prototype-button"
       aria-pressed={selected === kind} onClick={() => onSelect(kind as QuickKind)}>{label}</button>)}
   </div>
 }

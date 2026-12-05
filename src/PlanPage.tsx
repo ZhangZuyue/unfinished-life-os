@@ -35,10 +35,10 @@ export function PlanPage() {
   return <div className="app" data-theme={preferencesRow?.theme ?? 'dark'} data-calm={preferencesRow?.calm ?? false}>
     <main className="wrap">
       <PageNav page="plan" />
-      <header className="section-header"><div><h1>计划</h1><p>从长期目标到每天的行动。</p></div></header>
-      <div className="plan-view-nav" role="group" aria-label="计划视图">
+      <header className="section-header"><div><h1>计划</h1></div></header>
+      <div className="prototype-tabs plan-view-tabs" role="group" aria-label="计划视图">
         {Object.entries(views).map(([key, title]) =>
-          <button key={key} className="pill" aria-pressed={key === view} onClick={() => setView(key as View)}>{title}</button>)}
+          <button key={key} className="prototype-button" aria-pressed={key === view} onClick={() => setView(key as View)}>{title}</button>)}
       </div>
       {view === 'week' && <WeekPlan day={day} offset={offset} setOffset={setOffset} reduced={systemReduced || Boolean(preferencesRow?.calm)} />}
       {view === 'month' && <MonthView day={day} month={month} change={setMonth} />}

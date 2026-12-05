@@ -121,7 +121,7 @@ export function QuarterView({ day, quarter, change }: { day: string; quarter: st
       label={quarter.slice(0, 4) + ' 年第 ' + (Math.floor((monthNumber(quarter) - 1) / 3) + 1) + ' 季度'}
       current={quarter === quarterKey(day)} move={step => change(shiftMonth(quarter, step * 3))} reset={() => change(quarterKey(day))} /></div>
     <Card label="季度项目时间线" className="teal">
-      <h2>季度项目时间线</h2>
+      <h2>项目时间线</h2>
       <div className="timeline-row"><span /><div className="timeline-months">{timeline.months.map(month =>
         <span key={month.month} style={{ width: month.width * 100 + '%' }}>{monthNumber(month.month)} 月</span>)}</div></div>
       {timeline.dated.map(({ project, start, width }) => <div className="timeline-row" key={project.id} data-paused={project.st === 'dormant'}>

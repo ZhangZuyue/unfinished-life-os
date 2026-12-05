@@ -73,6 +73,6 @@ test('spotlight, progress, focus, habit, project, planning and review use live m
   const metrics = page.locator('.review-live .review-metric')
   await expect(metrics).toHaveCount(4)
   const delays = await metrics.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).animationDelay))
-  expect(delays).toEqual(['0s', '0.06s', '0.12s', '0.18s'])
+  expect(delays).toEqual(['0s', '0.08s', '0.16s', '0.24s'])
   await frame('review-stagger')
 })
