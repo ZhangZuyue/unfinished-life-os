@@ -3,6 +3,9 @@ import Dexie, { type Table } from 'dexie'
 export interface Task {
   id: string
   title: string
+  min?: number
+  mini?: string
+  c?: string
   date: string | null
   projectId: string | null
   habitId: string | null

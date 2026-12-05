@@ -1,0 +1,66 @@
+import { db, isCompleted, progress, type Task } from './tasks'
+
+export type Energy = 'low' | 'mid' | 'high'
+export interface Preferences {
+  id: 'preferences'
+  theme: 'light' | 'dark'
+  calm: boolean
+  energy?: Energy
+}
+
+export interface Project {
+  id: string
+  n: string
+  st: 'active' | 'blocked' | 'completed' | 'draft' | 'dormant'
+  nx?: string
+  c?: string
+}
+
+interface Habit { id: string; n: string; type: string; g?: string; projectId: string | null }
+interface HabitLog { habitId: string; date: string; value: number }
+interface Session { d: string; min: number }
+
+export const preferences = db.table<Preferences, string>('settings')
+
+export function savePreference(patch: Partial<Omit<Preferences, 'id'>>) {
+  return db.transaction('rw', preferences, async () => {
+    const saved = await preferences.get('preferences')
+    await preferences.put({ theme: 'dark', calm: false, ...saved, ...patch, id: 'preferences' })
+  })
+}
+
+export function todayActions(tasks: Task[], projects: Project[], energy: Energy) {
+  const dormant = new Set(projects.filter(project => project.st === 'dormant').map(project => project.id))
+  const visible = tasks.filter(task => !task.projectId || !dormant.has(task.projectId))
+  const pending = visible.filter(task => !isCompleted(task))
+  if (energy !== 'mid') {
+    const direction = energy === 'low' ? 1 : -1
+    pending.sort((a, b) => direction * ((a.min ?? 20) - (b.min ?? 20)))
+  }
+  const done = visible.filter(isCompleted)
+  return { tasks: [...pending, ...done], done: done.length, percent: progress(visible) }
+}
+
+export function weekDates(day: string) {
+  const date = new Date(day)
+  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7)
+  return Array.from({ length: 7 }, () => {
+    const key = date.toISOString().slice(0, 10)
+    date.setUTCDate(date.getUTCDate() + 1)
+    return key
+  })
+}
+
+export async function readToday(day: string) {
+  const dates = weekDates(day)
+  return db.transaction('r', ['tasks', 'projects', 'habits', 'habitLogs', 'sessions'], async () => {
+    const [tasks, projects, habits, logs, sessions] = await Promise.all([
+      db.tasks.where('date').equals(day).toArray(),
+      db.table<Project>('projects').toArray(),
+      db.table<Habit>('habits').toArray(),
+      db.table<HabitLog>('habitLogs').where('date').between(dates[0], dates[6], true, true).toArray(),
+      db.table<Session>('sessions').toArray(),
+    ])
+    return { tasks, projects, habits, logs, dates, sessions: sessions.filter(session => session.d === day) }
+  })
+}
