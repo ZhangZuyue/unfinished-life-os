@@ -5,12 +5,13 @@ import { exportBackup, importPreview, previewFile, restorePrevious } from './imp
 import type { BackupPreview } from './importStorage'
 
 export function BackupPanel() {
+  const [json, setJson] = useState('')
   const [plan, setPlan] = useState<BackupPreview>()
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const [restore, setRestore] = useState(false)
   const recovery = useLiveQuery(() => db.table('recovery').count())
-  async function preview(file?: File) {
+  async function preview(file?: Blob) {
     setPlan(undefined)
     setRestore(false)
     setStatus('')
@@ -28,6 +29,7 @@ export function BackupPanel() {
       setStatus(restore ? '已恢复本地副本' : plan?.format === 'native' ? '已导入原生备份' : '已导入 v1 备份')
       setRestore(false)
       setPlan(undefined)
+      setJson('')
     } catch { setStatus('写入失败，原有记录已保留。') }
     finally { setBusy(false) }
   }
@@ -51,13 +53,19 @@ export function BackupPanel() {
     } finally { setBusy(false) }
   }
 
-  return <section><h2>备份与恢复</h2><fieldset disabled={busy}>
+  return <section aria-label="备份与恢复"><h2>备份与恢复</h2><p className="muted">下载 JSON 可跨设备恢复，导入前会先显示数据预览。</p><fieldset disabled={busy}>
     <button onClick={() => void download()}>下载完整备份</button>
     <label>选择 JSON 备份<input type="file" accept=".json,application/json" onChange={e => {
       const file = e.target.files?.[0]
       e.target.value = ''
       void preview(file)
     }} /></label>
+    <details className="backup-paste">
+      <summary>粘贴备份 JSON</summary>
+      <label htmlFor="backup-json">备份 JSON</label>
+      <textarea id="backup-json" rows={5} value={json} onChange={event => setJson(event.target.value)} />
+      <button disabled={!json.trim()} onClick={() => void preview(new Blob([json]))}>校验粘贴的备份</button>
+    </details>
     {Boolean(recovery) && <button onClick={() => { setRestore(true); setPlan(undefined); setStatus('') }}>恢复上次替换前的副本</button>}
     {plan && <div><p>{plan.exportedAt ? `原生备份 · 导出于 ${plan.exportedAt}` : '原型 v1 备份'}</p><p>任务 {plan.rows.tasks.length} 项 · 项目 {plan.rows.projects.length} 个 · 习惯 {plan.rows.habits.length} 个</p>
       <p>逐日记录 {plan.rows.habitLogs.length} 条 · 历史周汇总 {plan.rows.habitWeeks.length} 条（无逐日明细） · 复盘快照 {plan.rows.reviews.length} 份</p>

@@ -1,3 +1,4 @@
+import { importPrototype } from './importPrototype'
 import { expect, test, type Page } from '@playwright/test'
 
 async function createHabit(page: Page, name: string, type: string, goal?: string) {
@@ -79,9 +80,7 @@ test('Habits edits rules, shares Today check-ins, and rolls minute records into 
 test('Habits retains imported weekly summaries alongside the current week', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-02T01:00:00Z'))
   await page.goto('/')
-  await page.getByLabel('选择 JSON 备份').setInputFiles('tests/fixtures/prototype-v1.json')
-  await page.getByRole('button', { name: '确认替换并导入' }).click()
-  await expect(page.getByText('已导入 v1 备份')).toBeVisible()
+  await importPrototype(page)
   await page.getByRole('navigation', { name: '页面' }).getByRole('link', { name: '习惯' }).click()
   const card = page.getByRole('region', { name: '散步', exact: true })
   await expect(card.getByText('30 / 150 分钟')).toBeVisible()

@@ -1,3 +1,4 @@
+import { importPrototype } from './importPrototype'
 import { test, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 
@@ -54,9 +55,7 @@ for (const width of [375, 1440]) {
 test('Today loads imported context and persists light theme and energy', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-02T01:00:00Z'))
   await page.goto('/')
-  await page.getByLabel('选择 JSON 备份').setInputFiles('tests/fixtures/prototype-v1.json')
-  await page.getByRole('button', { name: '确认替换并导入' }).click()
-  await expect(page.getByText('已导入 v1 备份')).toBeVisible()
+  await importPrototype(page)
   await expect(page.getByRole('region', { name: '本周习惯' }).getByText('日语练习')).toBeVisible()
   await expect(page.getByRole('region', { name: '专注记录' }).getByText('今天专注 25 分钟 · 1 个番茄')).toBeVisible()
   await page.getByRole('button', { name: '低', exact: true }).click()

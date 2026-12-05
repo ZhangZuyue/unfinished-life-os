@@ -10,6 +10,8 @@ import './style.css'
 
 const ReviewPage = lazy(() => import('./ReviewPage').then(module => ({ default: module.ReviewPage })))
 
+const SettingsPage = lazy(() => import('./SettingsPage').then(module => ({ default: module.SettingsPage })))
+
 function App() {
   const page = useCurrentPage()
   return <>
@@ -17,6 +19,7 @@ function App() {
     {page === 'habits' && <HabitsPage />}
     {page === 'projects' && <ProjectsPage />}
     {page === 'plan' && <PlanPage />}
+    {page === 'settings' && <Suspense fallback={<p>读取设置...</p>}><SettingsPage /></Suspense>}
     {page === 'review' && <Suspense fallback={<p>读取复盘...</p>}><ReviewPage /></Suspense>}
   </>
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { FocusDurationFields, focusDefaults } from './FocusDurationFields'
 import { Card } from './TodayCards'
-import { breakDurations, changeTimer, focusDurations, minute, remainingTime, type FocusSession, type FocusTimer } from './focusTimer'
+import { changeTimer, minute, remainingTime, type FocusSession, type FocusTimer } from './focusTimer'
 import { db, isCompleted, type Task } from './tasks'
 import { savePreference, type Preferences } from './todayData'
 
@@ -44,8 +45,7 @@ export function FocusCard({ timer, tasks, sessions, saved, onTaskCompletion }: P
     }
   }, [deadline])
 
-  const focusMin = focusDurations.find(value => value === saved?.focusMin) ?? 25
-  const breakMin = breakDurations.find(value => value === saved?.breakMin) ?? 5
+  const { focusMin, breakMin } = focusDefaults(saved)
   const activeTasks = tasks.filter(task => !isCompleted(task))
   const selected = selection === '' || activeTasks.some(task => task.id === selection) ? selection : activeTasks[0]?.id
   const duration = timer?.duration ?? focusMin * minute
@@ -99,14 +99,7 @@ export function FocusCard({ timer, tasks, sessions, saved, onTaskCompletion }: P
           <option value={timer.taskId}>{timer.taskTitle}</option>}
         {activeTasks.map(task => <option key={task.id} value={task.id}>{task.title}</option>)}
       </select></label>
-      <label>专注时长<select disabled={Boolean(timer)} value={focusMin}
-        onChange={e => void changeDuration('focusMin', Number(e.target.value))}>
-        {focusDurations.map(value => <option key={value} value={value}>{value} 分钟</option>)}
-      </select></label>
-      <label>休息时长<select disabled={Boolean(timer)} value={breakMin}
-        onChange={e => void changeDuration('breakMin', Number(e.target.value))}>
-        {breakDurations.map(value => <option key={value} value={value}>{value ? value + ' 分钟' : '不休息'}</option>)}
-      </select></label>
+      <FocusDurationFields focusMin={focusMin} breakMin={breakMin} disabled={Boolean(timer)} change={(key, value) => void changeDuration(key, value)} />
       <div className="focus-buttons">
         <button className="pill focus-start" onClick={() => void perform(timer
           ? { type: running ? 'pause' : 'resume', timer }

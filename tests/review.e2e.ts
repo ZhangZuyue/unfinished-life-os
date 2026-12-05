@@ -1,3 +1,4 @@
+import { importPrototype } from './importPrototype'
 import { expect, test } from '@playwright/test'
 
 test('375 px Review separates timing, persists week drafts and freezes a snapshot against later changes', async ({ page }) => {
@@ -7,9 +8,7 @@ test('375 px Review separates timing, persists week drafts and freezes a snapsho
   await page.setViewportSize({ width: 375, height: 800 })
   await page.clock.setFixedTime(new Date('2026-12-02T01:00:00Z'))
   await page.goto('/')
-  await page.getByLabel('选择 JSON 备份').setInputFiles('tests/fixtures/prototype-v1.json')
-  await page.getByRole('button', { name: '确认替换并导入' }).click()
-  await expect(page.getByText('已导入 v1 备份')).toBeVisible()
+  await importPrototype(page)
   await page.getByRole('link', { name: '复盘', exact: true }).click()
   const live = page.getByRole('region', { name: '实时周统计' })
   const effort = live.getByRole('region', { name: '实际记录时长' })

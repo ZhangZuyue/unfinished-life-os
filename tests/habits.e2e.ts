@@ -1,12 +1,11 @@
+import { importPrototype } from './importPrototype'
 import { expect, test } from '@playwright/test'
 
 test('phone habit grid keeps other task sources and manual check-ins across reloads', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 })
   await page.clock.setFixedTime(new Date('2026-12-03T01:00:00Z'))
   await page.goto('/')
-  await page.getByLabel('选择 JSON 备份').setInputFiles('tests/fixtures/prototype-v1.json')
-  await page.getByRole('button', { name: '确认替换并导入' }).click()
-  await expect(page.getByText('已导入 v1 备份')).toBeVisible()
+  await importPrototype(page)
 
   const habits = page.getByRole('region', { name: '本周习惯' })
   const today = habits.getByRole('button', { name: '日语练习 2026-12-03' })

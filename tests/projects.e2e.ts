@@ -1,3 +1,4 @@
+import { importPrototype } from './importPrototype'
 import { expect, test, type Page } from '@playwright/test'
 
 function nav(page: Page, name: string) {
@@ -74,9 +75,7 @@ test('375 px Projects retains linked Today tasks and habits through sleep and re
 
 test('edits imported project modes and preserves counts and milestones after reload', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('选择 JSON 备份').setInputFiles('tests/fixtures/prototype-v1.json')
-  await page.getByRole('button', { name: '确认替换并导入' }).click()
-  await expect(page.getByText('已导入 v1 备份')).toBeVisible()
+  await importPrototype(page)
   await nav(page, '项目').click()
 
   const count = page.getByRole('region', { name: '日语口语', exact: true })

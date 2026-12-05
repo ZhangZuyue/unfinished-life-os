@@ -324,3 +324,17 @@ button { cursor: pointer; }
 .review-chart-track { background: var(--inset); border-radius: 3px; height: 6px; overflow: hidden; }
 .review-chart-track i { display: block; height: 100%; border-radius: inherit; background: var(--teal); transition: width .35s; }
 .review-chart-track:nth-child(2) i { background: var(--warm); }
+
+.settings-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit,minmax(min(100%,295px),1fr)); align-items: start; }
+.settings-grid .backup { margin-top: 0; min-width: 0; }
+.settings-fields, .settings-backup fieldset { display: grid; gap: 10px; margin-block: 12px; min-width: 0; }
+.settings-fields select, .backup-paste textarea { display: block; width: 100%; min-width: 0; padding: 8px; color: var(--text); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.settings-check { display: flex; align-items: center; gap: 8px; }
+.settings-check input { accent-color: var(--teal); }
+.settings-backup button { justify-self: start; margin-block: 3px; }
+.settings-backup button + button { margin-inline-start: 6px; }
+.backup-paste summary { cursor: pointer; margin-bottom: 6px; }
+.backup-paste textarea { resize: vertical; }
+.settings-danger { border-color: var(--orange); color: var(--warm); margin-block: 8px; }
+.settings-confirm h2 { font-size: 1.2em; font-weight: 800; margin-bottom: 8px; }
+.settings-confirm .tools { margin-top: 12px; align-items: center; }

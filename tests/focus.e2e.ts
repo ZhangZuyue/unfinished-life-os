@@ -1,3 +1,4 @@
+import { importPrototype } from './importPrototype'
 import { expect, test, type Page } from '@playwright/test'
 
 const originTime = new Date('2026-12-02T01:00:00Z')
@@ -97,9 +98,7 @@ test('background and a second tab catch up to the same break without duplicating
 test('linked task completion, undo and project activity survive a reload', async ({ page }) => {
   await setTime(page)
   await page.goto('/')
-  await page.getByLabel('选择 JSON 备份').setInputFiles('tests/fixtures/prototype-v1.json')
-  await page.getByRole('button', { name: '确认替换并导入' }).click()
-  await expect(page.getByText('已导入 v1 备份')).toBeVisible()
+  await importPrototype(page)
   const card = cardFor(page)
   const title = '日语口语：练一个日常话题'
   await card.getByLabel('专注任务').selectOption({ label: title })

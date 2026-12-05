@@ -6,7 +6,6 @@ import { PageNav } from './PageNav'
 import { FocusCard } from './FocusCard'
 import { setFocusTaskCompleted, timerTable } from './focusTimer'
 import { canCheckHabit } from './habitLogs'
-import { BackupPanel } from './BackupPanel'
 import { TodayFireworks } from './TodayFireworks'
 import { playTaskCompletion, useReducedMotion } from './todayMotion'
 import { Card, ProgressRing, TodayContext } from './TodayCards'
@@ -132,7 +131,6 @@ export function Today() {
         </div>
         <TodayContext data={data} day={date} />
       </div>
-      <div className="backup"><BackupPanel /></div>
       <button type="button" className="quick-add" aria-label="快速添加" onClick={() => dialog.current?.showModal()}>+</button>
       <dialog ref={dialog} className="quick-dialog" aria-label="快速添加行动">
         <h2>快速添加行动</h2>

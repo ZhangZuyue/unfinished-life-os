@@ -1,3 +1,4 @@
+import { importPrototype } from './importPrototype'
 import { expect, test, type Page } from '@playwright/test'
 
 const view = (page: Page, title: string) => page.getByRole('group', { name: '计划视图' })
@@ -10,9 +11,7 @@ test('375 px month, year and quarter views share real records and navigate acros
   await page.setViewportSize({ width: 375, height: 800 })
   await page.clock.setFixedTime(new Date('2026-12-02T01:00:00Z'))
   await page.goto('/')
-  await page.getByLabel('选择 JSON 备份').setInputFiles('tests/fixtures/prototype-v1.json')
-  await page.getByRole('button', { name: '确认替换并导入' }).click()
-  await expect(page.getByText('已导入 v1 备份')).toBeVisible()
+  await importPrototype(page)
   await page.getByRole('link', { name: '计划' }).click()
   await view(page, '月').click()
   const calendar = page.getByRole('region', { name: '月历' })
