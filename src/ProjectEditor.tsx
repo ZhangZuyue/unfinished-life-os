@@ -1,12 +1,15 @@
 import { RoleInput } from './RoleInput'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { projectMode, progressModes, projectStatus, saveProject, type ProgressMode, type Project } from './projects'
+import { removeProject } from './entityRemoval'
+import type { PlanUndo } from './planUndo'
 import { db } from './tasks'
 
-export function ProjectEditor({ project, close, tabs }: { project?: Project; close: () => void; tabs?: ReactNode }) {
+export function ProjectEditor({ project, close, tabs, onRemove }: { project?: Project; close: () => void; tabs?: ReactNode; onRemove?: (notice: PlanUndo) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState<ProgressMode>(project ? projectMode(project) : 'none')
   const [error, setError] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const [busy, setBusy] = useState(false)
   useEffect(() => { dialog.current?.showModal() }, [])
 
@@ -53,7 +56,13 @@ export function ProjectEditor({ project, close, tabs }: { project?: Project; clo
       {mode === 'manual' && <label>完成百分比<input name="percentage" type="number" min={0} max={100} step="any"
         required defaultValue={(project?.pv ?? 0) * 100} /></label>}
       <div className="tools project-field-wide"><button className="primary" disabled={busy}>保存项目</button>
-        <button type="button" className="pill" onClick={() => dialog.current?.close()}>取消</button></div>
+        <button type="button" className="pill" onClick={() => dialog.current?.close()}>取消</button>
+        {project && onRemove && <button type="button" className="pill" disabled={busy} onClick={async () => {
+          if (!deleting) { setDeleting(true); return }
+          setBusy(true)
+          try { onRemove(await removeProject(db, project.id)); dialog.current?.close() }
+          catch { setError('项目删除失败'); setBusy(false) }
+        }}>{deleting ? '确认删除' : '删除'}</button>}</div>
       {error && <p className="project-field-wide" role="alert">{error}</p>}
     </form>
   </dialog>

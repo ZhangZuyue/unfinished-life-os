@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { PlanUndo } from './planUndo'
 
-export function PlanUndoNotice({ notice, dismiss }: { notice: PlanUndo; dismiss: () => void }) {
+export function PlanUndoNotice({ notice, dismiss, message }: { notice: PlanUndo; dismiss: () => void; message?: string }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  return <div className="undo-toast"><span role="status">{error || '已删除「' + notice.title + '」'}</span>
+  return <div className="undo-toast"><span role="status">{error || message || '已删除「' + notice.title + '」'}</span>
     <button className="pill" disabled={busy} onClick={async () => {
       setBusy(true)
       try { await notice.restore(); dismiss() }

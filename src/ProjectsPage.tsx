@@ -1,21 +1,25 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { PlanUndoNotice } from './PlanUndoNotice'
+import type { PlanUndo } from './planUndo'
 import { ProjectEditor } from './ProjectEditor'
 import { PageNav } from './PageNav'
 import { Card } from './TodayCards'
-import { changeProject, projectMode, projectProgress, projectStatus, readProjects, type Project, type ProjectStatus } from './projects'
+import { changeProjectWithUndo, projectMode, projectProgress, projectStatus, readProjects, type Project, type ProjectStatus } from './projects'
 import { db, dayKey, isCompleted } from './tasks'
 import { readPreferences } from './todayData'
 import { useReducedMotion } from './todayMotion'
 
 const columns: ProjectStatus[] = ['active', 'blocked', 'dormant', 'draft', 'completed']
-type Action = Parameters<typeof changeProject>[3]
+type Action = Parameters<typeof changeProjectWithUndo>[3]
 type BoardData = Awaited<ReturnType<typeof readProjects>>
 
 export function ProjectsPage() {
   const saved = useLiveQuery(() => readPreferences())
   const data = useLiveQuery(readProjects)
   const [editor, setEditor] = useState<Project | 'new'>()
+  const [removed, setRemoved] = useState<PlanUndo>()
+  const [transitionUndo, setTransitionUndo] = useState<PlanUndo>()
   const [feedback, setFeedback] = useState('')
   const board = useRef<HTMLDivElement>(null)
   const previous = useRef(new Map<string, DOMRect>())
@@ -44,10 +48,12 @@ export function ProjectsPage() {
         previous.current.set(card.dataset.projectId ?? '', card.getBoundingClientRect())
       }
     }
-    const changed = await changeProject(db, project.id, project.st, action)
+    const changed = await changeProjectWithUndo(db, project.id, project.st, action)
     if (changed) {
       const message = action.kind === 'sleep' ? '已休眠，今日已隐藏关联任务和习惯' :
         action.kind === 'activate' && project.st === 'dormant' ? '已恢复，关联任务和习惯已回到今日' : '已更新'
+      setRemoved(undefined)
+      setTransitionUndo(changed)
       setFeedback(project.n + ' · ' + message)
     } else {
       previous.current.clear()
@@ -73,7 +79,9 @@ export function ProjectsPage() {
         })}
       </div>
       {feedback && <p className="project-feedback muted" role="status">{feedback}</p>}
-      {editor && <ProjectEditor project={editor === 'new' ? undefined : editor} close={() => setEditor(undefined)} />}
+      {removed && <PlanUndoNotice notice={removed} dismiss={() => setRemoved(undefined)} />}
+      {transitionUndo && <PlanUndoNotice notice={transitionUndo} message="项目状态已保存" dismiss={() => { setTransitionUndo(undefined); setFeedback('') }} />}
+      {editor && <ProjectEditor onRemove={notice => { setTransitionUndo(undefined); setFeedback(''); setRemoved(notice) }} project={editor === 'new' ? undefined : editor} close={() => setEditor(undefined)} />}
     </main>
   </div>
 }

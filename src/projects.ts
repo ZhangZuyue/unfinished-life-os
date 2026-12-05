@@ -115,12 +115,17 @@ type ProjectAction =
   | { kind: 'complete' | 'block' | 'increment' }
   | { kind: 'milestone'; index: number; title: string; done: boolean }
 
-export function changeProject(database: LifeDatabase, id: string, expected: ProjectStatus, action: ProjectAction, now = new Date()) {
+export async function changeProject(database: LifeDatabase, id: string, expected: ProjectStatus, action: ProjectAction, now = new Date()) {
+  return Boolean(await changeProjectWithUndo(database, id, expected, action, now))
+}
+
+export function changeProjectWithUndo(database: LifeDatabase, id: string, expected: ProjectStatus, action: ProjectAction, now = new Date()) {
   const projects = database.table<Project, string>('projects')
   const events = database.table('projectEvents')
   return database.transaction('rw', [projects, events], async () => {
     const project = await projects.get(id)
     if (!project || project.st !== expected) return false
+    const before = structuredClone(project)
     const from = project.st
     switch (action.kind) {
       case 'sleep':
@@ -159,10 +164,15 @@ export function changeProject(database: LifeDatabase, id: string, expected: Proj
     const at = now.toISOString()
     if (!project.lastActivityAt || +now > Date.parse(project.lastActivityAt)) project.lastActivityAt = at
     await projects.put(project)
-    if (from !== project.st) {
-      await events.add({ id: crypto.randomUUID(), at, d: dayKey(now), projectId: id, n: project.n, from, to: project.st })
-    }
-    return true
+    const eventId = from !== project.st ? crypto.randomUUID() : undefined
+    if (eventId) await events.add({ id: eventId, at, d: dayKey(now), projectId: id, n: project.n, from, to: project.st })
+    return { title: project.n, restore: () => database.transaction('rw', [projects, events], async () => {
+      const current = await projects.get(id)
+      if (JSON.stringify(current) !== JSON.stringify(project)) throw Error('项目已有后续修改')
+      if (eventId && !await events.get(eventId)) throw Error('项目状态历史已有后续修改')
+      await projects.put(before)
+      if (eventId) await events.delete(eventId)
+    }) }
   })
 }
 

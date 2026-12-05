@@ -2,13 +2,16 @@ import { RoleInput } from './RoleInput'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { saveHabit } from './habits'
 import type { Habit } from './habitLogs'
+import { removeHabit } from './entityRemoval'
+import type { PlanUndo } from './planUndo'
 import { db } from './tasks'
 import type { Project } from './todayData'
 
-export function HabitEditor({ habit, projects, close, tabs }: { habit?: Habit; projects: Project[]; close: () => void; tabs?: ReactNode }) {
+export function HabitEditor({ habit, projects, close, tabs, onRemove }: { habit?: Habit; projects: Project[]; close: () => void; tabs?: ReactNode; onRemove?: (notice: PlanUndo) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [type, setType] = useState<Habit['type']>(habit?.type ?? 'daily')
   const [error, setError] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const [busy, setBusy] = useState(false)
   useEffect(() => { dialog.current?.showModal() }, [])
 
@@ -45,7 +48,13 @@ export function HabitEditor({ habit, projects, close, tabs }: { habit?: Habit; p
       <label>角色<RoleInput value={habit?.role} /></label>
       <label>最小版本<input name="minimum" defaultValue={habit?.min} /></label>
       <div className="tools"><button className="primary" type="submit" disabled={busy}>保存习惯</button>
-        <button className="pill" type="button" onClick={() => dialog.current?.close()}>取消</button></div>
+        <button className="pill" type="button" onClick={() => dialog.current?.close()}>取消</button>
+        {habit && onRemove && <button type="button" className="pill" disabled={busy} onClick={async () => {
+          if (!deleting) { setDeleting(true); return }
+          setBusy(true)
+          try { onRemove(await removeHabit(db, habit.id)); dialog.current?.close() }
+          catch { setError('习惯删除失败'); setBusy(false) }
+        }}>{deleting ? '确认删除习惯及打卡记录' : '删除'}</button>}</div>
       {error && <p role="alert">{error}</p>}
     </form>
   </dialog>

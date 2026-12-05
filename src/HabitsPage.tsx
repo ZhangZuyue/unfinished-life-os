@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Card } from './TodayCards'
+import { PlanUndoNotice } from './PlanUndoNotice'
+import type { PlanUndo } from './planUndo'
 import { HabitEditor } from './HabitEditor'
 import { PageNav } from './PageNav'
 import { habitRule, habitStatistics, habitStreak, readHabits } from './habits'
@@ -17,6 +19,7 @@ export function HabitsPage() {
   const [showStreak, setShowStreak] = useState(false)
   const particles = useRef<HTMLDivElement>(null)
   const systemReduced = useReducedMotion()
+  const [removed, setRemoved] = useState<PlanUndo>()
   const [editor, setEditor] = useState<Habit | 'new'>()
   const saved = useLiveQuery(() => readPreferences())
   const data = useLiveQuery(() => readHabits(day), [day])
@@ -49,7 +52,8 @@ export function HabitsPage() {
       <div className="habits-board">{cards?.map(card => <HabitCard key={card.habit.id} {...card} day={day}
         showStreak={showStreak} spark={button => { if (particles.current) playTaskCompletion(button, particles.current, '#14D9C0') }}
         edit={() => setEditor(card.habit)} />)}</div>
-      {editor && <HabitEditor habit={editor === 'new' ? undefined : editor} projects={data?.projects ?? []}
+      {removed && <PlanUndoNotice notice={removed} dismiss={() => setRemoved(undefined)} />}
+      {editor && <HabitEditor onRemove={setRemoved} habit={editor === 'new' ? undefined : editor} projects={data?.projects ?? []}
         close={() => setEditor(undefined)} />}
     </main>
   </div>

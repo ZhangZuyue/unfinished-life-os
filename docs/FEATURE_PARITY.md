@@ -14,7 +14,7 @@
 | T02 | 任务反馈、粒子、数字滚动和烟花 | burst, render, fireworks | Today, TodayFireworks | PARTIAL | 待核对按压、背景烟花及两主题帧 | 无 | 用实际交互核对帧与减少动效 |
 | T03 | 专注、暂停、恢复、休息、示例快进 | pg-today, pomodoro controls | FocusCard, focusTimer | PARTIAL | 已补演示快进，待对照专注弱化 | 已接实际会话和防重复逻辑 | Chromium 验证四秒快进进入休息且不计入专注时长，长期计时与休息用已有测试 |
 | H01 | 习惯矩阵、趋势、分钟及今日建议 | pg-habits, habs, hstat | HabitsPage, TodayCards | PARTIAL | 已补打卡粒子、连续天数开关及今日提醒 | 每日及每周记录已接库 | 单测提醒防重及项目最近活动随真实记录撤销，已有打卡联动测试 |
-| P01 | 项目看板、休眠恢复、各进度模式 | pg-projects, pprog | ProjectsPage, projects | PARTIAL | 需核对休眠过渡与撤销 | 稳定 ID 已接任务习惯 | 核对状态历史及动效 |
+| P01 | 项目看板、休眠恢复、各进度模式 | pg-projects, pprog | ProjectsPage, projects | PARTIAL | 休眠与恢复采用 FLIP 过渡，状态和删除均可撤销 | 稳定 ID 已接任务习惯 | 单测事件撤销及独立历史保留，Playwright 验证项目与习惯删除撤销 |
 | L01 | 周主题、待安排池、拖拽、延期、角色目标 | pg-plan, 周计划事件 | PlanPage, WeekPlan | PARTIAL | 待逐项对照编辑和移动动效 | 计划与 Today 共用任务 | Playwright 补测编辑、删除、撤销、日期与 Today 同步 |
 | L02 | 月历、月主题、里程碑 | pg-plan, 月计划渲染 | PlanPeriodViews | PARTIAL | 待核对视图、弹窗与空态 | 已接库 | 核对编辑、删除及同步 |
 | L03 | 季度项目时间线、年度概览、12 月份 | pg-plan, 季年计划渲染 | PlanPeriodViews | PARTIAL | 待核对时间线与月份卡片 | 已接库 | 同尺寸对照及边界验证 |

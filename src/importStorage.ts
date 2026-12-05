@@ -38,6 +38,11 @@ export async function exportBackup(database: LifeDatabase, now = new Date()) {
 
 interface Recovery { id: 'previous'; rows: BackupRows }
 
+export async function preserveRecovery(database: LifeDatabase) {
+  const rows = await readRows(database)
+  await database.table<Recovery>('recovery').put({ id: 'previous', rows })
+}
+
 function replace(database: LifeDatabase, incoming?: BackupRows | null) {
   return database.transaction('rw', database.tables, async () => {
     const recovery = database.table<Recovery>('recovery')
