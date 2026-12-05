@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { roleFields, valueFields, dreamFields, visionFields, resourceFields } from './visionSchema'
 
 const number = z.number().nonnegative()
 const id = z.union([z.number().int(), z.string().min(1)]).transform(String)
@@ -31,6 +32,11 @@ const v1 = z.object({
   reviews: z.array(z.looseObject({ id, wk: monday, savedAt: timestamp, answers: reviewAnswers, stats: reviewStats })).default([]),
   goals: z.array(z.looseObject({ id, parent: id.nullish(), lv: z.enum(['year','quarter','month','week']), pk: name, t: name, done: z.boolean() })).default([]),
   milestones: z.array(z.looseObject({ id, mk: name, t: name, done: z.boolean() })).default([]),
+  roles: z.array(z.object({ id, ...roleFields })).default([]),
+  values: z.array(z.object({ id, ...valueFields })).default([]),
+  dreams: z.array(z.object({ id, ...dreamFields, proj: z.string().optional() })).default([]),
+  vision: z.array(z.object({ id, ...visionFields })).default([]),
+  resources: z.array(z.object({ id, ...resourceFields, proj: z.string().optional() })).default([]),
   settings: z.looseObject({ theme: z.enum(['dark','light']), calm: z.boolean() }).optional(),
   weekThemes: textMap.default({}), monthThemes: textMap.default({}), drafts: z.record(z.string(), reviewAnswers.partial()).default({}),
 })
@@ -63,12 +69,15 @@ export function migratePrototype(input: unknown) {
     if (label !== '未分类') warnings.add('无法唯一关联：' + label)
     return null
   }
-  const projects = withIds(data.projects, 'project')
+  const roles = withIds(data.roles, 'role').map((role, order) => ({ ...role, order }))
+  const projects = withIds(data.projects, 'project').map(project => ({
+    ...project, roleId: reference(roles, typeof project.r === 'string' ? project.r : undefined),
+  }))
   const occurrences = new Map<string, number>()
   const habits = data.habits.map(({ proj, w, hist, ...habit }) => {
     const occurrence = occurrences.get(habit.n) ?? 0
     occurrences.set(habit.n, occurrence + 1)
-    return { ...habit, id: JSON.stringify(['habit', habit.n, occurrence]), projectId: reference(projects, proj), w, hist }
+    return { ...habit, id: JSON.stringify(['habit', habit.n, occurrence]), projectId: reference(projects, proj), roleId: reference(roles, typeof habit.role === 'string' ? habit.role : undefined), w, hist }
   })
   const habitLogs = habits.flatMap(h => h.w.flatMap((value, i) => {
     if (h.type !== 'qty' && ![0,1,2,3].includes(value)) throw Error('无效打卡状态')
@@ -102,8 +111,12 @@ export function migratePrototype(input: unknown) {
     goals: goals.map(({ parent, ...goal }) => {
       const target = goals.find(g => g.id === 'goal:' + parent)
       if (parent != null && (!target || levels.indexOf(target.lv) >= levels.indexOf(goal.lv))) throw Error('目标父级无效')
-      return { ...goal, parentId: target?.id ?? null }
+      return { ...goal, parentId: target?.id ?? null, roleId: reference(roles, typeof goal.role === 'string' ? goal.role : undefined) }
     }),
+    roles, values: withIds(data.values, 'value'),
+    dreams: withIds(data.dreams, 'dream').map(({ proj, ...dream }) => ({ ...dream, projectId: reference(projects, proj) })),
+    vision: withIds(data.vision, 'vision').map(item => ({ ...item, roleId: reference(roles, item.role) })),
+    resources: withIds(data.resources, 'resource').map(({ proj, ...resource }) => ({ ...resource, projectId: reference(projects, proj) })),
     settings: data.settings ? [{ id: 'preferences', ...data.settings }] : [],
     weekThemes: entries(data.weekThemes), monthThemes: entries(data.monthThemes), drafts: entries(data.drafts),
   }

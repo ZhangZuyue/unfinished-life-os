@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { roleRecord, valueRecord, dreamRecord, visionRecord, resourceRecord } from './visionSchema'
 import { reviewAnswers, reviewStats } from './prototypeMigration'
 
 const identifier = z.string().min(1)
@@ -16,18 +17,21 @@ const tableSchemas = {
     done: z.boolean().optional(), completedByFocusSessionId: identifier.optional(), projectId: optionalReference, habitId: optionalReference,
     auto: z.looseObject({ habitId: optionalReference, dayIndex: z.int().min(0).max(6),
       previous: amount, changed: z.boolean() }).nullish() }),
-  projects: record({ n: identifier, st: projectStatus, lastActivityAt: timestamp.optional(),
+  projects: record({ n: identifier, roleId: optionalReference.optional(), st: projectStatus, lastActivityAt: timestamp.optional(),
     pmode: z.enum(['none', 'count', 'check', 'tasks', 'manual']).optional(),
     pv: z.number().nullable().optional(), pcur: amount.optional(), ptar: amount.optional(),
     punit: z.string().optional(), items: z.array(z.looseObject({ t: z.string(), done: z.boolean() })).optional() }),
-  habits: record({ n: identifier, projectId: optionalReference, type: z.enum(['qty', 'week', 'daily']) }),
+  habits: record({ n: identifier, roleId: optionalReference.optional(), projectId: optionalReference, type: z.enum(['qty', 'week', 'daily']) }),
   habitLogs: record({ habitId: identifier, date, value: amount, kind: z.enum(['minutes', 'status']), taskIds: z.array(identifier).optional() }),
   habitWeeks: record({ habitId: identifier, week: monday, value: amount, unit: z.enum(['minutes', 'count']) }),
   sessions: record({ at: timestamp, d: date, min: amount, projectId: optionalReference, taskId: optionalReference }),
   projectEvents: record({ at: timestamp, d: date, n: z.string(), from: z.string(), to: z.string(), projectId: optionalReference }),
   reviews: record({ wk: monday, savedAt: timestamp, answers: reviewAnswers, stats: reviewStats,
     period: z.object({ kind: z.enum(['month', 'quarter', 'year']), start: date, end: date }).optional() }),
-  goals: record({ lv: goalLevel, pk: identifier, t: identifier, done: z.boolean(), parentId: optionalReference }),
+  goals: record({ roleId: optionalReference.optional(), lv: goalLevel, pk: identifier, t: identifier, done: z.boolean(), parentId: optionalReference }),
+  roles: z.array(roleRecord).default([]), values: z.array(valueRecord).default([]),
+  dreams: z.array(dreamRecord).default([]), vision: z.array(visionRecord).default([]),
+  resources: z.array(resourceRecord).default([]),
   milestones: record({ mk: identifier, t: identifier, done: z.boolean() }),
   settings: record({ theme: z.enum(['dark', 'light']), calm: z.boolean(), energy: z.enum(['low', 'mid', 'high']).optional() }),
   weekThemes: record({ id: monday, value: z.string() }),
@@ -49,12 +53,13 @@ const envelope = z.strictObject({
 
 const references = {
   tasks: { projectId: 'projects', habitId: 'habits' },
-  habits: { projectId: 'projects' },
+  projects: { roleId: 'roles' }, habits: { projectId: 'projects', roleId: 'roles' },
+  dreams: { projectId: 'projects' }, resources: { projectId: 'projects' }, vision: { roleId: 'roles' },
   habitLogs: { habitId: 'habits' },
   habitWeeks: { habitId: 'habits' },
   sessions: { projectId: 'projects', taskId: 'tasks' },
   projectEvents: { projectId: 'projects' },
-  goals: { parentId: 'goals' },
+  goals: { parentId: 'goals', roleId: 'roles' },
 } as const
 
 export function parseNativeBackup(input: unknown) {

@@ -2,7 +2,7 @@
 
 - 参考文件 `reference/latest/unfinished-today-v2.html`，与同目录交接包的 `src/index.html` 字节一致。
 - SHA-256 `da132e898ef5e37cc51a46abfff5148b443b0cf87658e5d7aecc3db6b776642b`。
-- 归档 Git 提交见 `git log --diff-filter=A -- reference/latest/unfinished-today-v2.html`。正式工程对照起点 `41a6aca`。
+- 归档 Git 提交 `b7cfb7bf2bc6b586865f4a3607c01066e83e7f08`。正式工程对照起点 `41a6aca`。
 - 设计书 `DESIGN_v1_0_original.md`，辅以交接进度第 11 节、架构、设计规范和决策记录。
 - 状态取值为 PASS、PARTIAL、MISSING、DIFFERENT、DEFERRED、UNVERIFIED。PASS 需要行为与验证证据。
 
@@ -25,6 +25,6 @@
 | V03 | 三类梦想、状态、备注、转草稿、撤销及实现 | 792, 808, 813, 819–820 | 无 | MISSING | 缺页 | 需事务和项目 ID | 测转换、撤销及后续修改保护 |
 | V04 | 按角色的 1/3/5/10 年愿景矩阵 | 793, 809–810, 821 | 无 | MISSING | 缺页 | 需角色与年限唯一键 | 测可留空、跨年标签及刷新 |
 | V05 | 资源与项目关联、具备条件时解除阻塞、撤销 | 794, 811, 822 | 无 | MISSING | 缺页 | 需项目 ID 与事件事务 | 测项目状态与记录撤销 |
-| S01 | JSON 备份、恢复、清空保护 | snap/apply 534+, pg-settings | BackupPanel, nativeBackup, prototypeMigration | PARTIAL | 工程已有预览和确认 | 缺新版五类实体 | 回归两版 v1、原生备份和失败回滚 |
+| S01 | JSON 备份、恢复、清空保护 | snap/apply 534+, pg-settings | BackupPanel, nativeBackup, prototypeMigration | PARTIAL | 工程已有预览和确认 | 新版五类实体已建表，仍需页面及浏览器验证 | 回归两版 v1、原生备份和失败回滚 |
 | S02 | 构建版本、提交 SHA 和原型基准 | 工程验收要求 | 预览 release.json | PARTIAL | 缺界面版本信息 | 现有预览元数据在独立文件 | 验证线上构建及缓存 |
 | X01 | 双主题与响应式同视口、同数据对照 | CSS 及全部页面 | style.css | UNVERIFIED | 待 1920 / 1440 / 768 / 390 px 截图 | 以原型示例生成等效数据 | 保存对照与差异；动画另测 |

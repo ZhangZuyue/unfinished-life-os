@@ -124,3 +124,9 @@ Chromium 另通过 DevTools 安装条件检查。Firefox 的测试留一个空�
 - Pages 构建产物提交 aa750e75d3e0fd4233f4c15dffa6564e14106438。GitHub Pages 构建记录与预览仓库 main 指向该提交。公网 release.json 记录源码 SHA 和 11 个构建文件的 SHA-256，实测逐个匹配本地构建产物。
 - 公网 HTTPS 使用 Chromium 375 px 复核。安装条件检查通过，Service Worker 已接管预览路径，断网刷新、离线新增和完成任务、IndexedDB 刷新后读回，以及 JSON 下载、确认清空和导入恢复通过。
 - 现有 Pages https://zhangzuyue.github.io/unfinished-life-os/ 返回 HTTP 200，首页 SHA-256 与部署前一致。iPhone Safari 和 Android Chrome 真机安装、飞行模式重启、系统文件选择器的往返仍待实测。清空测试请使用专门创建的测试记录。
+
+## 最新 Claude 原型一致性专项
+
+已归档最新版 b7cfb7b。最新归档 Chromium 测试实际通过 176/176（smoke 31、features 15、link 19、pomo 20、suggest 11、plan 42、vision 38）。见 FEATURE_PARITY.md 的分项证据和剩余范围。
+
+Dexie v5 增量增加角色、价值观、梦想、愿景及资源。原型旧新版均可迁移，新字段纳入原生备份，角色及项目引用映射为稳定 ID。单测覆盖新版样本往返及无效数据拒绝，下一步实现愿景交互和隔离示例。

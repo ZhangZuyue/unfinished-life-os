@@ -52,7 +52,7 @@ function replace(database: LifeDatabase, incoming?: BackupRows | null) {
     for (const name of backupTables) {
       const table = database.table(name)
       await table.clear()
-      if (rows?.[name].length) await table.bulkAdd(rows[name])
+      if (rows?.[name]?.length) await table.bulkAdd(rows[name])
     }
     return true
   })

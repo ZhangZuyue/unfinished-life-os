@@ -31,6 +31,7 @@ export class LifeDatabase extends Dexie {
     })
     this.version(3).stores({ focusTimer: 'id' })
     this.version(4).stores({ habitLogs: 'id, habitId, date, [habitId+date], *taskIds' })
+    this.version(5).stores({ roles: 'id', values: 'id', dreams: 'id', vision: 'id, roleId', resources: 'id' })
   }
 }
 
