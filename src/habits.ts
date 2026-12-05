@@ -1,3 +1,4 @@
+import { findRole } from './visionData'
 import { db, type LifeDatabase } from './tasks'
 import { weekDates, type Project } from './todayData'
 import { habitValue, type Habit, type HabitLog } from './habitLogs'
@@ -19,7 +20,7 @@ export function habitRule(type: Habit['type'], target: number) {
 export function saveHabit(database: LifeDatabase, draft: HabitDraft, id?: string) {
   const habits = database.table<Habit, string>('habits')
   const projects = database.table<Project, string>('projects')
-  return database.transaction('rw', [habits, projects], async () => {
+  return database.transaction('rw', [habits, projects, 'roles'], async () => {
     const existing = id ? await habits.get(id) : undefined
     if (id && !existing) throw Error('找不到要编辑的习惯')
     if (existing && existing.type !== draft.type) throw Error('已有习惯的记录方式不能更改')
@@ -31,7 +32,7 @@ export function saveHabit(database: LifeDatabase, draft: HabitDraft, id?: string
         (draft.type === 'week' && target > 7))) throw Error(draft.type === 'week' ? '每周目标应为 1 至 7 次' : '请输入正整数分钟目标')
 
     const habit: Habit = { ...existing, ...draft, id: existing?.id ?? crypto.randomUUID(), n: name,
-      target, g: habitRule(draft.type, target), step: existing?.step || 10 }
+      roleId: await findRole(database, draft.role), target, g: habitRule(draft.type, target), step: existing?.step || 10 }
     await habits.put(habit)
     return habit.id
   })

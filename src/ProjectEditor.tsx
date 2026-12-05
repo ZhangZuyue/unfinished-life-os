@@ -1,3 +1,4 @@
+import { RoleInput } from './RoleInput'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { projectMode, progressModes, projectStatus, saveProject, type ProgressMode, type Project } from './projects'
 import { db } from './tasks'
@@ -30,7 +31,7 @@ export function ProjectEditor({ project, close }: { project?: Project; close: ()
     <h2 id="project-editor-title">{project ? '编辑项目' : '新建项目'}</h2>
     <form onSubmit={submit}>
       <label>项目名称<input name="name" required defaultValue={project?.n} /></label>
-      <label>角色<input name="role" defaultValue={project?.r} /></label>
+      <label>角色<RoleInput value={project?.r} /></label>
       <label className="project-field-wide">下一步<input name="next" defaultValue={project?.nx} /></label>
       <label>开始日期<input name="start" type="date" defaultValue={project?.ps} /></label>
       <label>结束日期<input name="end" type="date" defaultValue={project?.pe} /></label>

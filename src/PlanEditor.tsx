@@ -1,3 +1,4 @@
+import { RoleInput } from './RoleInput'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { db, type Task } from './tasks'
 import { savePlanTask, saveWeeklyGoal, type Goal } from './plan'
@@ -38,7 +39,7 @@ export function PlanEditor({ edit, parents, close }: { edit: PlanEdit; parents: 
       {edit.kind === 'task'
         ? <label>计划分钟<input name="minutes" type="number" required min={1} defaultValue={edit.task?.min ?? 20} /></label>
         : <>
-          <label>角色（可选）<input name="role" defaultValue={edit.goal?.role} /></label>
+          <label>角色（可选）<RoleInput value={edit.goal?.role} /></label>
           {parents.length > 0 && <label>上级目标（可选）<select name="parent" defaultValue={edit.goal?.parentId ?? ''}>
             <option value="">无</option>
             {parents.map(parent => <option key={parent.id} value={parent.id}>{parent.t}</option>)}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Card } from './TodayCards'
 import { PeriodNav } from './PlanControls'
+import { RoleInput } from './RoleInput'
 import { goalLevels, goalLevelLabels, goalTree, saveGoal, setGoalDone, type Goal } from './plan'
 import { db } from './tasks'
 import { weekDates } from './todayData'
@@ -105,7 +106,7 @@ function GoalEditor({ edit, day, year, goals, close }: { edit: GoalEdit; day: st
         {level === 'week' && <label>周内日期<input name="period" type="date" required defaultValue={existingKey || date} /></label>}
       </div>
       <label>目标内容<input name="title" required defaultValue={edit.goal?.t} /></label>
-      <label>角色（可选）<input name="role" defaultValue={edit.goal?.role ?? edit.parent?.role} /></label>
+      <label>角色（可选）<RoleInput value={edit.goal?.role ?? edit.parent?.role} /></label>
       <label>上级目标（可选）<select value={parent} onChange={e => setParent(e.target.value)}>
         <option value="">无</option>{options.map(goal => <option key={goal.id} value={goal.id}>{goal.t}</option>)}
       </select></label>

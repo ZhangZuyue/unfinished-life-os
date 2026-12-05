@@ -6,6 +6,7 @@ import { ProjectsPage } from './ProjectsPage'
 import { HabitsPage } from './HabitsPage'
 import { useCurrentPage } from './PageNav'
 import { ReviewPage } from './ReviewPage'
+import { VisionPage } from './VisionPage'
 import { SettingsPage } from './SettingsPage'
 import './style.css'
 
@@ -16,6 +17,7 @@ function App() {
     {page === 'habits' && <HabitsPage />}
     {page === 'projects' && <ProjectsPage />}
     {page === 'plan' && <PlanPage />}
+    {page === 'vision' && <VisionPage />}
     {page === 'settings' && <SettingsPage />}
     {page === 'review' && <ReviewPage />}
   </>

@@ -155,8 +155,25 @@ button { cursor: pointer; }
 .quick-dialog select { display: block; max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .quick-dialog label { min-width: 0; }
 
-.page-nav { display: flex; gap: 6px; margin: 0 0 16px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.page-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .page-nav a { display: block; padding: 8px 15px; border-radius: 10px; color: var(--muted); }
+.vision-toolbar, .vision-heading, .vision-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.vision-toolbar, .vision-heading { justify-content: space-between; }
+.vision-grid, .vision-columns { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vision-card { min-width: 0; overflow-wrap: anywhere; margin-bottom: 8px; }
+.vision-card h3, .vision-columns h2, .vision-resource h2 { margin: 0 0 6px; }
+.vision-card small, .vision-muted, .vision-matrix small { color: var(--muted); }
+.vision-card i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+.vision-card .vision-actions, .vision-resource { margin-top: 8px; }
+.vision-matrix-scroll { overflow: auto; }
+.vision-matrix { border-collapse: separate; border-spacing: 8px; min-width: 580px; width: 100%; text-align: left; table-layout: fixed; }
+.vision-matrix small { display: block; }
+.vision-cell { width: 100%; min-height: 56px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 8px; overflow-wrap: anywhere; }
+.vision-cell:hover { border-color: var(--warm); }
+.vision-editor form { display: grid; grid-template-columns: 1fr; }
+.vision-editor input:not([type=color]), .vision-editor select { width: 100%; }
+@media (max-width: 768px) { .vision-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .vision-grid, .vision-columns { grid-template-columns: 1fr; } }
 .page-nav a[aria-current=page] { color: var(--warm); background: var(--inset); font-weight: 800; }
 .habits-board { display: grid; gap: clamp(12px,1.2vw,20px); grid-template-columns: repeat(auto-fit,minmax(min(100%,380px),1fr)); align-items: start; }
 .habit-legend { margin-bottom: 14px; }

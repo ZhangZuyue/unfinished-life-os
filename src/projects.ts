@@ -1,3 +1,4 @@
+import { findRole } from './visionData'
 import type { Habit } from './habitLogs'
 import { dayKey, db, isCompleted, type LifeDatabase, type Task } from './tasks'
 
@@ -14,6 +15,7 @@ export interface Project {
   n: string
   st: ProjectStatus
   r?: string
+  roleId?: string | null
   nx?: string
   c?: string
   ps?: string
@@ -75,7 +77,7 @@ function validDate(date: string) {
 
 export function saveProject(database: LifeDatabase, draft: ProjectDraft, id?: string) {
   const projects = database.table<Project, string>('projects')
-  return database.transaction('rw', projects, async () => {
+  return database.transaction('rw', [projects, 'roles'], async () => {
     const current = id ? await projects.get(id) : undefined
     if (id && !current) throw Error('找不到要编辑的项目')
     const name = draft.name.trim()
@@ -101,7 +103,7 @@ export function saveProject(database: LifeDatabase, draft: ProjectDraft, id?: st
     }
     const project: Project = { ...current, ...patch, id: current?.id ?? crypto.randomUUID(),
       n: name, st: current?.st ?? draft.initialStatus, pmode: draft.mode, c: current?.c ?? '#14D9C0',
-      r: draft.role.trim(), nx: draft.next.trim(), ps: draft.start, pe: draft.end }
+      roleId: await findRole(database, draft.role), r: draft.role.trim(), nx: draft.next.trim(), ps: draft.start, pe: draft.end }
     await projects.put(project)
     return project.id
   })

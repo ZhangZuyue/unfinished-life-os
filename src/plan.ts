@@ -1,3 +1,4 @@
+import { findRole } from './visionData'
 import type { Habit, HabitLog } from './habitLogs'
 import type { Project } from './projects'
 import { db, type LifeDatabase, type Task } from './tasks'
@@ -9,6 +10,7 @@ export interface Goal {
   pk: string
   t: string
   role?: string
+  roleId?: string | null
   done: boolean
   parentId: string | null
 }
@@ -90,7 +92,7 @@ function assertGoalPeriod({ lv, pk }: GoalDraft) {
 export function saveGoal(database: LifeDatabase, draft: GoalDraft, id?: string, expectedLevel?: Goal['lv']) {
   assertGoalPeriod(draft)
   const goals = database.table<Goal, string>('goals')
-  return database.transaction('rw', goals, async () => {
+  return database.transaction('rw', [goals, 'roles'], async () => {
     const current = id ? await goals.get(id) : undefined
     if (id && (!current || (expectedLevel && current.lv !== expectedLevel))) throw Error('找不到该目标')
     const rank = goalLevels.indexOf(draft.lv)
@@ -103,7 +105,7 @@ export function saveGoal(database: LifeDatabase, draft: GoalDraft, id?: string, 
     }
     if (!draft.t.trim()) throw Error('请输入目标内容')
     return goals.put({ ...draft, id: current?.id ?? crypto.randomUUID(), t: draft.t.trim(),
-      role: draft.role?.trim() ?? '', done: current?.done ?? false })
+      roleId: await findRole(database, draft.role), role: draft.role?.trim() ?? '', done: current?.done ?? false })
   })
 }
 

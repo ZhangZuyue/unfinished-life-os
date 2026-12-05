@@ -8,6 +8,7 @@ export interface Habit {
   target?: number
   step?: number
   role?: string
+  roleId?: string | null
   min?: string
   projectId: string | null
 }

@@ -1,3 +1,4 @@
+import { RoleInput } from './RoleInput'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { saveHabit } from './habits'
 import type { Habit } from './habitLogs'
@@ -40,7 +41,7 @@ export function HabitEditor({ habit, projects, close }: { habit?: Habit; project
       <label>关联项目<select name="project" defaultValue={habit?.projectId ?? ''}><option value="">不关联</option>
         {projects.map(project => <option key={project.id} value={project.id}>{project.n}</option>)}
       </select></label>
-      <label>角色<input name="role" defaultValue={habit?.role} /></label>
+      <label>角色<RoleInput value={habit?.role} /></label>
       <label>最小版本<input name="minimum" defaultValue={habit?.min} /></label>
       <div className="tools"><button className="primary" type="submit" disabled={busy}>保存习惯</button>
         <button className="pill" type="button" onClick={() => dialog.current?.close()}>取消</button></div>
