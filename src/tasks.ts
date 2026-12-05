@@ -42,17 +42,21 @@ export function dayKey(now: Date, timeZone = 'Asia/Tokyo') {
   }).format(now)
 }
 
-export async function addTask(database: LifeDatabase, title: string, now = new Date(), habitId: string | null = null) {
+export async function addTask(database: LifeDatabase, title: string, now = new Date(), habitId: string | null = null, projectId: string | null = null) {
   const trimmed = title.trim()
   if (!trimmed) throw new Error('请输入行动名称')
-  return database.transaction('rw', [database.tasks, database.table('habits')], async () => {
+  return database.transaction('rw', [database.tasks, database.table('habits'), database.table('projects')], async () => {
     if (habitId) {
       const habit = await database.table<Habit>('habits').get(habitId)
       if (!habit || habit.type === 'qty') throw Error('无法关联该习惯')
     }
+    if (projectId) {
+      const project = await database.table('projects').get(projectId)
+      if (!project || project.st === 'dormant' || project.st === 'completed') throw Error('无法关联该项目')
+    }
     return database.tasks.add({
       id: crypto.randomUUID(), title: trimmed, date: dayKey(now),
-      projectId: null, habitId, completedAt: null,
+      projectId, habitId, completedAt: null,
     })
   })
 }

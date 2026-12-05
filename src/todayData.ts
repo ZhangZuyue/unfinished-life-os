@@ -12,16 +12,8 @@ export interface Preferences {
   breakMin?: number
 }
 
-export interface Project {
-  id: string
-  n: string
-  st: 'active' | 'blocked' | 'completed' | 'draft' | 'dormant'
-  last?: string
-  lastActivityAt?: string
-  nx?: string
-  c?: string
-}
-
+import type { Project } from './projects'
+export type { Project } from './projects'
 
 export const preferences = db.table<Preferences, string>('settings')
 
