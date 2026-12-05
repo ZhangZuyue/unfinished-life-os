@@ -4,6 +4,7 @@ import { addTask, db, dayKey, isCompleted, setCompleted, type Task } from './tas
 import { preferences, readToday, savePreference, todayActions, type Energy } from './todayData'
 import { FocusCard } from './FocusCard'
 import { setFocusTaskCompleted, timerTable } from './focusTimer'
+import { canCheckHabit } from './habitLogs'
 import { BackupPanel } from './BackupPanel'
 import { TodayFireworks } from './TodayFireworks'
 import { playTaskCompletion, useReducedMotion } from './todayMotion'
@@ -20,6 +21,7 @@ const dateHeading = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'n
 export function Today() {
   const [date, setDate] = useState(() => dayKey(new Date()))
   const [title, setTitle] = useState('')
+  const [habitId, setHabitId] = useState('')
   const [error, setError] = useState('')
   const [undo, setUndo] = useState<{ task: Task; sessionId?: string }>()
   const [celebration, setCelebration] = useState(false)
@@ -48,13 +50,15 @@ export function Today() {
   const light = saved?.theme === 'light'
   const calm = saved?.calm ?? false
   const reduced = calm || systemReduced
+  const availableHabits = data?.habits.filter(habit => canCheckHabit(habit, data.projects)) ?? []
   const { tasks, percent, done } = todayActions(data?.tasks ?? [], data?.projects ?? [], energy)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     try {
-      await addTask(db, title)
+      await addTask(db, title, new Date(), habitId || null)
       setTitle('')
+      setHabitId('')
       setError('')
       dialog.current?.close()
     } catch { setError('行动保存失败，请检查输入和浏览器存储。') }
@@ -128,6 +132,10 @@ export function Today() {
       <dialog ref={dialog} className="quick-dialog" aria-label="快速添加行动">
         <h2>快速添加行动</h2>
         <form onSubmit={submit}><label>行动名称<input required value={title} onChange={e => setTitle(e.target.value)} /></label>
+          {availableHabits.length > 0 && <label>关联习惯<select value={habitId} onChange={e => setHabitId(e.target.value)}>
+            <option value="">不关联</option>
+            {availableHabits.map(habit => <option key={habit.id} value={habit.id}>{habit.n}</option>)}
+          </select></label>}
           <button className="primary" type="submit">添加行动</button>
           <button className="pill" type="button" onClick={() => dialog.current?.close()}>关闭</button>
         </form>

@@ -147,3 +147,10 @@ button { cursor: pointer; }
 .focus-task select { flex: 1; }
 .focus-buttons { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
 .focus-start { border-color: var(--focus-accent); color: var(--text); }
+
+.habit-cell { width: 100%; }
+.habit-cell:not(:disabled):hover { border-color: var(--teal); }
+.habit-cell:not(:disabled):active { transform: scale(.9); }
+.habit-cell:disabled { opacity: .48; border-style: dashed; cursor: default; }
+.quick-dialog select { display: block; max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.quick-dialog label { min-width: 0; }

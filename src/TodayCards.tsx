@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { dayKey } from './tasks'
+import { canCheckHabit, habitValue, setManualCheck, type Habit, type HabitLog } from './habitLogs'
+import { db, dayKey } from './tasks'
 import type { readToday } from './todayData'
 
 export function Card({ children, className = '', label }: { children: ReactNode; className?: string; label: string }) {
@@ -47,8 +48,20 @@ export function ProgressRing({ percent, done, total, loading, reduced }: { perce
 
 export function TodayContext({ data, day }: { data?: Awaited<ReturnType<typeof readToday>>; day: string }) {
   const projects = data?.projects ?? []
-  const habits = data?.habits.filter(h => h.type !== 'qty' && !projects.some(p => p.id === h.projectId && p.st === 'dormant')) ?? []
-  const markers = ['', '✓', '休', '—']
+  const habits = data?.habits.filter(habit => canCheckHabit(habit, projects)) ?? []
+  const [error, setError] = useState('')
+  const pending = useRef(new Set<string>())
+  async function check(habit: Habit, date: string, log?: HabitLog) {
+    const key = habit.id + '/' + date
+    if (pending.current.has(key)) return
+    pending.current.add(key)
+    try {
+      await setManualCheck(db, habit.id, date, log?.value !== 1)
+      setError('')
+    } catch { setError('习惯打卡保存失败，请重试。') }
+    finally { pending.current.delete(key) }
+  }
+
   return <div className="today-column">
     <Card label="本周习惯" className="teal"><h2>本周习惯</h2>
       {!habits.length ? <p className="muted">本周还没有习惯。</p> : <table className="habit-grid">
@@ -56,11 +69,19 @@ export function TodayContext({ data, day }: { data?: Awaited<ReturnType<typeof r
           <th scope="col" className={date === day ? 'today-date' : ''} key={date}>{'一二三四五六日'[i]}</th>)}</tr></thead>
         <tbody>{habits.map(habit => <tr key={habit.id}><th scope="row">{habit.n}<small>{habit.g}</small></th>
           {data?.dates.map(date => {
-            const value = data.logs.find(log => log.habitId === habit.id && log.date === date)?.value ?? 0
-            return <td key={date}><span className={'habit-cell state-' + value}>{markers[value]}</span></td>
+            const log = data.logs.find(log => log.habitId === habit.id && log.date === date)
+            const value = habitValue(log)
+            const automatic = Boolean(log?.taskIds?.length)
+            const description = date > day ? '未到' : log?.value === 1 ? '已手动打卡，点击取消' : automatic
+              ? '已自动打卡，点击另存手动打卡' : value === 2 ? '计划休息' : value === 3 ? '不适用' : '未记录'
+            return <td key={date}><button type="button" className={'habit-cell state-' + value}
+              data-manual={log?.value === 1} disabled={date > day} aria-label={habit.n + ' ' + date}
+              aria-pressed={value === 1} aria-description={description} title={description}
+              onClick={() => void check(habit, date, log)}>{['', '✓', '休', '—'][value]}</button></td>
           })}
         </tr>)}</tbody>
       </table>}
+      {error && <p role="alert">{error}</p>}
     </Card>
     <Card label="项目" className="teal"><h2>项目</h2>
       {!projects.length ? <p className="muted">还没有项目。</p> : <ul className="project-list">{projects.map(project =>
