@@ -8,6 +8,8 @@ import { clearLocalData } from './importStorage'
 import { db } from './tasks'
 import { readPreferences, savePreference } from './todayData'
 
+declare const __BUILD_INFO__: { version: string; commit: string; prototypePath: string; prototypeSha: string }
+
 export function SettingsPage() {
   const saved = useLiveQuery(async () => (await readPreferences()) ?? null)
   const [preferenceStatus, setPreferenceStatus] = useState('')
@@ -45,8 +47,8 @@ export function SettingsPage() {
 
   return <div className="app" data-theme={light ? 'light' : 'dark'} data-calm={calm}>
     <main className="wrap">
-      <header className="today-header"><div><h1>设置</h1><p>偏好与记录保存在当前设备的浏览器中。</p></div></header>
       <PageNav page="settings" />
+      <header className="section-header"><div><h1>设置</h1><p>偏好与记录保存在当前设备的浏览器中。</p></div></header>
       <div className="settings-grid">
         <Card label="偏好">
           <h2>偏好</h2>
@@ -74,6 +76,13 @@ export function SettingsPage() {
         </Card>
         </>}
       </div>
+      <Card label="构建信息" className="build-info teal">
+        <h2>构建信息</h2>
+        <dl><div><dt>原型基准</dt><dd>{__BUILD_INFO__.version}</dd></div>
+          <div><dt>Git Commit</dt><dd><code data-build-commit>{__BUILD_INFO__.commit}</code></dd></div>
+          <div><dt>原型文件</dt><dd><code>{__BUILD_INFO__.prototypePath}</code></dd></div>
+          <div><dt>原型 SHA-256</dt><dd><code data-prototype-sha>{__BUILD_INFO__.prototypeSha}</code></dd></div></dl>
+      </Card>
       <dialog ref={dialog} className="quick-dialog settings-confirm" aria-labelledby="clear-title"
         onCancel={event => { if (clearBusy.current) event.preventDefault() }}>
         <h2 id="clear-title">确认清空本地数据</h2>

@@ -44,8 +44,8 @@ export function VisionPage() {
 
   return <div className="app" data-theme={prefs?.theme ?? 'dark'} data-calm={prefs?.calm ?? false}>
     <main className="wrap">
-      <header className="today-header"><div><h1>愿景</h1><p>角色、价值观、梦想、十年愿景与资源。</p></div></header>
-      <PageNav page="vision" />
+      <PageNav page="vision" quickAdd={tab === 'vision' ? undefined : () => setEdit({ table: tab })} />
+      <header className="section-header"><div><h1>愿景</h1><p>角色、价值观、梦想、十年愿景与资源。</p></div></header>
       <div className="vision-toolbar">
         <div className="plan-view-nav" role="group" aria-label="愿景视图">
           {Object.entries(views).map(([key, label]) => <button key={key} className="pill" aria-pressed={tab === key}

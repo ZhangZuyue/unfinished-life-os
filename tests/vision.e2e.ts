@@ -35,7 +35,7 @@ test('Vision tabs persist role edits, dream undo, resources, and matrix entries'
   await expect(page.getByRole('button', { name: '标记实现' })).toHaveCount(0)
   await page.getByRole('button', { name: '资源', exact: true }).click()
   await page.getByRole('button', { name: '添加资源' }).click()
-  await page.getByLabel('类型').selectOption('equipment')
+  await page.getByRole('dialog').locator('select[name=type]').selectOption('equipment')
   await page.getByLabel('名称', { exact: true }).fill('绘图板')
   await page.getByRole('button', { name: '保存' }).click()
   await expect(page.getByRole('heading', { name: '绘图板' })).toBeVisible()

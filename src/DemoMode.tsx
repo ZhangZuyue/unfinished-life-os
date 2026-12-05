@@ -1,6 +1,5 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { createDemoDatabase } from './demoData'
 import { db, selectDatabase, userDatabase } from './tasks'
 
 const Mode = createContext({ demo: false, busy: false, error: '', switchMode: () => {} })
@@ -29,6 +28,7 @@ export function DemoMode({ children }: { children: (key: string) => ReactNode })
         sample.close()
         if (saved) requestAnimationFrame(() => scrollTo(0, saved.scroll))
       } else {
+        const { createDemoDatabase } = await import('./demoData')
         const sample = await createDemoDatabase(userDatabase)
         previous.current = { hash: location.hash, scroll: scrollY }
         flushSync(() => {

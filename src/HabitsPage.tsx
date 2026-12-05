@@ -3,9 +3,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Card } from './TodayCards'
 import { HabitEditor } from './HabitEditor'
 import { PageNav } from './PageNav'
-import { habitRule, habitStatistics, readHabits } from './habits'
+import { habitRule, habitStatistics, habitStreak, readHabits } from './habits'
 import { adjustHabitMinutes, habitIsPaused, habitValue, setHabitStatus, type Habit } from './habitLogs'
 import { db, dayKey } from './tasks'
+import { playTaskCompletion, useReducedMotion } from './todayMotion'
 import { readPreferences, type Project } from './todayData'
 
 const statusLabels = ['未记录', '已完成', '计划休息', '不适用']
@@ -13,6 +14,9 @@ const marks = ['', '✓', '休', '—']
 
 export function HabitsPage() {
   const [day, setDay] = useState(() => dayKey(new Date()))
+  const [showStreak, setShowStreak] = useState(false)
+  const particles = useRef<HTMLDivElement>(null)
+  const systemReduced = useReducedMotion()
   const [editor, setEditor] = useState<Habit | 'new'>()
   const saved = useLiveQuery(() => readPreferences())
   const data = useLiveQuery(() => readHabits(day), [day])
@@ -34,13 +38,16 @@ export function HabitsPage() {
   const active = cards?.filter(card => !card.paused) ?? []
   return <div className="app" data-theme={saved?.theme ?? 'dark'} data-calm={saved?.calm ?? false}>
     <main className="wrap">
-      <header className="today-header"><div><h1>习惯</h1>
+      <PageNav page="habits" />
+      <header className="section-header"><div><h1>习惯</h1>
         <p>{cards ? '本周 ' + active.filter(card => card.stats.achieved).length + ' / ' + active.length + ' 个进行中的习惯已达标。没记录的日子不算失败。' : '读取中'}</p>
       </div><button className="pill" onClick={() => setEditor('new')}>新建习惯</button></header>
-      <PageNav page="habits" />
       {cards?.length === 0 && <p className="muted">还没有习惯。添加一个你想慢慢积累的习惯。</p>}
+      {cards && <button className="pill habit-streak" aria-pressed={showStreak} onClick={() => setShowStreak(!showStreak)}>{showStreak ? '隐藏连续天数' : '显示连续天数'}</button>}
+      {!systemReduced && !saved?.calm && <div className="completion-sparks" ref={particles} aria-hidden="true" />}
       {Boolean(cards?.length) && <p className="habit-legend muted">✓ 已完成 · 休 计划休息 · — 不适用</p>}
       <div className="habits-board">{cards?.map(card => <HabitCard key={card.habit.id} {...card} day={day}
+        showStreak={showStreak} spark={button => { if (particles.current) playTaskCompletion(button, particles.current, '#14D9C0') }}
         edit={() => setEditor(card.habit)} />)}</div>
       {editor && <HabitEditor habit={editor === 'new' ? undefined : editor} projects={data?.projects ?? []}
         close={() => setEditor(undefined)} />}
@@ -48,8 +55,8 @@ export function HabitsPage() {
   </div>
 }
 
-function HabitCard({ habit, stats, project, paused, day, edit }: {
-  habit: Habit; stats: ReturnType<typeof habitStatistics>; project?: Project; paused: boolean; day: string; edit: () => void
+function HabitCard({ habit, stats, project, paused, day, showStreak, spark, edit }: {
+  habit: Habit; stats: ReturnType<typeof habitStatistics>; project?: Project; paused: boolean; day: string; showStreak: boolean; spark: (button: HTMLElement) => void; edit: () => void
 }) {
   const [subtract, setSubtract] = useState(false)
   const [error, setError] = useState('')
@@ -58,15 +65,19 @@ function HabitCard({ habit, stats, project, paused, day, edit }: {
   const step = habit.step || 10
   const scale = Math.max(1, stats.goal, ...stats.trend.map(week => week.value))
 
-  async function logDay(date: string, reverse: boolean) {
+  async function logDay(date: string, reverse: boolean, button: HTMLElement) {
     if (pending.current.has(date)) return
     pending.current.add(date)
     try {
-      if (minutes) await adjustHabitMinutes(db, habit.id, date, reverse ? -step : step)
+      if (minutes) {
+        await adjustHabitMinutes(db, habit.id, date, reverse ? -step : step)
+        if (!reverse) spark(button)
+      }
       else {
         const value = stats.records.get(date)?.value ?? 0
         const next = ([1, 2, 3, 0] as const)[value] ?? 0
         await setHabitStatus(db, habit.id, date, next)
+        if (next === 1) spark(button)
       }
       setError('')
     } catch { setError('记录保存失败，请重试。') }
@@ -92,7 +103,7 @@ function HabitCard({ habit, stats, project, paused, day, edit }: {
           <button className={'habit-cell state-' + (minutes ? Number(value > 0) : value)}
             aria-label={habit.n + ' ' + date} aria-description={description + (automatic ? ' · 含任务自动打卡' : '')}
             title={description} aria-pressed={minutes ? undefined : value === 1} disabled={paused || date > day}
-            onClick={event => void logDay(date, subtract || event.shiftKey)}>
+            onClick={event => void logDay(date, subtract || event.shiftKey, event.currentTarget)}>
             {minutes ? value || '' : marks[value]}
           </button>
         </div>
@@ -101,7 +112,7 @@ function HabitCard({ habit, stats, project, paused, day, edit }: {
     {minutes && !paused && <button className="pill habit-subtract" aria-pressed={subtract} onClick={() => setSubtract(!subtract)}>
       {subtract ? '点击日期 −' : '点击日期 +'}{step} 分钟
     </button>}
-    <p className="muted">近 7 周累计 {stats.total} {stats.unit}</p>
+    <p className="muted">{showStreak && !minutes && '连续 ' + habitStreak(day, stats.dates, stats.records) + ' 天 · '}近 7 周累计 {stats.total} {stats.unit}</p>
     <ul className="habit-trend" aria-label="近 7 周趋势">{stats.trend.map(week => {
       const note = week.source === 'summary' ? '（周汇总）' : week.source === 'empty' ? '（无记录）' : ''
       return <li key={week.week} aria-label={week.week + ' ' + week.value + ' ' + stats.unit + note}

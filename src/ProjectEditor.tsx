@@ -1,9 +1,9 @@
 import { RoleInput } from './RoleInput'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { projectMode, progressModes, projectStatus, saveProject, type ProgressMode, type Project } from './projects'
 import { db } from './tasks'
 
-export function ProjectEditor({ project, close }: { project?: Project; close: () => void }) {
+export function ProjectEditor({ project, close, tabs }: { project?: Project; close: () => void; tabs?: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState<ProgressMode>(project ? projectMode(project) : 'none')
   const [error, setError] = useState('')
@@ -29,6 +29,7 @@ export function ProjectEditor({ project, close }: { project?: Project; close: ()
 
   return <dialog ref={dialog} className="quick-dialog project-editor" aria-labelledby="project-editor-title" onClose={close}>
     <h2 id="project-editor-title">{project ? '编辑项目' : '新建项目'}</h2>
+    {tabs}
     <form onSubmit={submit}>
       <label>项目名称<input name="name" required defaultValue={project?.n} /></label>
       <label>角色<RoleInput value={project?.r} /></label>

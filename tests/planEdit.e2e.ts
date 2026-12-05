@@ -17,6 +17,7 @@ test('plan edit, delete and undo share the same task with Today', async ({ page 
   await page.getByRole('button', { name: '确认删除' }).click()
   await expect(page.getByLabel('移动「安排创作」')).toHaveCount(0)
   await page.getByRole('button', { name: '撤销', exact: true }).click()
+  await expect(page.getByLabel('移动「安排创作」')).toBeVisible()
   await page.reload()
   await expect(page.getByLabel('移动「安排创作」')).toBeVisible()
 })

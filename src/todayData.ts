@@ -12,7 +12,7 @@ export interface Preferences {
   breakMin?: number
 }
 
-import type { Project } from './projects'
+import { projectActivity, type Project } from './projects'
 export type { Project } from './projects'
 
 export function readPreferences() {
@@ -55,12 +55,13 @@ export async function readToday(day: string) {
   const database = db
   return database.transaction('r', ['tasks', 'projects', 'habits', 'habitLogs', 'sessions'], async () => {
     const [tasks, projects, habits, logs, sessions] = await Promise.all([
-      database.tasks.where('date').equals(day).toArray(),
+      database.tasks.toArray(),
       database.table<Project>('projects').toArray(),
       database.table<Habit>('habits').toArray(),
-      database.table<HabitLog>('habitLogs').where('date').between(dates[0], dates[6], true, true).toArray(),
+      database.table<HabitLog>('habitLogs').toArray(),
       database.table<FocusSession>('sessions').toArray(),
     ])
-    return { tasks, projects, habits, logs, dates, sessions: sessions.filter(session => session.d === day) }
+    return { tasks: tasks.filter(task => task.date === day), projects: projectActivity(projects, tasks, habits, logs), habits,
+      logs: logs.filter(log => log.date >= dates[0] && log.date <= dates[6]), dates, sessions: sessions.filter(session => session.d === day) }
   })
 }

@@ -3,7 +3,7 @@ import type { Habit } from './habitLogs'
 import type { Project } from './projects'
 import { removeGoal, removePlannedTask, type PlanUndo } from './planUndo'
 import { RoleInput } from './RoleInput'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { db, type Task } from './tasks'
 import { savePlanTask, saveWeeklyGoal, type Goal } from './plan'
 
@@ -11,7 +11,7 @@ export type PlanEdit =
   | { kind: 'task'; date: string | null; task?: Task }
   | { kind: 'goal'; week: string; goal?: Goal }
 
-export function PlanEditor({ edit, parents, close, onRemove }: { edit: PlanEdit; parents: Goal[]; close: () => void; onRemove?: (notice: PlanUndo) => void }) {
+export function PlanEditor({ edit, parents, close, onRemove, tabs }: { edit: PlanEdit; parents: Goal[]; close: () => void; onRemove?: (notice: PlanUndo) => void; tabs?: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -41,6 +41,7 @@ export function PlanEditor({ edit, parents, close, onRemove }: { edit: PlanEdit;
   const title = edit.kind === 'task' ? edit.task ? '编辑任务' : '添加任务' : edit.goal ? '编辑周目标' : '添加周目标'
   return <dialog className="quick-dialog plan-editor" ref={dialog} aria-labelledby="plan-editor-title" onClose={close}>
     <h2 id="plan-editor-title">{title}</h2>
+    {tabs}
     <form onSubmit={save}>
       <label>{edit.kind === 'task' ? '行动名称' : '目标内容'}<input name="title" required
         defaultValue={edit.kind === 'task' ? edit.task?.title : edit.goal?.t} /></label>

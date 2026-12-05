@@ -2,29 +2,27 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addTask, db, dayKey, isCompleted, setCompleted, type Task } from './tasks'
 import { readPreferences, readToday, savePreference, todayActions, type Energy } from './todayData'
+import { QuickButton, QuickEditor, QuickTabs, type QuickKind } from './QuickEntry'
 import { PageNav } from './PageNav'
 import { FocusCard } from './FocusCard'
 import { setFocusTaskCompleted, timerTable } from './focusTimer'
+import { addHabitSuggestion, habitSuggestions } from './habitSuggestions'
+import { removePlannedTask } from './planUndo'
 import { canCheckHabit } from './habitLogs'
 import { TodayFireworks } from './TodayFireworks'
 import { playTaskCompletion, useReducedMotion } from './todayMotion'
 import { Card, ProgressRing, TodayContext } from './TodayCards'
 
 const energyLabels = { low: '低', mid: '普通', high: '充沛' }
-const greeting = {
-  low: '低精力：只做最小的一步就算数。',
-  mid: '先做一件小事，剩下的会跟上来。',
-  high: '状态不错，先啃最大的那块。',
-}
-const dateHeading = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' })
-
 export function Today() {
   const [date, setDate] = useState(() => dayKey(new Date()))
+  const [quickKind, setQuickKind] = useState<Exclude<QuickKind, 'task'>>()
   const [title, setTitle] = useState('')
   const [habitId, setHabitId] = useState('')
   const [projectId, setProjectId] = useState('')
   const [error, setError] = useState('')
   const [undo, setUndo] = useState<{ task: Task; sessionId?: string }>()
+  const [suggestion, setSuggestion] = useState<{ task: Task; message: string }>()
   const [celebration, setCelebration] = useState(false)
   const particles = useRef<HTMLDivElement>(null)
   const systemReduced = useReducedMotion()
@@ -55,6 +53,8 @@ export function Today() {
   const availableHabits = data?.habits.filter(habit => canCheckHabit(habit, data.projects)) ?? []
   const { tasks, percent, done } = todayActions(data?.tasks ?? [], data?.projects ?? [], energy)
 
+  const suggestions = data ? habitSuggestions(date, tasks, data.habits, data.logs, data.projects) : []
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     try {
@@ -74,6 +74,7 @@ export function Today() {
       const changed = sessionId ? await setFocusTaskCompleted(db, sessionId, completed)
         : await setCompleted(db, task.id, completed)
       if (!changed) return
+      setSuggestion(undefined)
       setCelebration(completed && !reduced)
       if (completed && button && particles.current) playTaskCompletion(button, particles.current)
       setUndo(current => completed ? { task, sessionId } : current?.task.id === task.id ? undefined : current)
@@ -88,12 +89,6 @@ export function Today() {
     {!reduced && <div className="completion-sparks" ref={particles} aria-hidden="true" />}
     {!reduced && percent === 100 && <TodayFireworks light={light} celebrate={celebration} />}
     <main className="wrap">
-      <header className="today-header"><div><h1>{dateHeading.format(new Date(date))}</h1><p>{greeting[energy]}</p></div>
-        <div className="tools">
-          <button className="pill" onClick={() => update({ theme: light ? 'dark' : 'light' })}>{light ? '深色版' : '浅色版'}</button>
-          <button className="pill" aria-pressed={calm} onClick={() => update({ calm: !calm })}>减少动效</button>
-        </div>
-      </header>
       <PageNav page="today" />
       <div className="today-grid">
         <Card className="hero" label="今日进度">
@@ -125,15 +120,32 @@ export function Today() {
                 </label>
               </li>
             })}</ul>
+            {suggestions.length > 0 && <div className="habit-suggestions">
+              <p className="muted">习惯提醒（点一下加入今日行动）</p>
+              {suggestions.map(({ habit, need, urgent }) => <button key={habit.id} className="pill" data-urgent={urgent}
+                onClick={async () => {
+                  try {
+                    const task = await addHabitSuggestion(db, habit.id)
+                    if (task) { setUndo(undefined); setSuggestion({ task, message: '已把「' + habit.n + '」加入今日行动' }) }
+                  } catch { setError('习惯提醒添加失败，请重试。') }
+                }}>+ {habit.n} · {habit.type === 'week' ? '本周还差 ' + need + ' 次' : '今天还没做'}</button>)}
+            </div>}
           </Card>
           <FocusCard timer={timer} tasks={tasks} sessions={data?.sessions ?? []} saved={saved}
             onTaskCompletion={(task, complete, sessionId) => void toggle(task, complete, undefined, sessionId)} />
         </div>
         <TodayContext data={data} day={date} />
       </div>
-      <button type="button" className="quick-add" aria-label="快速添加" onClick={() => dialog.current?.showModal()}>+</button>
+      <QuickButton open={() => dialog.current?.showModal()} />
+      {quickKind && <QuickEditor kind={quickKind} close={() => setQuickKind(undefined)} select={kind => {
+        if (kind === 'task') { setQuickKind(undefined); dialog.current?.showModal() }
+        else setQuickKind(kind)
+      }} />}
       <dialog ref={dialog} className="quick-dialog" aria-label="快速添加行动">
         <h2>快速添加行动</h2>
+        <QuickTabs selected="task" onSelect={kind => {
+          if (kind !== 'task') { dialog.current?.close(); setQuickKind(kind) }
+        }} />
         <form onSubmit={submit}><label>行动名称<input required value={title} onChange={e => setTitle(e.target.value)} /></label>
           {availableProjects.length > 0 && <label>所属项目<select value={projectId} onChange={e => setProjectId(e.target.value)}>
             <option value="">未分类</option>
@@ -149,6 +161,12 @@ export function Today() {
         {error && <p role="alert">{error}</p>}
       </dialog>
       {error && <p role="alert">{error}</p>}
+      {suggestion && !undo && <div className="undo-toast"><span role="status">{suggestion.message}</span>
+        <button className="pill" onClick={async () => {
+          if (!tasks.some(task => task.id === suggestion.task.id && !isCompleted(task))) { setSuggestion(undefined); return }
+          try { await removePlannedTask(db, suggestion.task.id, true); setSuggestion(undefined) }
+          catch { setError('无法撤销，任务已有后续活动。') }
+        }}>撤销</button><button className="pill" aria-label="关闭提示" onClick={() => setSuggestion(undefined)}>×</button></div>}
       {undo && <div className="undo-toast"><span role="status">完成了「{undo.task.title}」</span>
         <button className="pill" onClick={() => void toggle(undo.task, false, undefined, undo.sessionId)}>撤销</button></div>}
     </main>

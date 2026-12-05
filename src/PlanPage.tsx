@@ -34,8 +34,8 @@ export function PlanPage() {
 
   return <div className="app" data-theme={preferencesRow?.theme ?? 'dark'} data-calm={preferencesRow?.calm ?? false}>
     <main className="wrap">
-      <header className="today-header"><div><h1>计划</h1><p>从长期目标到每天的行动。</p></div></header>
       <PageNav page="plan" />
+      <header className="section-header"><div><h1>计划</h1><p>从长期目标到每天的行动。</p></div></header>
       <div className="plan-view-nav" role="group" aria-label="计划视图">
         {Object.entries(views).map(([key, title]) =>
           <button key={key} className="pill" aria-pressed={key === view} onClick={() => setView(key as View)}>{title}</button>)}

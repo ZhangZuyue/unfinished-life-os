@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { canCheckHabit, habitValue, setManualCheck, type Habit, type HabitLog } from './habitLogs'
+import { projectStatus } from './projects'
 import { db, dayKey } from './tasks'
 import type { readToday } from './todayData'
 
@@ -38,7 +39,7 @@ export function ProgressRing({ percent, done, total, loading, reduced }: { perce
   return <div className={'ring' + (percent === 100 ? ' full' : '')}>
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <circle className="track" cx="60" cy="60" r="54" />
-      <circle className="arc" cx="60" cy="60" r="54" pathLength="100" strokeDashoffset={100 - (percent ?? 0)} />
+      <circle className="arc" data-empty={!percent} cx="60" cy="60" r="54" pathLength="100" strokeDashoffset={100 - (percent ?? 0)} />
     </svg>
     <div className="ring-text"><output ref={output} aria-live="off" aria-label={percent == null ? '尚未安排' : percent + '%'}>—</output>
       <small>{loading ? '读取中' : total ? done + ' / ' + total + ' 完成' : '尚未安排'}</small>
@@ -84,10 +85,10 @@ export function TodayContext({ data, day }: { data?: Awaited<ReturnType<typeof r
       {error && <p role="alert">{error}</p>}
     </Card>
     <Card label="项目" className="teal"><h2>项目</h2>
-      {!projects.length ? <p className="muted">还没有项目。</p> : <ul className="project-list">{projects.map(project =>
-        <li key={project.id} className={project.st === 'dormant' ? 'dormant' : ''}>
+      {!projects.length ? <p className="muted">还没有项目。</p> : <ul className="project-list">{projects.filter(project => project.st !== 'completed').slice(0, 5).map(project =>
+        <li key={project.id} className={project.st === 'dormant' ? 'dormant' : project.st !== 'active' ? 'inactive-project' : ''}>
           <span className="task-dot" style={{ backgroundColor: project.c }} />
-          <div><strong>{project.n}</strong><small>{project.st === 'dormant' ? '休眠中' : project.nx}</small>
+          <div><strong>{project.n}</strong><small>{project.st === 'dormant' ? '休眠中' : projectStatus[project.st]}{project.nx && ' · ' + project.nx}</small>
             {project.lastActivityAt
               ? <small>最近活动 <time dateTime={project.lastActivityAt}>{dayKey(new Date(project.lastActivityAt)) === day
                 ? '今天' : dayKey(new Date(project.lastActivityAt))}</time></small>

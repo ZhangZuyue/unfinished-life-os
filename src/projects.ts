@@ -1,5 +1,5 @@
 import { findRole } from './visionData'
-import type { Habit } from './habitLogs'
+import { habitValue, type Habit, type HabitLog } from './habitLogs'
 import { dayKey, db, isCompleted, type LifeDatabase, type Task } from './tasks'
 
 export const projectStatus = {
@@ -166,12 +166,28 @@ export function changeProject(database: LifeDatabase, id: string, expected: Proj
   })
 }
 
+export function projectActivity(projects: Project[], tasks: Task[], habits: Habit[], logs: HabitLog[]) {
+  const recent = new Map<string, string>()
+  function mark(id: string | null, at: string | null) {
+    if (id && at && at > (recent.get(id) ?? '')) recent.set(id, at)
+  }
+  for (const task of tasks) if (isCompleted(task)) mark(task.projectId, task.completedAt)
+  const links = new Map(habits.map(habit => [habit.id, habit.projectId]))
+  for (const log of logs) if (habitValue(log) === 1 || (log.kind === 'minutes' && log.value > 0)) {
+    mark(links.get(log.habitId) ?? null, new Date(log.date + 'T00:00:00+09:00').toISOString())
+  }
+  return projects.map(project => {
+    const activity = recent.get(project.id)
+    return activity && activity > (project.lastActivityAt ?? '') ? { ...project, lastActivityAt: activity } : project
+  })
+}
+
 export function readProjects() {
   const database = db
-  return database.transaction('r', ['projects', 'tasks', 'habits'], async () => {
-    const [projects, tasks, habits] = await Promise.all([
-      database.table<Project>('projects').toArray(), database.tasks.toArray(), database.table<Habit>('habits').toArray(),
+  return database.transaction('r', ['projects', 'tasks', 'habits', 'habitLogs'], async () => {
+    const [projects, tasks, habits, logs] = await Promise.all([
+      database.table<Project>('projects').toArray(), database.tasks.toArray(), database.table<Habit>('habits').toArray(), database.table<HabitLog>('habitLogs').toArray(),
     ])
-    return { projects, tasks, habits }
+    return { projects: projectActivity(projects, tasks, habits, logs), tasks, habits }
   })
 }

@@ -56,10 +56,10 @@ export function ProjectsPage() {
 
   return <div className="app" data-theme={saved?.theme ?? 'dark'} data-calm={saved?.calm ?? false}>
     <main className="wrap">
-      <header className="today-header"><div><h1>项目</h1>
+      <PageNav page="projects" />
+      <header className="section-header"><div><h1>项目</h1>
         <p>休眠期间保留进度、任务和习惯，准备好后可以继续。</p></div>
         <button className="pill" onClick={() => setEditor('new')}>新建项目</button></header>
-      <PageNav page="projects" />
       <div className="projects-board" ref={board}>
         {columns.map(status => {
           const projects = data?.projects.filter(project => project.st === status) ?? []

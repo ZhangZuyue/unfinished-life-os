@@ -46,8 +46,8 @@ export function ReviewPage() {
 
   return <div className="app" data-theme={saved?.theme ?? 'dark'} data-calm={saved?.calm ?? false}>
     <main className="wrap">
-      <header className="today-header"><div><h1>复盘</h1><p>回顾实际投入与成果，写下下一阶段重点。</p></div></header>
       <PageNav page="review" />
+      <header className="section-header"><div><h1>复盘</h1><p>回顾实际投入与成果，写下下一阶段重点。</p></div></header>
       <div className="plan-view-nav" role="group" aria-label="复盘类型">{reviewKinds.map(option =>
         <button key={option} className="pill" aria-pressed={option === kind}
           onClick={() => { setKind(option); setOffset(0) }}>{reviewNames[option]}复盘</button>

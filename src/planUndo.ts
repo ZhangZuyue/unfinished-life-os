@@ -1,17 +1,18 @@
 import type { HabitLog } from './habitLogs'
 import type { Goal } from './plan'
 import type { FocusSession } from './focusTimer'
-import type { LifeDatabase } from './tasks'
+import { isCompleted, type LifeDatabase } from './tasks'
 
 export type PlanUndo = { title: string; restore: () => Promise<unknown> }
 
-export function removePlannedTask(database: LifeDatabase, id: string) {
+export function removePlannedTask(database: LifeDatabase, id: string, pendingOnly = false) {
   const logs = database.table<HabitLog>('habitLogs')
   const sessions = database.table<FocusSession>('sessions')
   const tables = [database.tasks, logs, sessions, database.table('focusTimer')]
   return database.transaction('rw', tables, async (): Promise<PlanUndo> => {
     const task = await database.tasks.get(id)
     if (!task) throw Error('任务已不存在')
+    if (pendingOnly && isCompleted(task)) throw Error('任务已完成')
     if ((await database.table('focusTimer').get('current'))?.taskId === id) throw Error('请先结束这项任务的专注计时')
     const checked = await logs.where('taskIds').equals(id).toArray()
     const focused = await sessions.where('taskId').equals(id).toArray()

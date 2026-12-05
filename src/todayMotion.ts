@@ -10,9 +10,9 @@ export function useReducedMotion() {
   return useSyncExternalStore(subscribe, () => matchMedia(motionQuery).matches)
 }
 
-export function playTaskCompletion(button: HTMLInputElement, layer: HTMLElement) {
+export function playTaskCompletion(button: HTMLElement, layer: HTMLElement, accent?: string) {
   const bounds = button.getBoundingClientRect()
-  const color = getComputedStyle(button).getPropertyValue('--orange')
+  const color = accent ?? getComputedStyle(button).getPropertyValue('--orange')
   for (let index = 0; index < 16; index++) {
     const spark = document.createElement('i')
     spark.style.left = (bounds.left + bounds.width / 2) + 'px'

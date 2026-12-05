@@ -47,6 +47,14 @@ export function summarizeHabitWeek(habit: Habit, dates: string[], records: Reado
   return { current, goal, unit, achieved: goal > 0 && current >= goal }
 }
 
+export function habitStreak(day: string, dates: string[], records: ReadonlyMap<string, HabitLog>) {
+  let index = dates.indexOf(day)
+  if (habitValue(records.get(day)) !== 1) index--
+  let count = 0
+  for (; index >= 0 && habitValue(records.get(dates[index])) === 1; index--) count++
+  return count
+}
+
 export function habitStatistics(habit: Habit, day: string, logs: HabitLog[], summaries: HabitWeek[]) {
   const records = new Map(logs.filter(log => log.habitId === habit.id).map(log => [log.date, log]))
   const historic = new Map(summaries.filter(row => row.habitId === habit.id).map(row => [row.week, row.value]))

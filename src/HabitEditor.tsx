@@ -1,11 +1,11 @@
 import { RoleInput } from './RoleInput'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { saveHabit } from './habits'
 import type { Habit } from './habitLogs'
 import { db } from './tasks'
 import type { Project } from './todayData'
 
-export function HabitEditor({ habit, projects, close }: { habit?: Habit; projects: Project[]; close: () => void }) {
+export function HabitEditor({ habit, projects, close, tabs }: { habit?: Habit; projects: Project[]; close: () => void; tabs?: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [type, setType] = useState<Habit['type']>(habit?.type ?? 'daily')
   const [error, setError] = useState('')
@@ -29,6 +29,7 @@ export function HabitEditor({ habit, projects, close }: { habit?: Habit; project
 
   return <dialog ref={dialog} className="quick-dialog habit-editor" aria-labelledby="habit-editor-title" onClose={close}>
     <h2 id="habit-editor-title">{habit ? '编辑习惯' : '新建习惯'}</h2>
+    {tabs}
     <form onSubmit={submit}>
       <label>习惯名称<input name="name" required defaultValue={habit?.n} /></label>
       <label>记录方式<select value={type} disabled={Boolean(habit)} onChange={e => setType(e.target.value as Habit['type'])}>
