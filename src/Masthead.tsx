@@ -36,8 +36,8 @@ export function Masthead() {
         <button className="pill" aria-pressed={prefs?.calm ?? false} onClick={() => update({ calm: !prefs?.calm })}>减少动效</button>
       </div>
     </header>
-    {mode.demo && <aside className="demo-banner"><span>正在看示例数据，所有修改只在本次示例中生效。</span>
-      <button className="pill primary" disabled={mode.busy} onClick={mode.switchMode}>回到我的数据</button></aside>}
+    {mode.demo && <aside className="demo-banner"><span>正在看示例数据，这里的任何修改都不会保存，也不会影响你的数据。</span>
+      <button className="prototype-button primary" disabled={mode.busy} onClick={mode.switchMode}>回到我的数据</button></aside>}
     {(mode.error || error) && <p role="alert">{mode.error || error}</p>}
   </>
 }

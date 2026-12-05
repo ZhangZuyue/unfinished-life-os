@@ -173,3 +173,7 @@ Settings 的导入预览增加五类愿景数据计数。Playwright 从最新 sn
 - 构建源码 eb30473302cb3afb2baae220bd9e9d16bc096865，产物提交 db8678351fc7c7e5927a056f0f03c6e501164e73。以正常快进发布到独立预览，线上设置页与 release.json 中的源码标识一致，12 个产物 SHA-256 均匹配。生产 main 仍为 2024d2dfa523c1aaaf914a1b789ae708f0e0a11b，生产首页哈希与发布前一致。
 - 41 项 Vitest、35 项 Chromium 常规场景、3 项截图采集及 Chromium／Firefox／WebKit 375 px PWA 回归通过。另在公网 HTTPS Chromium 390 px 验证愿景改名撤销、离线刷新后记录保持、示例隔离与 JSON 恢复。
 - 保存撤销按当前使用会话保留最近一次可撤销编辑，撤销结果写入 IndexedDB；刷新后数据仍有效。下一位接手可从视觉报告的 390 px 周计划余差和真机验收继续。
+
+## UI 高保真复核
+
+对照归档 v2 原始 CSS 恢复愿景标题和说明、子导航、矩阵、示例提示及回退按钮。Chromium 1440 与 390 px 对比双主题实际计算样式，愿景交互回归通过。

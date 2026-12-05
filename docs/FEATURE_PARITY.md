@@ -23,7 +23,7 @@
 | V01 | 角色增删改、启停排序、关联计数和改名 | 790–806, 814–818 | VisionPage, visionData | PARTIAL | 已完成双主题与四种视口目标页截图，细节仍待验收 | 稳定 ID 及改名联动 | Playwright 编辑刷新，单测计数来源、排序与删除撤销 |
 | V02 | 价值观增删改、描述与可留空 | 791, 807 | VisionPage | PARTIAL | 已完成双主题与四种视口目标页截图，细节仍待验收 | 独立表 | Playwright 新建，编辑删除交互待补测 |
 | V03 | 三类梦想、状态、备注、转草稿、撤销及实现 | 792, 808, 813, 819–820 | VisionPage, visionData | PARTIAL | 实现反馈帧待核对 | 事务与项目 ID | Playwright 转换、撤销及实现，单测后续修改保护 |
-| V04 | 按角色的 1/3/5/10 年愿景矩阵 | 793, 809–810, 821 | VisionPage, visionData | PARTIAL | 已完成双主题与四种视口目标页截图，细节仍待验收 | 角色与年限事务校验 | Playwright 空白格编辑、角色改名、刷新和 390 px |
+| V04 | 按角色的 1/3/5/10 年愿景矩阵 | 793, 809–810, 821 | VisionPage, visionData | PARTIAL | 已完成双主题与四种视口目标页截图，细节仍待验收 | 角色与年限事务校验；矩阵恢复原型列宽、状态、字体和间距 | Playwright 空白格编辑、角色改名、刷新和 390 px |
 | V05 | 资源与项目关联、具备条件时解除阻塞、撤销 | 794, 811, 822 | VisionPage, visionData | PARTIAL | 已完成双主题与四种视口目标页截图，细节仍待验收 | 项目 ID 与状态事件事务 | Playwright 新建，单测启动、撤销和防重 |
 | S01 | JSON 备份、恢复、清空保护 | snap/apply 534+, pg-settings | BackupPanel, nativeBackup, prototypeMigration | PARTIAL | 工程已有预览和确认 | 新版五类实体纳入迁移、预览和原生备份 | Playwright 验证最新原型导入和跨浏览器上下文原生恢复；旧版及失败回滚另有回归 |
 | S02 | 构建版本、提交 SHA 和原型基准 | 工程验收要求 | Settings 构建信息 | PASS | 页面显示名、源码提交与原型 SHA-256 | Vite 嵌入构建元数据 | 已核对公网 UI、release.json 与 12 个产物哈希 |
