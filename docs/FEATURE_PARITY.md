@@ -10,15 +10,15 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | G01 | 全局示例入口、提示及退出 | 245, 694–701 | DemoMode, PageNav, demoData | PASS | 全局入口与状态提示 | 独立内存库，相对东京日期 | Chromium 切页、修改、退出、刷新、重新进入；Vitest 跨年、禁止导出 |
 | G02 | 全局快速添加、撤销、主题与减少动效 | 245, openQA, toast | Today, PlanEditor, Settings | PARTIAL | 全局同位入口、快速弹窗和 N 快捷键，仍有撤销差异 | 偏好已存库 | Playwright 覆盖跨页标签切换和系统减少动效 |
-| T01 | 今日 Bento、精力、任务及进度环 | pg-today, render | Today, TodayCards | PARTIAL | 待同尺寸逐项查验 | 已接任务、会话与习惯 | 原 Playwright 覆盖部分状态，需同场景对照 |
-| T02 | 任务反馈、粒子、数字滚动和烟花 | burst, render, fireworks | Today, TodayFireworks | PARTIAL | 待核对按压、背景烟花及两主题帧 | 无 | 用实际交互核对帧与减少动效 |
-| T03 | 专注、暂停、恢复、休息、示例快进 | pg-today, pomodoro controls | FocusCard, focusTimer | PARTIAL | 已补演示快进，待对照专注弱化 | 已接实际会话和防重复逻辑 | Chromium 验证四秒快进进入休息且不计入专注时长，长期计时与休息用已有测试 |
+| T01 | 今日 Bento、精力、任务及进度环 | pg-today, render | Today, TodayCards | PARTIAL | 四视口对照，已对齐三列、环、日期和专注卡，信息密度仍有差异 | 已接任务、会话与习惯 | Playwright 同数据双主题和工作流 |
+| T02 | 任务反馈、粒子、数字滚动和烟花 | burst, render, fireworks | Today, TodayFireworks | PARTIAL | 按压、对勾、粒子及双主题烟花已记录关键帧 | 无 | Playwright 检查动画对象、Canvas 像素及系统减少动效；轨迹与原型仍需逐项复核 |
+| T03 | 专注、暂停、恢复、休息、示例快进 | pg-today, pomodoro controls | FocusCard, focusTimer | PARTIAL | 已补演示快进，待对照专注弱化 | 已接实际会话和防重复逻辑 | Chromium 验证四秒快进进入休息且不计入专注时长；长期计时与休息用已有测试 |
 | H01 | 习惯矩阵、趋势、分钟及今日建议 | pg-habits, habs, hstat | HabitsPage, TodayCards | PARTIAL | 已补打卡粒子、连续天数开关及今日提醒 | 每日及每周记录已接库 | 单测提醒防重及项目最近活动随真实记录撤销，已有打卡联动测试 |
 | P01 | 项目看板、休眠恢复、各进度模式 | pg-projects, pprog | ProjectsPage, projects | PARTIAL | 休眠与恢复采用 FLIP 过渡，状态和删除均可撤销 | 稳定 ID 已接任务习惯 | 单测事件撤销及独立历史保留，Playwright 验证项目与习惯删除撤销 |
 | L01 | 周主题、待安排池、拖拽、延期、角色目标 | pg-plan, 周计划事件 | PlanPage, WeekPlan | PARTIAL | 待逐项对照编辑和移动动效 | 计划与 Today 共用任务 | Playwright 补测编辑、删除、撤销、日期与 Today 同步 |
 | L02 | 月历、月主题、里程碑 | pg-plan, 月计划渲染 | PlanPeriodViews | PARTIAL | 待核对视图、弹窗与空态 | 已接库 | 核对编辑、删除及同步 |
 | L03 | 季度项目时间线、年度概览、12 月份 | pg-plan, 季年计划渲染 | PlanPeriodViews | PARTIAL | 待核对时间线与月份卡片 | 已接库 | 同尺寸对照及边界验证 |
-| L04 | 多级目标树及自动汇总 | pg-plan, 目标树事件 | GoalTreeView | PARTIAL | 待核对完整编辑流程 | 父子稳定 ID，待角色关联 | 单测删除上级保留子目标与撤销，跨期及保存用已有 Playwright |
+| L04 | 多级目标树及自动汇总 | pg-plan, 目标树事件 | GoalTreeView | PARTIAL | 待核对完整编辑流程 | 目标父子与角色用稳定 ID | 单测删除上级保留子目标与撤销，跨期及保存用已有 Playwright |
 | R01 | 周复盘与不可变历史 | pg-review, rstats | ReviewPage, review | PARTIAL | 入场动效及空态待核对 | 工程已有月季年统计 | 核对示例快照与帧 |
 | V01 | 角色增删改、启停排序、关联计数和改名 | 790–806, 814–818 | VisionPage, visionData | PARTIAL | 同尺寸对照待完成 | 稳定 ID 及改名联动 | Playwright 编辑刷新，单测计数来源、排序与删除撤销 |
 | V02 | 价值观增删改、描述与可留空 | 791, 807 | VisionPage | PARTIAL | 同尺寸对照待完成 | 独立表 | Playwright 新建，编辑删除交互待补测 |
@@ -27,4 +27,4 @@
 | V05 | 资源与项目关联、具备条件时解除阻塞、撤销 | 794, 811, 822 | VisionPage, visionData | PARTIAL | 同尺寸对照待完成 | 项目 ID 与状态事件事务 | Playwright 新建，单测启动、撤销和防重 |
 | S01 | JSON 备份、恢复、清空保护 | snap/apply 534+, pg-settings | BackupPanel, nativeBackup, prototypeMigration | PARTIAL | 工程已有预览和确认 | 新版五类实体纳入迁移、预览和原生备份 | Playwright 验证最新原型导入和跨浏览器上下文原生恢复；旧版及失败回滚另有回归 |
 | S02 | 构建版本、提交 SHA 和原型基准 | 工程验收要求 | Settings 构建信息 | PARTIAL | 页面显示源码与原型标识 | Vite 嵌入 SHA，独立预览仍待核对 | 验证线上构建及缓存 |
-| X01 | 双主题与响应式同视口、同数据对照 | CSS 及全部页面 | style.css | UNVERIFIED | 待 1920 / 1440 / 768 / 390 px 截图 | 以原型示例生成等效数据 | 保存对照与差异；动画另测 |
+| X01 | 双主题与响应式同视口、同数据对照 | CSS 及全部页面 | style.css | PARTIAL | 120 组双主题同条件截图，React 无页面级横溢 | 同一原型样本，工程禁止未来打卡 | 见视觉对照报告，仍需部分动画和视觉差异验收 |
