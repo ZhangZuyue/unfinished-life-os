@@ -66,7 +66,7 @@ test('375 px production PWA survives offline browser restart and upgrades withou
     await page.goto(url)
     await expect(page.locator('html')).toHaveAttribute('data-release', '1')
     try {
-      await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker?.controller))).toBe(true)
+      await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker?.controller)), { timeout: 20_000 }).toBe(true)
     } catch (error) {
       await testInfo.attach('service-worker-state', { contentType: 'application/json', body: JSON.stringify(await page.evaluate(async () => {
         const worker = navigator.serviceWorker

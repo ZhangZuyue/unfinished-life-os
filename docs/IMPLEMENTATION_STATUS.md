@@ -148,3 +148,5 @@ Settings 的导入预览增加五类愿景数据计数。Playwright 从最新 sn
 项目看板恢复为四个常用状态列，已完成项目归入可展开列表；周计划两张辅助卡按原型上下排列，习惯迁移保留原始排列。39 项之后的完整单测基线为 40 项，项目／习惯／备份专项五项 Playwright 通过。
 
 2026-12-05 视觉验收共 120 对截图，覆盖四视口、双主题和 15 个主页面／子视图。参见 docs/VISUAL_PARITY.md。Chromium 33 项 Playwright（含 3 项采样）通过；Vitest 40 项、类型、lint 和干净归档构建通过。真机及尚未达到像素／交互一致的事项见同份报告。接手从 FEATURE_PARITY 的 PARTIAL 项和对应可复现测试开始。
+
+375 px PWA 的 Chromium 和 Firefox 回归通过。WebKit 并行运行时有一次首次 Service Worker 控制等待超过 5 秒，放宽该断言的启动等待到 20 秒后，在独立 WebKit 进程复测通过，覆盖离线重启、IndexedDB、缓存升级和 JSON 备份恢复。未改变运行时实现。
