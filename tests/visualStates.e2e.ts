@@ -7,7 +7,7 @@ test('capture matching empty states, dialogs and interactive controls', async ({
   test.skip(process.env.PARITY_CAPTURE !== '1', 'Set PARITY_CAPTURE=1 to save interaction states')
   test.setTimeout(90_000)
   const output = resolve(process.env.PARITY_DIR ?? 'parity-results')
-  const original = pathToFileURL(resolve('reference/latest/unfinished-today-v2.html')).href
+  const original = pathToFileURL(resolve(process.env.PARITY_REFERENCE_FILE ?? 'reference/latest/unfinished-today-v2.html')).href
   const names: string[] = []
   await mkdir(output, { recursive: true })
   for (const width of [1440, 390]) {

@@ -32,3 +32,16 @@ npx playwright test parityAudit.e2e.ts visualStates.e2e.ts visionStyle.e2e.ts mo
 ```
 
 结果为 120 对静态页面及 28 对交互和空状态截图。静态截图无页面级横向溢出。390 px 深色十年愿景页原型与 React 分别为 930 和 929 px；1440 px 两侧为 900 px。390 px 深色月历仍相差 143 px，差异主要位于月历下方的任务和里程碑面板。
+
+## 本地副本复测
+
+将测试引用指向本机临摹副本，开跑前校验它和归档原型的 SHA-256 一致。以相同 Chromium、DPR 1、时钟、字体加载状态和合成记录拍摄。周复盘等数字滚动结束后再截图。
+
+```powershell
+$env:PARITY_CAPTURE='1'
+$env:PARITY_REFERENCE_FILE='parity-results/style-study/unfinished-today-v2-copy.html'
+$env:PARITY_DIR='parity-results/style-migration'
+npx playwright test --workers=3
+```
+
+保存 120 对页面截图和 28 对空态／交互截图，React 没有页面级横向溢出。报告入口在 style-migration 的 index.html 和 states.html。390 px 深色月历全页由上一版 1747 px 缩至 1689 px，副本为 1604 px；深色愿景十年矩阵为 929 px，副本为 930 px。设置的备份与恢复已拆卡，原生下载、导入确认、清空保护和构建信息继续使用正式工程。周复盘保留跨周期、实际统计、快照保护，以及防止把未来打卡计入当前周的原则。卡片信息密度和部分动效轨迹仍有视觉差异。

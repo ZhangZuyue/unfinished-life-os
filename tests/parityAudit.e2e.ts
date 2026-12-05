@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const capture = process.env.PARITY_CAPTURE === '1'
-const prototype = pathToFileURL(resolve('reference/latest/unfinished-today-v2.html')).href
+const archive = resolve('reference/latest/unfinished-today-v2.html')
+const reference = resolve(process.env.PARITY_REFERENCE_FILE ?? archive)
+const prototype = pathToFileURL(reference).href
 const preview = 'https://zhangzuyue.github.io/unfinished-life-os-preview/'
 const time = new Date('2026-12-02T01:00:00Z')
 const routes = ['today', 'projects', 'habits', 'plan', 'vision', 'review', 'settings']
@@ -20,6 +22,7 @@ test('capture prototype and React screens at fixed Tokyo date with equivalent de
   test.setTimeout(220_000)
   const output = resolve(process.env.PARITY_DIR ?? 'parity-results')
   await mkdir(output, { recursive: true })
+  expect(createHash('sha256').update(await readFile(reference)).digest('hex')).toBe(createHash('sha256').update(await readFile(archive)).digest('hex'))
   const metrics = []
   for (const [width, height] of widths) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, timezoneId: 'Asia/Tokyo' })
@@ -43,6 +46,13 @@ test('capture prototype and React screens at fixed Tokyo date with equivalent de
         ])
         await archived.locator('#pg-' + route).waitFor({ state: 'visible' })
         await react.locator('.app:visible a[aria-current="page"][href="#' + route + '"]').waitFor()
+        if (route === 'review') {
+          for (const page of [archived, react]) {
+            await page.bringToFront()
+            await page.waitForFunction(() => Array.from(document.querySelectorAll('.big2,.review-live .review-number'))
+              .some(node => node.getClientRects().length && node.textContent?.trim() === '105 分钟'))
+          }
+        }
         const views = tabs[route as keyof typeof tabs] ?? [['', '']]
         for (const [key, name] of views) {
           if (key) {
