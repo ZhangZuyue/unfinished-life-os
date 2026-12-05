@@ -5,6 +5,10 @@ export interface Habit {
   n: string
   type: 'week' | 'daily' | 'qty'
   g?: string
+  target?: number
+  step?: number
+  role?: string
+  min?: string
   projectId: string | null
 }
 
@@ -19,8 +23,12 @@ export interface HabitLog {
 
 export const habitWriteTables = ['habits', 'habitLogs', 'projects']
 
+export function habitIsPaused(habit: Habit, projects: { id: string; st: string }[]) {
+  return projects.some(project => project.id === habit.projectId && project.st === 'dormant')
+}
+
 export function canCheckHabit(habit: Habit, projects: { id: string; st: string }[]) {
-  return habit.type !== 'qty' && !projects.some(project => project.id === habit.projectId && project.st === 'dormant')
+  return habit.type !== 'qty' && !habitIsPaused(habit, projects)
 }
 
 export function habitValue(log?: HabitLog) {
@@ -31,13 +39,13 @@ async function findLog(database: LifeDatabase, habitId: string, date: string) {
   return database.table<HabitLog>('habitLogs').where('[habitId+date]').equals([habitId, date]).first()
 }
 
-async function accessLog(database: LifeDatabase, habitId: string, date: string) {
+async function accessLog(database: LifeDatabase, habitId: string, date: string, kind: HabitLog['kind'] = 'status') {
   const habit = await database.table<Habit>('habits').get(habitId)
   if (!habit) return
   const project = habit.projectId ? await database.table<{ id: string; st: string }>('projects').get(habit.projectId) : undefined
-  if (!canCheckHabit(habit, project ? [project] : [])) return
+  if (habitIsPaused(habit, project ? [project] : []) || (habit.type === 'qty') !== (kind === 'minutes')) return
   return (await findLog(database, habitId, date)) ?? {
-    id: habitId + '/' + date, habitId, date, kind: 'status' as const, value: 0,
+    id: habitId + '/' + date, habitId, date, kind, value: 0,
   }
 }
 
@@ -54,6 +62,24 @@ export function setManualCheck(database: LifeDatabase, habitId: string, date: st
     if (checked) log.value = 1
     else if (log.value === 1) log.value = 0
     await writeLog(database, log)
+  })
+}
+
+export function setHabitStatus(database: LifeDatabase, habitId: string, date: string, value: 0 | 1 | 2 | 3) {
+  return database.transaction('rw', habitWriteTables, async () => {
+    const log = await accessLog(database, habitId, date)
+    if (log) await writeLog(database, { ...log, value })
+  })
+}
+
+export function adjustHabitMinutes(database: LifeDatabase, habitId: string, date: string, delta: number) {
+  if (!Number.isSafeInteger(delta)) throw Error('请输入整数分钟')
+  return database.transaction('rw', habitWriteTables, async () => {
+    const log = await accessLog(database, habitId, date, 'minutes')
+    if (!log) return
+    const value = Math.max(0, log.value + delta)
+    if (!Number.isSafeInteger(value)) throw Error('分钟数超出范围')
+    await writeLog(database, { ...log, value })
   })
 }
 

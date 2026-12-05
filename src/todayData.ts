@@ -44,9 +44,9 @@ export function todayActions(tasks: Task[], projects: Project[], energy: Energy)
   return { tasks: [...pending, ...done], done: done.length, percent: progress(visible) }
 }
 
-export function weekDates(day: string) {
+export function weekDates(day: string, offset = 0) {
   const date = new Date(day)
-  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7)
+  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7 + offset * 7)
   return Array.from({ length: 7 }, () => {
     const key = date.toISOString().slice(0, 10)
     date.setUTCDate(date.getUTCDate() + 1)
