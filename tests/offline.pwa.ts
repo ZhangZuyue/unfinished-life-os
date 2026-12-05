@@ -122,14 +122,22 @@ test('375 px production PWA survives offline browser restart and upgrades withou
     })
     await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.ready).waiting))).toBe(true)
     await expect(page.locator('html')).toHaveAttribute('data-release', '1')
-    const next = await browser.newPage()
-    await page.close()
-    page = next
+    if (browserName === 'chromium') {
+      // Restart the profile so navigation cannot acquire the old worker while its last client closes.
+      await browser.close()
+      browser = await engine.launchPersistentContext(profile, options)
+      page = browser.pages()[0] ?? await browser.newPage()
+    } else {
+      // Keep WebKit's cache storage process alive as the old worker releases its last client.
+      const next = await browser.newPage()
+      await page.close()
+      page = next
+    }
     await page.goto(url)
     await expect.poll(async () => {
       if (await page.locator('html').getAttribute('data-release') !== '2') await page.reload()
       return page.locator('html').getAttribute('data-release')
-    }).toBe('2')
+    }, { timeout: 20_000 }).toBe('2')
     await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter(key => key.startsWith('unfinished-shell:')).length)).toBe(1)
     const names = await page.evaluate(() => caches.keys())
     expect(names).not.toContain(firstCache)

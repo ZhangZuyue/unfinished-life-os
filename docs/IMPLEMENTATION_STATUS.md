@@ -191,3 +191,5 @@ Plan 恢复周期箭头、主题占位、日历日期文案、里程碑勾选与
 本地副本作为 Playwright 参考，开跑校验与归档字节一致。四档双主题 120 对全页、28 对空态和交互对照，42 项 Chromium Playwright、41 项 Vitest、lint、类型与 build 通过。详见 HIGH_FIDELITY_AUDIT 本地副本复测。
 
 独立预览源码 4df49a02de680942b7b6ba9c08e20b1d4eff4717，静态产物 da50c853c2129cbfcfbeb0ad069fa33a7c924e21，均正常推送。公网 390 px Chromium 复核设置构建信息、愿景矩阵、Today 表单、示例、持久化撤销、离线与 JSON 恢复。12 个公开资源 SHA-256 匹配。生产 main 及公开首页哈希与部署前一致。
+
+离线回归 Chromium 在测试中用同一浏览器配置完整重启，避免新导航抢到旧 Service Worker；Firefox 本地通过。Windows WebKit 本地模拟在本轮存在首个 Service Worker 接管波动，隔离复测仍可遇到超时；公网 HTTPS 上 WebKit 的 390 px 构建 SHA 与离线刷新已单独验证通过。未改动运行时 Service Worker。
