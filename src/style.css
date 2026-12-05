@@ -312,3 +312,15 @@ button { cursor: pointer; }
 .review-answers { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 12px; margin-top: 12px; }
 .review-answers dt { font-weight: 700; color: var(--muted); }
 .review-answers dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.review-charts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); gap: 12px; margin-block: 12px; }
+.review-chart-key { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: .88em; margin-bottom: 10px; }
+.review-chart-key span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-inline-end: 5px; background: var(--teal); }
+.review-chart-key span:nth-child(2)::before { background: var(--warm); }
+.review-chart-list { display: grid; gap: 8px; }
+.review-chart-list li { display: grid; grid-template-columns: minmax(56px,auto) minmax(0,1fr) minmax(40px,auto); gap: 8px; align-items: center; font-size: .85em; font-variant-numeric: tabular-nums; }
+.review-chart-list li > span { text-align: end; overflow-wrap: anywhere; }
+.review-chart-bars { display: grid; gap: 3px; }
+.review-chart-track { background: var(--inset); border-radius: 3px; height: 6px; overflow: hidden; }
+.review-chart-track i { display: block; height: 100%; border-radius: inherit; background: var(--teal); transition: width .35s; }
+.review-chart-track:nth-child(2) i { background: var(--warm); }
