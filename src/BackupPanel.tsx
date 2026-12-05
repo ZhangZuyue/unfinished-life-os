@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './tasks'
-import { importPreview, previewFile, restorePrevious } from './importStorage'
+import { exportBackup, importPreview, previewFile, restorePrevious } from './importStorage'
 import type { BackupPreview } from './importStorage'
 
-export function PrototypeImport() {
+export function BackupPanel() {
   const [plan, setPlan] = useState<BackupPreview>()
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
@@ -25,21 +25,41 @@ export function PrototypeImport() {
     try {
       if (restore) await restorePrevious(db)
       else if (plan) await importPreview(db, plan)
-      setStatus(restore ? '已恢复本地副本' : '已导入 v1 备份')
+      setStatus(restore ? '已恢复本地副本' : plan?.format === 'native' ? '已导入原生备份' : '已导入 v1 备份')
       setRestore(false)
       setPlan(undefined)
     } catch { setStatus('写入失败，原有记录已保留。') }
     finally { setBusy(false) }
   }
 
-  return <section><h2>原型数据迁移</h2><fieldset disabled={busy}>
-    <label>选择 v1 备份<input type="file" accept=".json,application/json" onChange={e => {
+  async function download() {
+    setBusy(true)
+    setStatus('')
+    try {
+      const { blob, filename } = await exportBackup(db)
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = filename
+      document.body.append(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setStatus('已生成完整备份')
+    } catch {
+      setStatus('无法生成备份，请检查本地数据和文件大小。')
+    } finally { setBusy(false) }
+  }
+
+  return <section><h2>备份与恢复</h2><fieldset disabled={busy}>
+    <button onClick={() => void download()}>下载完整备份</button>
+    <label>选择 JSON 备份<input type="file" accept=".json,application/json" onChange={e => {
       const file = e.target.files?.[0]
       e.target.value = ''
       void preview(file)
     }} /></label>
     {Boolean(recovery) && <button onClick={() => { setRestore(true); setPlan(undefined); setStatus('') }}>恢复上次替换前的副本</button>}
-    {plan && <div><p>任务 {plan.rows.tasks.length} 项 · 项目 {plan.rows.projects.length} 个 · 习惯 {plan.rows.habits.length} 个</p>
+    {plan && <div><p>{plan.exportedAt ? `原生备份 · 导出于 ${plan.exportedAt}` : '原型 v1 备份'}</p><p>任务 {plan.rows.tasks.length} 项 · 项目 {plan.rows.projects.length} 个 · 习惯 {plan.rows.habits.length} 个</p>
       <p>逐日记录 {plan.rows.habitLogs.length} 条 · 历史周汇总 {plan.rows.habitWeeks.length} 条（无逐日明细） · 复盘快照 {plan.rows.reviews.length} 份</p>
       {plan.warnings.map(message => <p key={message}>{message}</p>)}</div>}
     {(plan || restore) && <div><p>确认后将替换当前全部工程数据。替换前会自动保存本地副本。</p>
