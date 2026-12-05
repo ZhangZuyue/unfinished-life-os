@@ -1,27 +1,7 @@
 # Unfinished — Life OS
 
-A personal Life OS for unfinished goals, habits, projects, and new beginnings.
+本地优先的人生规划工具。main 发布现有 GitHub Pages 原型；当前开发分支提供 React + TypeScript + Vite 工程的第一条可用流程。开发环境使用 Node 26 和 npm。
 
-允许中断、允许重新开始的个人生活管理系统。目前是一个可交互的前端原型，单文件，无需构建。
+运行 `npm ci` 后用 `npm run dev` 开发。验证命令为 `npm run lint`、`npm run build`（含类型检查）、`npm test` 和 `npm run test:e2e`。首次运行浏览器测试需执行 `npx playwright install chromium`。
 
-## 运行
-
-直接用浏览器打开 `index.html`。也可以在仓库的 Settings → Pages 里选择 `main` 分支根目录，用 GitHub Pages 访问。
-
-## 已实现的页面
-
-- **今日**：进度环、今日行动（完成、撤销、精力切换重排）、番茄钟专注模式（其余区域压暗）、本周习惯、项目状态；全部完成时放烟花，点击空白处可再放。
-- **项目**：进行中 / 等待资源 / 休眠 / 草稿 四列；休眠（记录原因与复查日期）和恢复（带出上次进度和下一步）；休眠项目的任务自动从今日隐藏。
-- **习惯**：每周 N 次、每天、累计分钟三种类型；未记录不算失败；可选的连续天数。
-- **计划**：周视图，拖动或用菜单移动任务、延期到明天、待安排池、本周主题、习惯矩阵。
-- 深色 / 浅色主题，减少动效开关，并尊重系统的 `prefers-reduced-motion`。
-
-## 已知限制
-
-- 数据只在页面内存里，刷新会重置（尚无本地存储、JSON 导出导入）。
-- 计划页只有周视图；复盘、设置页尚未实现。
-- 未在真机或多浏览器上做完整测试。
-
-## 路线
-
-参见 [docs/DESIGN.md](docs/DESIGN.md)。下一步：本地持久化与 JSON 备份恢复、基础周复盘。
+[工程进度与接手位置](docs/IMPLEMENTATION_STATUS.md) · [编码规则](AGENTS.md) · [Claude 交接资料](reference/Unfinished-LifeOS-handoff-2026-12-05/README.md) · [原型源码](reference/Unfinished-LifeOS-handoff-2026-12-05/src/index.html)

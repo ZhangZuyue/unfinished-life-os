@@ -13,3 +13,11 @@ Windows Chromium，Python Playwright 1.65.3。给每个脚本显式传入交接�
 3. 依次迁移 Today、Projects、Habits、Focus、Plan、Review、Settings。每页对照归档原型，测双主题、减少动效、键盘与手机。Plan 另测五个视图及父目标汇总。
 4. 验证东京跨日及周/月/季/年边界、后台计时恢复、PWA 离线写入和升级。切换 Pages 前通过 A01–A15 并验证导出可恢复。
 5. 新产品设计按交接包 04-NEXT-STEPS 和用户 P3 顺序处理，未决设计留给 Claude。
+
+## 已完成的首条工程流程
+
+React + TypeScript + Vite、Tailwind、Dexie、Vitest 和 Playwright 已接通。src/tasks.ts 使用独立版本 1 数据库 unfinished-life-os-engineering，任务使用 UUID，预留 projectId/habitId。原型 localStorage 保留。src/main.tsx 可在东京当天添加、完成、取消完成任务。界面仅供工程验证，完整视觉迁移待做。
+
+验证通过：类型检查、lint、生产构建、2 项 Vitest、375/1440 px 两项 Chromium E2E。npm audit 报告 0 项。E2E 点击后等待 IndexedDB 提交及 React 订阅刷新，再断言复选框与进度。线上根地址 HTTP 200。
+
+接手位置：从 src/tasks.ts 开始扩展 projects、habits、habitLogs 和周汇总表，先以交接原型 snap() 的完整输出建立 v1 迁移测试，再接导入入口。尚待覆盖同名引用、故障回滚、示例隔离、PWA、全部功能页和视觉对照。
