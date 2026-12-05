@@ -107,9 +107,9 @@ export function FocusCard({ timer, tasks, sessions, saved, onTaskCompletion }: P
           : { type: 'start', focusMin, breakMin, taskId: selected || null })}>
           {running ? '暂停' : timer ? '继续' : '开始专注'}
         </button>
-        {timer && !resting && duration - remaining >= minute &&
+        {timer && !timer.simulated && !resting && duration - remaining >= minute &&
           <button className="pill" onClick={() => void perform({ type: 'finish', timer })}>提前结束并记录</button>}
-        {timer && db.isDemo && <button className="pill" onClick={() => void perform({ type: 'demo-skip', timer })}>演示快进</button>}
+        {db.isDemo && <button className="pill" disabled={timer?.simulated} onClick={() => void perform({ type: 'demo-skip', timer: timer ?? null, breakMin })}>演示快进</button>}
         {timer && <button className="pill" onClick={() => void perform({ type: 'reset', timer })}>{resting ? '跳过休息' : '重置'}</button>}
       </div>
     </fieldset>

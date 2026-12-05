@@ -1,6 +1,6 @@
 import { dayKey, type LifeDatabase } from './tasks'
 import type { Project } from './projects'
-import { dreamRecord, resourceRecord, roleRecord, valueRecord, visionRecord, type Dream, type LifeRole, type Resource, type Vision } from './visionSchema'
+import { dreamRecord, resourceRecord, roleRecord, valueRecord, visionRecord, type Dream, type LifeRole, type LifeValue, type Resource, type Vision } from './visionSchema'
 
 const linkedTables = ['projects', 'habits', 'goals', 'vision'] as const
 type Linked = { id: string; roleId?: string | null; role?: string; r?: string }
@@ -13,7 +13,7 @@ export async function findRole(database: LifeDatabase, name?: string) {
 export function readVision(database: LifeDatabase) {
   return database.transaction('r', ['roles', 'values', 'dreams', 'vision', 'resources', ...linkedTables.slice(0, 3)], async () => {
     const [roles, values, dreams, vision, resources, projects, habits, goals] = await Promise.all([
-      database.table<LifeRole>('roles').toArray(), database.table<import('./visionSchema').LifeValue>('values').toArray(),
+      database.table<LifeRole>('roles').toArray(), database.table<LifeValue>('values').toArray(),
       database.table<Dream>('dreams').toArray(), database.table<Vision>('vision').toArray(),
       database.table<Resource>('resources').toArray(), database.table<Project>('projects').toArray(),
       database.table<Linked>('habits').toArray(), database.table<Linked>('goals').toArray(),

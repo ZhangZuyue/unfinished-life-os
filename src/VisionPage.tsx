@@ -44,7 +44,7 @@ export function VisionPage() {
 
   return <div className="app" data-theme={prefs?.theme ?? 'dark'} data-calm={prefs?.calm ?? false}>
     <main className="wrap">
-      <PageNav page="vision" quickAdd={tab === 'vision' ? undefined : () => setEdit({ table: tab })} />
+      <PageNav page="vision" quickAdd={() => setEdit(tab === 'vision' ? { table: 'vision', roleId: null, role: '', year: 1 } : { table: tab })} />
       <header className="section-header"><div><h1>愿景</h1><p>角色、价值观、梦想、十年愿景与资源。</p></div></header>
       <div className="vision-toolbar">
         <div className="plan-view-nav" role="group" aria-label="愿景视图">
@@ -102,7 +102,7 @@ export function VisionPage() {
             })}</div></section>
         }) : <p className="vision-muted">{empty.resources}</p>)}
       </>}
-      {edit && <VisionEditor edit={edit} projects={data?.projects ?? []} close={() => setEdit(undefined)}
+      {edit && <VisionEditor edit={edit} roles={data?.roles ?? []} projects={data?.projects ?? []} close={() => setEdit(undefined)}
         onDelete={async () => { await action(() => deleteVisionEntry(db, edit.table, edit.row!.id), '记录已删除'); setEdit(undefined) }} />}
       {notice && <div className="undo-toast"><span role="status">{notice.message}</span>
         {notice.undo && <button className="pill" onClick={() => void action(notice.undo!, '已撤销')}>撤销</button>}
@@ -132,8 +132,8 @@ function VisionMatrix({ roles, entries, year, show }: { roles: LifeRole[]; entri
   </div>
 }
 
-function VisionEditor({ edit, projects, close, onDelete }: {
-  edit: Edit; projects: { id: string; n: string }[]; close: () => void; onDelete: () => Promise<void>
+function VisionEditor({ edit, roles, projects, close, onDelete }: {
+  edit: Edit; roles: LifeRole[]; projects: { id: string; n: string }[]; close: () => void; onDelete: () => Promise<void>
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState('')
@@ -150,7 +150,7 @@ function VisionEditor({ edit, projects, close, onDelete }: {
     try {
       if (edit.table === 'roles') await saveRole(db, { n: fields.n, d: fields.d, c: fields.c, on: fields.on === 'yes' }, edit.row?.id)
       else {
-        const patch = edit.table === 'vision' ? { ...fields, roleId: edit.roleId, role: edit.role, yr: edit.year }
+        const patch = edit.table === 'vision' ? { t: fields.t, roleId: fields.roleId || null, role: fields.roleId ? '' : edit.roleId ? '' : edit.role, yr: Number(fields.yr) }
           : edit.table === 'resources' ? { ...fields, projectId: fields.projectId || null }
           : edit.table === 'dreams' ? { ...fields, projectId: edit.row?.projectId ?? null } : fields
         await saveVisionEntry(db, edit.table, patch, edit.row?.id)
@@ -187,7 +187,9 @@ function VisionEditor({ edit, projects, close, onDelete }: {
         <label>备注（可选）<input name="note" defaultValue={edit.row?.note} /></label>
       </>}
       {edit.table === 'vision' && <>
-        <p>{edit.role || '未指定角色'} · {edit.year} 年后</p>
+        {select('roleId', '角色', { '': !edit.roleId && edit.role ? edit.role : '不指定',
+          ...Object.fromEntries(roles.filter(role => role.on || role.id === edit.roleId).map(role => [role.id, role.n])) }, edit.roleId ?? '')}
+        {select('yr', '年限', Object.fromEntries(horizons.map(yr => [yr, yr + ' 年后'])), String(edit.year))}
         <label>愿景<input name="t" required defaultValue={edit.row?.t} /></label>
       </>}
       {edit.table === 'resources' && <>

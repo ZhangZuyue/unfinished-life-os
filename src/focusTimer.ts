@@ -15,6 +15,7 @@ export interface FocusTimer {
   remaining: number
   deadline: number | null
   breakDuration: number
+  simulated?: boolean
   taskId: string | null
   taskTitle: string | null
 }
@@ -31,7 +32,8 @@ export interface FocusSession {
 type TimerCommand =
   | { type: 'start'; focusMin: number; breakMin: number; taskId: string | null }
   | { type: 'tick' }
-  | { type: 'pause' | 'resume' | 'finish' | 'reset' | 'demo-skip'; timer: FocusTimer }
+  | { type: 'pause' | 'resume' | 'finish' | 'reset'; timer: FocusTimer }
+  | { type: 'demo-skip'; timer: FocusTimer | null; breakMin: number }
 
 export function remainingTime(timer: FocusTimer, now: number) {
   return timer.deadline === null ? timer.remaining : Math.max(0, Math.min(timer.remaining, timer.deadline - now))
@@ -48,25 +50,20 @@ export function changeTimer(database: LifeDatabase, command: TimerCommand, now =
   return database.transaction('rw', [timer, sessions, database.tasks, projects], async () => {
     const current = await timer.get('current')
     if (command.type === 'demo-skip') {
-      if (!database.isDemo || !current || current.sessionId !== command.timer.sessionId ||
-        current.revision !== command.timer.revision) return
-      if (current.phase === 'focus') {
-        await recordFocus(current, now, current.duration / minute)
-        if (current.breakDuration) {
-          await timer.put({ ...current, revision: current.revision + 1, phase: 'break',
-            duration: current.breakDuration, remaining: current.breakDuration, deadline: now + current.breakDuration })
-          return
-        }
-      }
-      await timer.delete('current')
+      if (!database.isDemo || current?.sessionId !== command.timer?.sessionId ||
+        current?.revision !== command.timer?.revision || current?.simulated) return
+      const base: FocusTimer = current ?? { id: 'current', sessionId: crypto.randomUUID(), revision: 0,
+        phase: 'focus', duration: 4000, remaining: 4000, deadline: null,
+        breakDuration: command.breakMin * minute, taskId: null, taskTitle: null }
+      await timer.put({ ...base, revision: base.revision + 1, simulated: true, remaining: 4000, deadline: now + 4000 })
       return
     }
     if (current && current.deadline !== null && now >= current.deadline) {
       if (current.phase === 'focus') {
-        await recordFocus(current, current.deadline, current.duration / minute)
+        if (!current.simulated) await recordFocus(current, current.deadline, current.duration / minute)
         const breakEnd = current.deadline + current.breakDuration
         if (breakEnd > now) {
-          await timer.put({ ...current, revision: current.revision + 1, phase: 'break',
+          await timer.put({ ...current, revision: current.revision + 1, phase: 'break', simulated: false,
             duration: current.breakDuration, remaining: current.breakDuration, deadline: breakEnd })
           return
         }
@@ -90,7 +87,7 @@ export function changeTimer(database: LifeDatabase, command: TimerCommand, now =
     const remaining = remainingTime(current, now)
     if (command.type === 'finish') {
       const minutes = Math.floor((current.duration - remaining) / minute)
-      if (current.phase !== 'focus' || minutes < 1) return
+      if (current.phase !== 'focus' || current.simulated || minutes < 1) return
       await recordFocus(current, now, minutes)
       await timer.delete('current')
     } else if (command.type === 'reset') {

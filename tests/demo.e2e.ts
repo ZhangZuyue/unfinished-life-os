@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test.use({ viewport: { width: 390, height: 844 } })
 
 test('demo modifications, timer, navigation and refresh leave real data unchanged', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2027-01-13T05:00:00Z'))
+  await page.clock.install({ time: new Date('2027-01-13T05:00:00Z') })
   await page.goto('/#vision')
   await page.getByRole('button', { name: '添加角色' }).click()
   await page.getByLabel('名称', { exact: true }).fill('我的真实数据')
@@ -25,7 +25,10 @@ test('demo modifications, timer, navigation and refresh leave real data unchange
   await expect(page.getByText(/今天专注 25 分钟/)).toBeVisible()
   await page.getByRole('button', { name: '开始专注' }).click()
   await page.getByRole('button', { name: '演示快进' }).click()
-  await expect(page.getByText(/今天专注 50 分钟/)).toBeVisible()
+  await expect(page.getByRole('timer')).toHaveText('00:04')
+  await page.clock.runFor(4300)
+  await expect(page.getByRole('heading', { name: '休息', exact: true })).toBeVisible()
+  await expect(page.getByText(/今天专注 25 分钟/)).toBeVisible()
   await expect.poll(realNames).toEqual(stores)
   await page.getByRole('button', { name: '回到我的数据' }).click()
   await expect(page.getByRole('heading', { name: '我的真实数据' })).toBeVisible()
