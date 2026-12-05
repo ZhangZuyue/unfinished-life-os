@@ -1,3 +1,4 @@
+import type { Habit, HabitLog } from './habitLogs'
 import type { FocusSession } from './focusTimer'
 import { db, isCompleted, progress, type Task } from './tasks'
 
@@ -21,8 +22,6 @@ export interface Project {
   c?: string
 }
 
-interface Habit { id: string; n: string; type: string; g?: string; projectId: string | null }
-interface HabitLog { habitId: string; date: string; value: number }
 
 export const preferences = db.table<Preferences, string>('settings')
 

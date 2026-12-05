@@ -1,3 +1,4 @@
+import { habitWriteTables } from './habitLogs'
 import type { Project } from './todayData'
 import { dayKey, setCompleted, type LifeDatabase } from './tasks'
 
@@ -102,7 +103,7 @@ export function changeTimer(database: LifeDatabase, command: TimerCommand, now =
 
 export function setFocusTaskCompleted(database: LifeDatabase, sessionId: string, completed: boolean) {
   const sessions = database.table<FocusSession>('sessions')
-  return database.transaction('rw', [sessions, database.tasks], async () => {
+  return database.transaction('rw', [sessions, database.tasks, ...habitWriteTables], async () => {
     const session = await sessions.get(sessionId)
     return session?.taskId ? setCompleted(database, session.taskId, completed, session.id) : false
   })

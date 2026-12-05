@@ -1,3 +1,4 @@
+import { applyTaskCheck, habitWriteTables, type Habit } from './habitLogs'
 import Dexie, { type Table } from 'dexie'
 
 export interface Task {
@@ -12,6 +13,7 @@ export interface Task {
   done?: boolean
   completedAt: string | null
   completedByFocusSessionId?: string
+  auto?: unknown
 }
 
 export class LifeDatabase extends Dexie {
@@ -28,6 +30,7 @@ export class LifeDatabase extends Dexie {
       drafts: 'id', recovery: 'id',
     })
     this.version(3).stores({ focusTimer: 'id' })
+    this.version(4).stores({ habitLogs: 'id, habitId, date, [habitId+date], *taskIds' })
   }
 }
 
@@ -39,30 +42,37 @@ export function dayKey(now: Date, timeZone = 'Asia/Tokyo') {
   }).format(now)
 }
 
-export async function addTask(database: LifeDatabase, title: string, now = new Date()) {
+export async function addTask(database: LifeDatabase, title: string, now = new Date(), habitId: string | null = null) {
   const trimmed = title.trim()
   if (!trimmed) throw new Error('请输入行动名称')
-  return database.tasks.add({
-    id: crypto.randomUUID(), title: trimmed, date: dayKey(now),
-    projectId: null, habitId: null, completedAt: null,
+  return database.transaction('rw', [database.tasks, database.table('habits')], async () => {
+    if (habitId) {
+      const habit = await database.table<Habit>('habits').get(habitId)
+      if (!habit || habit.type === 'qty') throw Error('无法关联该习惯')
+    }
+    return database.tasks.add({
+      id: crypto.randomUUID(), title: trimmed, date: dayKey(now),
+      projectId: null, habitId, completedAt: null,
+    })
   })
 }
 
-export async function setCompleted(database: LifeDatabase, id: string, completed: boolean, focusSessionId?: string) {
-  let changed = false
-  await database.tasks.where('id').equals(id).modify(task => {
-    if (isCompleted(task) === completed) return false
+export function setCompleted(database: LifeDatabase, id: string, completed: boolean, focusSessionId?: string, now = new Date()) {
+  return database.transaction('rw', [database.tasks, ...habitWriteTables], async () => {
+    const task = await database.tasks.get(id)
+    if (!task || isCompleted(task) === completed) return false
     if (!completed && focusSessionId && task.completedByFocusSessionId !== focusSessionId) return false
 
     task.done = completed
-    task.completedAt = completed ? new Date().toISOString() : null
+    task.completedAt = completed ? now.toISOString() : null
     if (completed && focusSessionId) task.completedByFocusSessionId = focusSessionId
     else delete task.completedByFocusSessionId
-    changed = true
+    delete task.auto
+    await database.tasks.put(task)
+    await applyTaskCheck(database, id, task.habitId, dayKey(now), completed)
+    return true
   })
-  return changed
 }
-
 export function progress(tasks: Task[]) {
   return tasks.length ? Math.round(100 * tasks.filter(isCompleted).length / tasks.length) : null
 }

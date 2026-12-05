@@ -18,7 +18,7 @@ const tableSchemas = {
       previous: amount, changed: z.boolean() }).nullish() }),
   projects: record({ n: identifier, st: projectStatus, lastActivityAt: timestamp.optional() }),
   habits: record({ n: identifier, projectId: optionalReference, type: z.enum(['qty', 'week', 'daily']) }),
-  habitLogs: record({ habitId: identifier, date, value: amount, kind: z.enum(['minutes', 'status']) }),
+  habitLogs: record({ habitId: identifier, date, value: amount, kind: z.enum(['minutes', 'status']), taskIds: z.array(identifier).optional() }),
   habitWeeks: record({ habitId: identifier, week: monday, value: amount, unit: z.enum(['minutes', 'count']) }),
   sessions: record({ at: timestamp, d: date, min: amount, projectId: optionalReference, taskId: optionalReference }),
   projectEvents: record({ at: timestamp, d: date, n: z.string(), from: z.string(), to: z.string(), projectId: optionalReference }),
@@ -73,6 +73,18 @@ export function parseNativeBackup(input: unknown) {
       }
     }
   }
+  const linkedTasks = new Set<string>()
+  const logDays = new Set<string>()
+  for (const log of rows.habitLogs) {
+    const key = JSON.stringify([log.habitId, log.date])
+    if (logDays.has(key)) throw Error('备份含重复习惯日期')
+    logDays.add(key)
+    for (const id of log.taskIds ?? []) {
+      if (log.kind !== 'status' || !ids.get('tasks')?.has(id) || linkedTasks.has(id)) throw Error('备份习惯的任务来源无效')
+      linkedTasks.add(id)
+    }
+  }
+
   const levels = ['year', 'quarter', 'month', 'week']
   const goalLevels = new Map(rows.goals.map(goal => [goal.id, levels.indexOf(goal.lv)]))
   for (const goal of rows.goals) {
