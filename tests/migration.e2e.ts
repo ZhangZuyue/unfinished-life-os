@@ -26,6 +26,7 @@ async function databaseContents(page: Page) {
 test('v1 file preview, durable import, aborted write and confirmed recovery', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 })
   await page.goto('/')
+  await page.getByRole('button', { name: '快速添加' }).click()
   await page.getByLabel('行动名称').fill('导入前行动')
   await page.getByRole('button', { name: '添加行动' }).click()
   await expect(page.getByRole('checkbox')).toBeVisible()
@@ -77,6 +78,7 @@ test('downloads a complete backup and restores it in a separate browser', async 
   await page.getByLabel('选择 JSON 备份').setInputFiles('tests/fixtures/prototype-v1.json')
   await page.getByRole('button', { name: '确认替换并导入' }).click()
   await expect(page.getByText('已导入 v1 备份')).toBeVisible()
+  await page.getByRole('button', { name: '快速添加' }).click()
   await page.getByLabel('行动名称').fill('跨浏览器的行动')
   await page.getByRole('button', { name: '添加行动' }).click()
   const action = page.getByRole('checkbox', { name: '跨浏览器的行动' })
@@ -100,6 +102,7 @@ test('downloads a complete backup and restores it in a separate browser', async 
   try {
     const target = await browser.newPage({ baseURL, viewport: { width: 375, height: 800 } })
     await target.goto('/')
+    await target.getByRole('button', { name: '快速添加' }).click()
     await target.getByLabel('行动名称').fill('目标浏览器的原任务')
     await target.getByRole('button', { name: '添加行动' }).click()
     await expect(target.getByRole('checkbox', { name: '目标浏览器的原任务' })).toBeVisible()
