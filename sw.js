@@ -1,5 +1,5 @@
-const version = "985c188b0625016dfc70"
-const files = ["index.html","assets/bricolage-grotesque-latin-ext-wght-normal-CcLUaPy7.woff2","assets/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2","assets/bricolage-grotesque-vietnamese-wght-normal-BUzh504Q.woff2","assets/demoData-B4fUer6C.js","assets/index-Br2USEPH.css","assets/index-CnW-2ITk.js","assets/rolldown-runtime-Dl_DZoUm.js","assets/validation-DWOrZIm_.js","assets/vendor-Bn_7whEK.js","icon-192.png","icon-512.png","manifest.webmanifest"]
+const version = "e33a3b87079bca90998c"
+const files = ["index.html","assets/bricolage-grotesque-latin-ext-wght-normal-CcLUaPy7.woff2","assets/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2","assets/bricolage-grotesque-vietnamese-wght-normal-BUzh504Q.woff2","assets/demoData-SQnTera_.js","assets/index-CoNy0aZK.css","assets/index-DZRC14-H.js","assets/nativePlugins-Dv-1yX9B.js","assets/rolldown-runtime-BLXQ4ufn.js","assets/validation-DWOrZIm_.js","assets/vendor-7A50_Bld.js","assets/web-B-Wc3Q8l.js","assets/web-C-S5tsG_.js","assets/web-CnCVrd9T.js","assets/web-DN6cNDeZ.js","assets/web-Du0AkOjV.js","chime.wav","icon-192.png","icon-512.png","manifest.webmanifest"]
 const scope = self.registration.scope
 const prefix = 'unfinished-shell:' + scope + ':'
 const cacheName = prefix + version
@@ -17,6 +17,17 @@ self.addEventListener('install', event => {
 // The page asks a waiting release to take over when the user accepts the update prompt.
 self.addEventListener('message', event => {
   if (event.data?.type === 'skip-waiting') self.skipWaiting()
+})
+
+// Tapping a reminder brings the open app forward, or opens it.
+self.addEventListener('notificationclick', event => {
+  event.notification.close()
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    const open = windows.find(client => client.url.startsWith(scope))
+    if (open) return open.focus()
+    return self.clients.openWindow(scope)
+  })())
 })
 
 self.addEventListener('activate', event => {
